@@ -1,0 +1,12 @@
+{
+  "name": "@redshift/api-client",
+  "packageManager": "yarn@4.19.0",
+  "private": true,
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^7.0.2"
+  }
+}

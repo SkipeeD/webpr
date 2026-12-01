@@ -1,0 +1,13 @@
+{
+  "name": "webpr",
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/api-client"
+  ],
+  "scripts": {
+    "dev": "yarn workspace web dev",
+    "build": "yarn workspace web build",
+    "lint": "yarn workspace web lint"
+  }
+}
