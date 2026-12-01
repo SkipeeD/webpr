@@ -1,0 +1,20 @@
+<!-- @dsCard group="Actions" height=120 subtitle="Primary, secondary, ghost, danger" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.wrap{background:var(--sky-000);color:var(--ink);font-family:var(--font-display);padding:var(--space-6);border-radius:var(--radius-lg)}
+.row{display:flex;gap:var(--space-3);flex-wrap:wrap;align-items:center}
+.btn{font:600 15px/20px var(--font-display);min-height:44px;padding:var(--space-3) var(--space-5);border-radius:var(--radius-md);border:1px solid transparent;cursor:pointer;background:none;transition:background .12s,color .12s,border-color .12s}
+.btn:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+.primary{background:var(--accent);color:var(--on-accent)} .primary:hover{background:var(--accent-strong)}
+.secondary{border-color:var(--line-strong);color:var(--ink)} .secondary:hover{background:var(--sky-200)}
+.ghost{color:var(--accent);padding-inline:var(--space-3)} .ghost:hover{color:var(--accent-strong)}
+.danger{border-color:var(--danger);color:var(--danger)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+</style>
+<div class="wrap"><div class="row">
+<button class="btn primary">Start survey</button>
+<button class="btn secondary">Share</button>
+<button class="btn ghost">Star log</button>
+<button class="btn danger">Delete prompt</button>
+<button class="btn primary" disabled>Next target</button>
+</div></div>
+<script>document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>e.preventDefault()))</script>

@@ -1,0 +1,57 @@
+{
+  "manifestVersion": 3,
+  "name": "Redshift",
+  "namespace": "Redshift",
+  "files": [
+    "1-engineering.md",
+    "2-scoring.md",
+    "3-conventions.md",
+    "components/AnswerInput/README.md",
+    "components/Button/README.md",
+    "components/LeaderboardRow/README.md",
+    "components/ResultRow/README.md",
+    "components/SpectrumMeter/README.md",
+    "components/TierBadge/README.md",
+    "components/TimerRing/README.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "AnswerInput",
+      "group": "Game",
+      "summary": "The single text field where a player types their answer to a target, with an inline submit."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Buttons start actions: begin the survey, next target, share, admin actions."
+    },
+    {
+      "name": "LeaderboardRow",
+      "group": "Social",
+      "summary": "A player on the daily or survey-team leaderboard."
+    },
+    {
+      "name": "ResultRow",
+      "group": "Recap",
+      "summary": "One target on the recap screen: the prompt, what the player answered, the tier and the distance it added."
+    },
+    {
+      "name": "SpectrumMeter",
+      "group": "Game",
+      "summary": "The signature graphic: a spectrum bar whose dark absorption lines slide toward red as the answer gets rarer."
+    },
+    {
+      "name": "TierBadge",
+      "group": "Game",
+      "summary": "Shows which rarity tier an answer landed in: a coloured dot, the tier name and optionally the points."
+    },
+    {
+      "name": "TimerRing",
+      "group": "Game",
+      "summary": "The 25-second countdown for a target: a ring that drains clockwise around the remaining seconds."
+    }
+  ],
+  "assetGroups": []
+}

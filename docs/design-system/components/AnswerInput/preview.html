@@ -1,0 +1,18 @@
+<!-- @dsCard group="Game" height=220 subtitle="Default and no-signal states" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.wrap{background:var(--sky-000);color:var(--ink);font-family:var(--font-display);padding:var(--space-6);border-radius:var(--radius-lg)}
+.stack{display:flex;flex-direction:column;gap:var(--space-6);max-width:560px}
+.field{display:flex;align-items:center;background:var(--sky-200);border:1px solid var(--line-strong);border-radius:var(--radius-md);height:56px;padding-left:var(--space-4);transition:border-color .12s,box-shadow .12s}
+.field:focus-within{border-color:var(--accent);box-shadow:var(--shadow-focus)}
+.field input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:500 20px/28px var(--font-display)}
+.field input::placeholder{color:var(--ink-faint)}
+.go{width:44px;height:44px;margin:5px;border:0;border-radius:var(--radius-md);background:var(--accent);color:var(--on-accent);font:600 20px var(--font-display);cursor:pointer}
+.help{font:400 14px/20px var(--font-display);color:var(--ink-faint);margin-top:var(--space-2)}
+.miss input{text-decoration:line-through;color:var(--ink-faint)}
+.miss .go{background:var(--sky-100);color:var(--ink-faint)}
+</style>
+<div class="wrap"><div class="stack">
+<div><div class="field"><input id="a" placeholder="Type an answer…" autocomplete="off" spellcheck="false" maxlength="60"><button class="go" aria-label="Submit answer">→</button></div><div class="help">Enter to submit</div></div>
+<div><div class="field miss"><input value="Guyanna" readonly><button class="go" aria-label="Submit answer" disabled>→</button></div><div class="help">No signal. Not on our charts.</div></div>
+</div></div>
+<script>document.getElementById('a').focus()</script>

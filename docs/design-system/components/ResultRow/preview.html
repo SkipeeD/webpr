@@ -1,0 +1,20 @@
+<!-- @dsCard group="Recap" height=250 subtitle="Hit, no signal, unconfirmed" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.wrap{background:var(--sky-000);color:var(--ink);font-family:var(--font-display);padding:var(--space-6);border-radius:var(--radius-lg)}
+.list{display:flex;flex-direction:column;background:var(--sky-100);border:1px solid var(--line);border-radius:var(--radius-lg);max-width:640px}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:var(--space-4);align-items:center;padding:var(--space-4) var(--space-6);border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.q{font:400 14px/20px var(--font-display);color:var(--ink-muted)}
+.a{font:600 18px/24px var(--font-display);color:var(--ink)}
+.a.miss{color:var(--ink-faint);text-decoration:line-through}
+.badge{display:inline-flex;align-items:center;gap:var(--space-2);height:24px;padding:0 var(--space-3) 0 var(--space-2);background:var(--sky-200);border-radius:var(--radius-sm);font:600 12px var(--font-display);color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:var(--radius-pill)}
+.d{font:500 14px/20px var(--font-mono);color:var(--ink);min-width:132px;text-align:right}
+.d.faint{color:var(--ink-faint)}
+.pend{color:var(--accent)}
+</style>
+<div class="wrap"><div class="list">
+<div class="row"><div><div class="q">Name a country in South America</div><div class="a">Guyana</div></div><span class="badge"><span class="dot" style="background:var(--tier-nebula)"></span>Nebula</span><span class="d">+1.3 billion ly</span></div>
+<div class="row"><div><div class="q">Name a chess opening</div><div class="a miss">Sicilian gambitt</div></div><span class="badge">No signal</span><span class="d faint">+0 ly</span></div>
+<div class="row"><div><div class="q">Name a moon of Saturn</div><div class="a">Pan</div></div><span class="badge pend">Unconfirmed</span><span class="d faint">pending</span></div>
+</div></div>

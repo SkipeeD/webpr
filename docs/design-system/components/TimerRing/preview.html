@@ -1,0 +1,19 @@
+<!-- @dsCard group="Game" height=150 subtitle="Server-driven 25s countdown" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.wrap{background:var(--sky-000);color:var(--ink);font-family:var(--font-display);padding:var(--space-6);border-radius:var(--radius-lg)}
+.t{display:flex;align-items:center;gap:var(--space-6)}
+.ring{position:relative;width:64px;height:64px}
+.ring svg{transform:rotate(-90deg)}
+.n{position:absolute;inset:0;display:grid;place-items:center;font:500 24px/1 var(--font-mono);color:var(--ink)}
+.n.low{color:var(--accent-strong)}
+.lbl{font:600 12px/16px var(--font-display);letter-spacing:.06em;color:var(--ink-faint)}
+</style>
+<div class="wrap"><div class="t">
+<div class="ring"><svg width="64" height="64"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="arc" cx="32" cy="32" r="28" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="0"/></svg><div class="n" id="n" aria-live="polite">25</div></div>
+<div class="lbl">Target 3 of 7</div>
+</div></div>
+<script>
+const D=25000,C=175.93,arc=document.getElementById('arc'),n=document.getElementById('n');let s=performance.now();
+function f(t){let left=Math.max(0,D-((t-s)%(D+1500)));const sec=Math.ceil(left/1000);arc.setAttribute('stroke-dashoffset',C*(1-left/D));n.textContent=sec;n.classList.toggle('low',sec<=5);requestAnimationFrame(f)}
+requestAnimationFrame(f);
+</script>
