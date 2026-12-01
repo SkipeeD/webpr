@@ -1,0 +1,15 @@
+<!-- @dsCard group="Game" height=230 subtitle="Lines shift right as rarity grows" -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>.wrap{background:var(--sky-000);color:var(--ink);font-family:var(--font-display);padding:var(--space-6);border-radius:var(--radius-lg)}
+.rows{display:flex;flex-direction:column;gap:var(--space-4);max-width:620px}
+.r{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:var(--space-4);font:600 13px var(--font-display);color:var(--ink-muted)}
+.bar{position:relative;height:18px;border-radius:var(--radius-pill);overflow:hidden;background:linear-gradient(90deg,var(--tier-orbit),var(--tier-solar),var(--tier-interstellar),var(--tier-nebula),var(--tier-galaxy),var(--tier-redshift))}
+.l{position:absolute;top:0;bottom:0;width:3px;background:var(--sky-000);transform:translateX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.l{transition:none}}
+</style>
+<div class="wrap"><div class="rows" id="rows"></div></div>
+<script>
+const T=[["Orbit",0],["Interstellar",2],["Galaxy",4],["Redshift",5]],rest=[0.12,0.2,0.38,0.46],rows=document.getElementById('rows');
+T.forEach(([n,i])=>{const r=document.createElement('div');r.className='r';r.innerHTML='<span>'+n+'</span><div class="bar"></div>';const b=r.lastChild;rest.forEach(p=>{const l=document.createElement('span');l.className='l';l.style.left=(p*100)+'%';l.dataset.s=i/5*0.22;b.appendChild(l)});rows.appendChild(r)});
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.l').forEach(l=>{const w=l.parentElement.offsetWidth;l.style.transform='translateX('+(l.dataset.s*w)+'px)'})));
+</script>
