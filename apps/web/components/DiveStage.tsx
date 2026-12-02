@@ -1,53 +1,50 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   createContext,
   useCallback,
   useContext,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
+import { DIVE_OUT_MS, prefersReducedMotion } from "@/lib/motion";
 
-/** Must match --dive-out-ms in globals.css. */
-const DIVE_OUT_MS = 550;
+const DiveContext = createContext<(then: () => void) => void>(() => {});
 
-const DiveContext = createContext<(href: string) => void>(() => {});
-
-/** Starts the zoom into the eyepiece, then navigates once it has played. */
+/** Starts the zoom into the scene's anchor, then runs `then` once it has played. */
 export function useDive() {
   return useContext(DiveContext);
 }
 
 /**
- * Wraps a game screen. dive(href) sets data-diving, which zooms the scene's .camera-exit layer
- * and fades the .hud elements (see globals.css), then goes to href. Under reduced motion it
- * navigates straight away.
+ * Wraps a game screen. dive(then) sets data-diving, which zooms the scene's .camera-exit layer
+ * and fades the .hud elements (see globals.css), then calls `then` (usually: show the next step).
+ * Under reduced motion it calls `then` straight away.
  */
 export function DiveStage({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const [diving, setDiving] = useState(false);
   const started = useRef(false);
 
-  const dive = useCallback(
-    (href: string) => {
-      if (started.current) return;
-      started.current = true;
-      router.prefetch(href);
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        router.push(href);
-        return;
-      }
-      setDiving(true);
-      window.setTimeout(() => router.push(href), DIVE_OUT_MS);
-    },
-    [router],
-  );
+  const dive = useCallback((then: () => void) => {
+    if (started.current) return;
+    started.current = true;
+    if (prefersReducedMotion()) {
+      then();
+      return;
+    }
+    setDiving(true);
+    window.setTimeout(then, DIVE_OUT_MS);
+  }, []);
 
   return (
     <DiveContext.Provider value={dive}>
-      <div className="dive-stage contents" data-diving={diving}>
+      <div
+        className="dive-stage contents"
+        data-diving={diving}
+        style={{ "--dive-out-ms": `${DIVE_OUT_MS}ms` } as CSSProperties}
+      >
         {children}
       </div>
     </DiveContext.Provider>

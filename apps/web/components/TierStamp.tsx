@@ -1,10 +1,10 @@
-import { formatPoints } from "@/lib/format";
+import type { ReactNode } from "react";
 import { TIERS, type TierId } from "@/lib/tiers";
 
 type Props = {
   /** null = no signal (a miss). */
   tier: TierId | null;
-  points?: number;
+  points?: ReactNode;
   size?: "sm" | "lg";
 };
 
@@ -24,9 +24,7 @@ export function TierStamp({ tier, points, size = "sm" }: Props) {
           {Icon && <Icon size={14} strokeWidth={1.5} aria-hidden="true" />}
           {name}
         </span>
-        {points !== undefined && (
-          <span className="num-lg mt-1">{formatPoints(points)}</span>
-        )}
+        {points !== undefined && <span className="num-lg mt-1">{points}</span>}
       </div>
     );
   }

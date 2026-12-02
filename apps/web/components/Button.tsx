@@ -15,7 +15,7 @@ function classes({ variant = "primary", surface = "sky", size = "md" }: Style) {
         ? "bg-transparent text-ink hover:bg-sky-1"
         : "bg-transparent text-paper-ink hover:bg-paper-ink/5";
   const height = size === "lg" ? "h-14 px-8 text-lg" : "h-12 px-6";
-  return `button inline-flex items-center justify-center gap-2 rounded-full border-2 ${outline} ${fill} ${height} transition-colors duration-120 disabled:pointer-events-none disabled:opacity-40`;
+  return `button inline-flex items-center justify-center gap-2 rounded-full border-2 ${outline} ${fill} ${height} transition-[color,background-color,border-color,scale] duration-120 ease-[var(--ease-entrance)] motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40`;
 }
 
 /** Pill button. One primary per screen. */

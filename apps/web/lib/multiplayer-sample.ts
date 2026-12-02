@@ -1,349 +1,424 @@
-import type { Player } from "@/components/multiplayer/PlayerStar";
+import type { BodyKind } from "@/components/multiplayer/CelestialBody";
 
-// Static sample data for the observatory screens, from the "Multiplayer · atlas" designs.
-// Replace with live state from the observatory WebSocket.
+// Static sample of one observatory game (the last round), from the "Multiplayer · atlas"
+// designs. Replace with live state from the observatory WebSocket.
 
-export const ROOM = { code: "K7Q2", rounds: 6, signature: "moon" };
+export type PhaseId =
+  "lobby" | "round" | "reveal" | "supernova" | "remnants" | "merger";
+export const PHASE_ORDER: PhaseId[] = [
+  "lobby",
+  "round",
+  "reveal",
+  "supernova",
+  "remnants",
+  "merger",
+];
 
-const TILTS = [-1.5, 1, -1, 1.5, -2, 1];
-const tilt = (i: number) => TILTS[i % TILTS.length];
+export type Tone = "live" | "done" | "hit" | "lead";
 
-export const LOBBY: Player[] = (
-  [
-    ["You", 50, 54, "moon", true],
-    ["Mira", 18, 46, "rings", true],
-    ["Tomás", 33, 70, "comet tail", true],
-    ["Ioana", 67, 70, "satellites", true],
-    ["Dev", 82, 46, "moon", true],
-    ["Sam", 84, 80, "", false],
-  ] as const
-).map(([name, x, y, signature, ready], i) => ({
-  name,
-  you: name === "You",
-  x,
-  y,
-  kind: "nebula",
-  mass: 1,
-  size: 150,
-  label: ready ? "ready · signature" : "joining…",
-  text: signature,
-  typing: !ready,
-  tone: ready ? "done" : "live",
-  dim: !ready,
-  tilt: tilt(i),
-}));
+/** A player's seat never changes during a game: the stars change around it. */
+export type Seat = {
+  name: string;
+  you?: boolean;
+  x: number;
+  y: number;
+  tilt: number;
+};
 
-const giantSize = (kind: string, mass: number, bonus = 0) =>
+export type StarState = {
+  kind: BodyKind;
+  mass: number;
+  /** Rendered diameter in px on desktop. */
+  size: number;
+  label: string;
+  text?: string;
+  typing?: boolean;
+  meta?: string;
+  tone?: Tone;
+  inBlast?: boolean;
+  dim?: boolean;
+  /** Pulled into another black hole: name of the one that swallowed it. */
+  swallowedBy?: string;
+};
+
+export type Phase = {
+  overline: (code: string) => string;
+  title: [string, string] | [string, string, string];
+  sub?: string;
+  rings?: "supernova" | "merger";
+  glow?: "none" | "supernova";
+  /** How long the phase holds before the next one, in ms. Undefined: waits for the player. */
+  holdMs?: number;
+  stars: Record<string, StarState>;
+};
+
+export const ROUNDS = 6;
+
+export const SEATS: Seat[] = [
+  { name: "You", you: true, x: 50, y: 58, tilt: -1.5 },
+  { name: "Mira", x: 16, y: 50, tilt: 1 },
+  { name: "Tomás", x: 31, y: 34, tilt: -1 },
+  { name: "Ioana", x: 69, y: 34, tilt: 1.5 },
+  { name: "Dev", x: 84, y: 50, tilt: -2 },
+  { name: "Sam", x: 26, y: 80, tilt: 1 },
+];
+
+const giant = (
+  kind: "redGiant" | "supergiant" | "critical",
+  mass: number,
+  bonus = 0,
+) =>
   Math.round(
     (kind === "redGiant" ? 84 : 120) +
       mass * (kind === "redGiant" ? 6 : 4) +
       bonus,
   );
 
-export const ROUND: Player[] = (
-  [
-    ["You", 50, 56, "supergiant", 21, "typing…", "Hyo", true],
-    ["Mira", 15, 50, "supergiant", 17, "logged", "Stapes", false],
-    ["Tomás", 30, 33, "redGiant", 6.5, "typing…", "Clavi", true],
-    ["Ioana", 70, 33, "supergiant", 9, "typing…", "Fem", true],
-    ["Dev", 86, 50, "redGiant", 4, "logged", "Femur", false],
-    ["Sam", 24, 80, "redGiant", 2.5, "thinking…", "", true],
-  ] as const
-).map(([name, x, y, kind, mass, label, text, typing], i) => ({
-  name,
-  you: name === "You",
-  x,
-  y,
-  kind,
-  mass,
-  size: giantSize(kind, mass),
-  label,
-  text,
-  typing,
-  tone: typing ? "live" : "done",
-  tilt: tilt(i),
-}));
-
-export const REVEAL: Player[] = (
-  [
-    [
-      "You",
-      50,
-      54,
-      "critical",
-      25,
-      "Galaxy · +4 M☉",
-      "Hyoid",
-      "rarest · 25 M☉",
-      false,
-    ],
-    [
-      "Mira",
-      15,
-      50,
-      "supergiant",
-      20,
-      "Nebula · +3 M☉",
-      "Stapes",
-      "20 M☉ · on the black-hole line",
-      false,
-    ],
-    [
-      "Tomás",
-      30,
-      33,
-      "redGiant",
-      8.5,
-      "Interstellar · +2 M☉",
-      "Clavicle",
-      "red giant · 8.5 M☉",
-      false,
-    ],
-    [
-      "Ioana",
-      70,
-      33,
-      "supergiant",
-      9.5,
-      "Orbit · +0.5 M☉",
-      "Femur",
-      "in the blast · 9.5 M☉",
-      true,
-    ],
-    [
-      "Dev",
-      86,
-      50,
-      "redGiant",
-      4.5,
-      "Orbit · +0.5 M☉",
-      "Femur",
-      "in the blast · 4.5 M☉",
-      true,
-    ],
-    [
-      "Sam",
-      24,
-      76,
-      "redGiant",
-      3,
-      "Orbit · +0.5 M☉",
-      "Skull",
-      "in the blast · 3 M☉",
-      true,
-    ],
-  ] as const
-).map(([name, x, y, kind, mass, label, text, meta, hit], i) => ({
-  name,
-  you: name === "You",
-  x,
-  y,
-  kind,
-  mass,
-  size: giantSize(kind, mass, name === "You" ? 20 : 0),
-  label,
-  text,
-  meta,
-  tone: hit ? "hit" : name === "You" ? "lead" : "done",
-  inBlast: hit,
-  tilt: tilt(i),
-}));
-
-export const SUPERNOVA: Player[] = (
-  [
-    [
-      "You",
-      50,
-      56,
-      "supernova",
-      25,
-      300,
-      "rarest · supernova",
-      "Hyoid",
-      "core collapsing · 25 M☉",
-      "lead",
-    ],
-    [
-      "Mira",
-      15,
-      48,
-      "supernova",
-      20,
-      190,
-      "supernova · 20 M☉",
-      "Stapes",
-      "core collapsing",
-      "lead",
-    ],
-    [
-      "Tomás",
-      30,
-      28,
-      "redGiant",
-      8.5,
-      130,
-      "safe · +2 M☉",
-      "Clavicle",
-      "shedding its shell · 8.5 M☉",
-      "done",
-    ],
-    [
-      "Ioana",
-      70,
-      28,
-      "scorched",
-      7.5,
-      150,
-      "−2 M☉ · fizzled",
-      "Femur",
-      "9.5 → 7.5 M☉ · no supernova",
-      "hit",
-    ],
-    [
-      "Dev",
-      86,
-      52,
-      "scorched",
-      2.5,
-      120,
-      "−2 M☉",
-      "Femur",
-      "4.5 → 2.5 M☉",
-      "hit",
-    ],
-    ["Sam", 24, 80, "scorched", 1, 110, "−2 M☉", "Skull", "3 → 1 M☉", "hit"],
-  ] as const
-).map(([name, x, y, kind, mass, size, label, text, meta, tone], i) => ({
-  name,
-  you: name === "You",
-  x,
-  y,
-  kind,
-  mass,
-  size,
-  label,
-  text,
-  meta,
-  tone,
-  tilt: [-1.5, 1, -1, 3, -3, 2.5][i],
-}));
-
-export const REMNANTS: Player[] = (
-  [
-    [
-      "You",
-      42,
-      54,
-      "blackHole",
-      25,
-      240,
-      "1st = · duel",
-      "Hyoid",
-      "black hole · 25 M☉",
-    ],
-    [
-      "Mira",
-      62,
-      46,
-      "blackHole",
-      20,
-      200,
-      "1st = · duel",
-      "Stapes",
-      "black hole · 20 M☉",
-    ],
-    [
-      "Tomás",
-      16,
-      34,
-      "planetary",
-      8.5,
-      150,
-      "3rd",
-      "Clavicle",
-      "white dwarf in a planetary nebula · 8.5 M☉",
-    ],
-    [
-      "Ioana",
-      84,
-      30,
-      "whiteDwarf",
-      7.5,
-      110,
-      "4th",
-      "Femur",
-      "white dwarf · 7.5 M☉ · fizzled",
-    ],
-    [
-      "Dev",
-      84,
-      74,
-      "whiteDwarf",
-      2.5,
-      100,
-      "5th",
-      "Femur",
-      "white dwarf · 2.5 M☉",
-    ],
-    ["Sam", 16, 76, "whiteDwarf", 1, 90, "6th", "Skull", "white dwarf · 1 M☉"],
-  ] as const
-).map(([name, x, y, kind, mass, size, label, text, meta], i) => ({
-  name,
-  you: name === "You",
-  x,
-  y,
-  kind,
-  mass,
-  size,
-  label,
-  text,
-  meta,
-  tone: kind === "blackHole" ? "lead" : "done",
-  tilt: [-1.5, 1.5, -1, 1, -2, 1.5][i],
-}));
-
-export const DUEL: Player[] = (
-  [
-    [
-      "You",
-      33,
-      56,
-      "blackHole",
-      25,
-      280,
-      "typing…",
-      "Sino",
-      true,
-      "black hole · 25 M☉",
-    ],
-    [
-      "Mira",
-      67,
-      56,
-      "blackHole",
-      20,
-      240,
-      "logged",
-      "Europa",
-      false,
-      "black hole · 20 M☉",
-    ],
-    ["Tomás", 8, 88, "planetary", 8.5, 70, "watching", "", false, "3rd"],
-    ["Ioana", 92, 88, "whiteDwarf", 7.5, 60, "watching", "", false, "4th"],
-  ] as const
-).map(([name, x, y, kind, mass, size, label, text, typing, meta], i) => ({
-  name,
-  you: name === "You",
-  x,
-  y,
-  kind,
-  mass,
-  size,
-  label,
-  text,
-  typing,
-  meta,
-  tone: typing ? "live" : name === "Mira" ? "lead" : "done",
-  dim: label === "watching",
-  tilt: [-1.5, 1.5, -1, 1][i],
-}));
+export const PHASES: Record<PhaseId, Phase> = {
+  lobby: {
+    overline: (code) => `Observatory ${code} — 5 of 6 ready — ${ROUNDS} rounds`,
+    title: ["Every star begins as", "a cloud"],
+    stars: {
+      You: {
+        kind: "nebula",
+        mass: 1,
+        size: 150,
+        label: "ready · signature",
+        text: "moon",
+      },
+      Mira: {
+        kind: "nebula",
+        mass: 1,
+        size: 150,
+        label: "ready · signature",
+        text: "rings",
+      },
+      Tomás: {
+        kind: "nebula",
+        mass: 1,
+        size: 150,
+        label: "ready · signature",
+        text: "comet tail",
+      },
+      Ioana: {
+        kind: "nebula",
+        mass: 1,
+        size: 150,
+        label: "ready · signature",
+        text: "satellites",
+      },
+      Dev: {
+        kind: "nebula",
+        mass: 1,
+        size: 150,
+        label: "ready · signature",
+        text: "moon",
+      },
+      Sam: {
+        kind: "nebula",
+        mass: 1,
+        size: 150,
+        label: "joining…",
+        typing: true,
+        tone: "live",
+        dim: true,
+      },
+    },
+  },
+  round: {
+    overline: (code) =>
+      `Observatory ${code} — round 6 of ${ROUNDS} — the supernova round`,
+    title: ["Name a bone in the", "human body"],
+    stars: {
+      You: {
+        kind: "supergiant",
+        mass: 21,
+        size: giant("supergiant", 21),
+        label: "typing…",
+        text: "Hyo",
+        typing: true,
+        tone: "live",
+      },
+      Mira: {
+        kind: "supergiant",
+        mass: 17,
+        size: giant("supergiant", 17),
+        label: "logged",
+        text: "Stapes",
+      },
+      Tomás: {
+        kind: "redGiant",
+        mass: 6.5,
+        size: giant("redGiant", 6.5),
+        label: "typing…",
+        text: "Clavi",
+        typing: true,
+        tone: "live",
+      },
+      Ioana: {
+        kind: "supergiant",
+        mass: 9,
+        size: giant("supergiant", 9),
+        label: "typing…",
+        text: "Fem",
+        typing: true,
+        tone: "live",
+      },
+      Dev: {
+        kind: "redGiant",
+        mass: 4,
+        size: giant("redGiant", 4),
+        label: "logged",
+        text: "Femur",
+      },
+      Sam: {
+        kind: "redGiant",
+        mass: 2.5,
+        size: giant("redGiant", 2.5),
+        label: "thinking…",
+        typing: true,
+        tone: "live",
+      },
+    },
+  },
+  reveal: {
+    overline: () => `Round 6 of ${ROUNDS} — answers in`,
+    title: ["Your supergiant", "reaches critical"],
+    holdMs: 4000,
+    stars: {
+      You: {
+        kind: "critical",
+        mass: 25,
+        size: giant("critical", 25, 20),
+        label: "Galaxy · +4 M☉",
+        text: "Hyoid",
+        meta: "rarest · 25 M☉",
+        tone: "lead",
+      },
+      Mira: {
+        kind: "supergiant",
+        mass: 20,
+        size: giant("supergiant", 20),
+        label: "Nebula · +3 M☉",
+        text: "Stapes",
+        meta: "20 M☉ · on the black-hole line",
+      },
+      Tomás: {
+        kind: "redGiant",
+        mass: 8.5,
+        size: giant("redGiant", 8.5),
+        label: "Interstellar · +2 M☉",
+        text: "Clavicle",
+      },
+      Ioana: {
+        kind: "supergiant",
+        mass: 9.5,
+        size: giant("supergiant", 9.5),
+        label: "Orbit · +0.5 M☉",
+        text: "Femur",
+        meta: "in the blast · 9.5 M☉",
+        tone: "hit",
+        inBlast: true,
+      },
+      Dev: {
+        kind: "redGiant",
+        mass: 4.5,
+        size: giant("redGiant", 4.5),
+        label: "Orbit · +0.5 M☉",
+        text: "Femur",
+        meta: "in the blast · 4.5 M☉",
+        tone: "hit",
+        inBlast: true,
+      },
+      Sam: {
+        kind: "redGiant",
+        mass: 3,
+        size: giant("redGiant", 3),
+        label: "Orbit · +0.5 M☉",
+        text: "Skull",
+        meta: "in the blast · 3 M☉",
+        tone: "hit",
+        inBlast: true,
+      },
+    },
+  },
+  supernova: {
+    overline: () => "Round 6 — core collapse",
+    title: ["", "Hyoid", "goes supernova"],
+    sub: "the rarest blast strips 2 M☉ from every Orbit answer · Mira goes supernova too",
+    rings: "supernova",
+    glow: "supernova",
+    holdMs: 4000,
+    stars: {
+      You: {
+        kind: "supernova",
+        mass: 25,
+        size: 300,
+        label: "rarest · supernova",
+        text: "Hyoid",
+        meta: "core collapsing · 25 M☉",
+        tone: "lead",
+      },
+      Mira: {
+        kind: "supernova",
+        mass: 20,
+        size: 190,
+        label: "supernova · 20 M☉",
+        text: "Stapes",
+        meta: "core collapsing",
+        tone: "lead",
+      },
+      Tomás: {
+        kind: "redGiant",
+        mass: 8.5,
+        size: 130,
+        label: "safe · +2 M☉",
+        text: "Clavicle",
+        meta: "shedding its shell · 8.5 M☉",
+      },
+      Ioana: {
+        kind: "scorched",
+        mass: 7.5,
+        size: 150,
+        label: "−2 M☉ · fizzled",
+        text: "Femur",
+        meta: "9.5 → 7.5 M☉ · no supernova",
+        tone: "hit",
+      },
+      Dev: {
+        kind: "scorched",
+        mass: 2.5,
+        size: 120,
+        label: "−2 M☉",
+        text: "Femur",
+        meta: "4.5 → 2.5 M☉",
+        tone: "hit",
+      },
+      Sam: {
+        kind: "scorched",
+        mass: 1,
+        size: 110,
+        label: "−2 M☉",
+        text: "Skull",
+        meta: "3 → 1 M☉",
+        tone: "hit",
+      },
+    },
+  },
+  remnants: {
+    overline: (code) => `Observatory ${code} — remnants`,
+    title: ["Two", "black holes", "formed"],
+    sub: "the rarer last answer swallows the other",
+    holdMs: 3000,
+    stars: {
+      You: {
+        kind: "blackHole",
+        mass: 25,
+        size: 240,
+        label: "black hole",
+        text: "Hyoid",
+        meta: "black hole · 25 M☉",
+        tone: "lead",
+      },
+      Mira: {
+        kind: "blackHole",
+        mass: 20,
+        size: 200,
+        label: "black hole",
+        text: "Stapes",
+        meta: "black hole · 20 M☉",
+        tone: "lead",
+      },
+      Tomás: {
+        kind: "planetary",
+        mass: 8.5,
+        size: 150,
+        label: "3rd",
+        text: "Clavicle",
+        meta: "white dwarf in a planetary nebula · 8.5 M☉",
+      },
+      Ioana: {
+        kind: "whiteDwarf",
+        mass: 7.5,
+        size: 110,
+        label: "4th",
+        text: "Femur",
+        meta: "white dwarf · 7.5 M☉ · fizzled",
+      },
+      Dev: {
+        kind: "whiteDwarf",
+        mass: 2.5,
+        size: 100,
+        label: "5th",
+        text: "Femur",
+        meta: "white dwarf · 2.5 M☉",
+      },
+      Sam: {
+        kind: "whiteDwarf",
+        mass: 1,
+        size: 90,
+        label: "6th",
+        text: "Skull",
+        meta: "white dwarf · 1 M☉",
+      },
+    },
+  },
+  merger: {
+    overline: (code) => `Observatory ${code} — final sky`,
+    title: ["Your black hole", "swallows Mira"],
+    sub: "Hyoid was rarer than Stapes · her 20 M☉ is yours",
+    rings: "merger",
+    stars: {
+      You: {
+        kind: "blackHole",
+        mass: 45,
+        size: 300,
+        label: "1st · swallowed Mira",
+        text: "Hyoid",
+        meta: "black hole · 45 M☉",
+        tone: "lead",
+      },
+      Mira: {
+        kind: "blackHole",
+        mass: 20,
+        size: 200,
+        label: "2nd · swallowed",
+        text: "Stapes",
+        meta: "black hole · 20 M☉",
+        swallowedBy: "You",
+      },
+      Tomás: {
+        kind: "planetary",
+        mass: 8.5,
+        size: 150,
+        label: "3rd",
+        text: "Clavicle",
+        meta: "white dwarf in a planetary nebula · 8.5 M☉",
+      },
+      Ioana: {
+        kind: "whiteDwarf",
+        mass: 7.5,
+        size: 110,
+        label: "4th",
+        text: "Femur",
+        meta: "white dwarf · 7.5 M☉ · fizzled",
+      },
+      Dev: {
+        kind: "whiteDwarf",
+        mass: 2.5,
+        size: 100,
+        label: "5th",
+        text: "Femur",
+        meta: "white dwarf · 2.5 M☉",
+      },
+      Sam: {
+        kind: "whiteDwarf",
+        mass: 1,
+        size: 90,
+        label: "6th",
+        text: "Skull",
+        meta: "white dwarf · 1 M☉",
+      },
+    },
+  },
+};

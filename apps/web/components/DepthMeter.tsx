@@ -1,8 +1,21 @@
+import type { CSSProperties } from "react";
 import { LY_PER_POINT, MAX_POINTS } from "@/lib/format";
 
 /** Vertical scale on the right edge: how deep the survey has reached, 0 to 14 billion ly. */
-export function DepthMeter({ points }: { points: number }) {
+export function DepthMeter({
+  points,
+  from,
+}: {
+  points: number;
+  /** Points before the latest answer. The marker travels from there (on the reveal). */
+  from?: number;
+}) {
   const pct = Math.min(100, (points / MAX_POINTS) * 100);
+  const travels = from !== undefined && from < points;
+  const vars = {
+    "--from-scale": travels ? from / points : 1,
+    "--from-offset": `${travels ? Math.min(100, (from / MAX_POINTS) * 100) - pct : 0}%`,
+  } as CSSProperties;
   const bn = ((points * LY_PER_POINT) / 1e9).toFixed(1);
 
   return (
@@ -20,15 +33,18 @@ export function DepthMeter({ points }: { points: number }) {
         <span>10 bn</span>
         <span>14 bn ly</span>
       </div>
-      <div className="relative w-0.5 bg-ink-faint">
+      <div className="relative w-0.5 bg-ink-faint" style={vars}>
         <span
-          className="absolute top-0 left-0 w-0.5 bg-accent"
+          className={`absolute top-0 left-0 w-0.5 origin-top bg-accent ${travels ? "depth-fill" : ""}`}
           style={{ height: `${pct}%` }}
         />
-        <span
-          className="absolute -left-[9px] -mt-0.5 h-1 w-5 bg-accent"
-          style={{ top: `${pct}%` }}
-        />
+        {/* Full-height carrier, so the marker can travel with a transform. */}
+        <span className={`absolute inset-0 ${travels ? "depth-marker" : ""}`}>
+          <span
+            className="absolute -left-[9px] -mt-0.5 h-1 w-5 bg-accent"
+            style={{ top: `${pct}%` }}
+          />
+        </span>
       </div>
     </div>
   );

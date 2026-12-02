@@ -1,22 +1,32 @@
-import { AutoAdvance } from "@/components/AutoAdvance";
+import type { CSSProperties } from "react";
 import { GameScreen, Overline } from "@/components/GameScreen";
 import { LogbookCard } from "@/components/LogbookCard";
 import { EyepieceDive } from "@/components/scenes/EyepieceDive";
 import { TARGETS_PER_SURVEY } from "@/lib/format";
+import { THROUGH_DELAY_MS, THROUGH_MS } from "@/lib/motion";
 import { SURVEY } from "@/lib/sample";
 
-export default async function LookingPage({
-  searchParams,
+/** Over the shoulder into the eyepiece. Shown once, after the first answer, while it's checked. */
+export function LookingView({
+  target,
+  answer,
 }: {
-  searchParams: Promise<{ target?: string; answer?: string }>;
+  target: number;
+  answer: string;
 }) {
-  const { target: raw, answer = "Hyoid" } = await searchParams;
-  const target = Math.min(TARGETS_PER_SURVEY, Math.max(1, Number(raw) || 4));
-
   return (
     <GameScreen>
-      <EyepieceDive />
-      <AutoAdvance href={`/survey/reveal?target=${target}`} delayMs={1200} />
+      <div
+        className="contents"
+        style={
+          {
+            "--through-delay": `${THROUGH_DELAY_MS}ms`,
+            "--through-ms": `${THROUGH_MS}ms`,
+          } as CSSProperties
+        }
+      >
+        <EyepieceDive />
+      </div>
 
       <div className="absolute top-8 left-4 flex flex-col gap-2.5 md:top-14 md:left-16">
         <Overline>

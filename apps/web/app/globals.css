@@ -128,15 +128,16 @@ input {
 }
 
 /* ---------- Multiplayer ---------- */
-/* Players sit in a 2-column grid on phones and at their field positions on desktop. */
+/* Players sit in a 2-column grid on phones and in their seats on desktop. */
 .player-field {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px 16px;
   padding: 32px 16px;
 }
+/* Fixed box; the body inside scales to its mass (a transform, never a layout change). */
 .player-body {
-  width: min(var(--size), 38vw);
+  width: min(var(--box), 38vw);
   aspect-ratio: 1;
 }
 @media (min-width: 48rem) {
@@ -145,6 +146,7 @@ input {
     inset: 0;
     display: block;
     padding: 0;
+    container-type: size;
   }
   .player-star {
     position: absolute;
@@ -153,8 +155,15 @@ input {
     transform: translate(-50%, -50%);
   }
   .player-body {
-    width: var(--size);
+    width: var(--box);
   }
+}
+
+/* Swallowed by a black hole: gone at the end, however it gets there. */
+.player-star.swallowed {
+  opacity: 0;
+  transition: opacity 600ms var(--ease-entrance) 900ms;
+  pointer-events: none;
 }
 
 /* Hard offset shadows on players' notes. Yellow marks the lead (the target-star yellow). */
@@ -187,7 +196,9 @@ input {
 :root {
   --ease-entrance: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
-  --dive-out-ms: 550ms; /* must match DIVE_OUT_MS in DiveStage.tsx */
+  /* The black hole merger: wait, then the loser spirals in. */
+  --swallow-delay: 300ms;
+  --swallow-ms: 1500ms;
 }
 
 /* ----- Camera: whole-scene zooms on HTML layers (GPU-composited, no SVG repaint) ----- */
@@ -238,13 +249,39 @@ input {
   opacity: 0;
 }
 
+/* A replaced life stage fades out under the new one (opacity only, so it holds everywhere). */
+.body-out {
+  animation: fade-out 450ms var(--ease-entrance) both;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* A new mass grows or shrinks the star in place. */
+  .body-scale {
+    transition: transform 600ms var(--ease-move);
+  }
+
   .caret {
     animation: caret-blink 1s steps(1) infinite;
   }
   /* Shock rings expand once when the screen opens. */
   .shock-ring {
     animation: ripple 900ms var(--ease-entrance) both;
+  }
+
+  /* A changed note, headline or card fades in where it is. */
+  .swap-in {
+    animation: fade-in 240ms var(--ease-entrance) both;
+  }
+  /* A new life stage of a star grows in from slightly smaller. */
+  .body-in {
+    animation: body-in 450ms var(--ease-entrance) both;
+  }
+  /* The loser spirals into the winning black hole (desktop, where seats are fixed). */
+  @media (min-width: 48rem) {
+    .player-star.swallowed {
+      animation: swallow var(--swallow-ms) var(--ease-move) var(--swallow-delay)
+        forwards;
+    }
   }
 
   /* The target star twinkles: irregular, so it reads as a star and not a loader. */
@@ -283,20 +320,83 @@ input {
     opacity: 0;
   }
 
-  /* Arriving from a dive: come out of the dark, slightly too close, and settle. */
+  /* Arriving from a dive: come out of the dark, still moving inward, and settle. */
   .camera-arrive .camera-enter {
     animation: camera-arrive 450ms var(--ease-entrance) both;
   }
 
   /* Looking through: once settled and leaning in, dive through the glass. */
   .camera-through .camera-exit {
-    animation: camera-through 450ms var(--ease-move) 750ms forwards;
+    animation: camera-through var(--through-ms) var(--ease-move)
+      var(--through-delay) forwards;
   }
   .lean-close {
     animation: lean-close 600ms var(--ease-move) 100ms both;
   }
   .dive-rings {
     animation: ripple 900ms var(--ease-entrance) both;
+  }
+
+  /* The merger's final card appears once the loser is gone. */
+  .after-swallow {
+    animation: appear 240ms var(--ease-entrance)
+      calc(var(--swallow-delay) + var(--swallow-ms)) both;
+  }
+
+  /* The reveal: lines shift, the stamp lands, points count up, the depth marker travels.
+     Timings come from lib/motion.ts. */
+  .spectrum-shift {
+    animation: spectrum-shift var(--shift-ms) var(--ease-entrance)
+      var(--shift-delay) both;
+  }
+  .stamp-land {
+    animation: stamp-land var(--stamp-ms) var(--ease-entrance)
+      var(--stamp-delay) both;
+  }
+  .depth-fill {
+    animation: depth-fill var(--count-ms) var(--ease-move) var(--count-delay)
+      both;
+  }
+  .depth-marker {
+    animation: depth-marker var(--count-ms) var(--ease-move) var(--count-delay)
+      both;
+  }
+  /* Skipped or finished: everything sits at its end state. */
+  .reveal[data-played="true"]
+    :is(
+      .camera-enter,
+      .spectrum-shift,
+      .stamp-land,
+      .depth-fill,
+      .depth-marker
+    ) {
+    animation: none;
+  }
+
+  /* End of the night: the page arrives, then the seven stamps land one by one. */
+  .recap-in {
+    animation: rise-in 240ms var(--ease-entrance) both;
+  }
+  .recap-stamp {
+    animation: stamp-land 240ms var(--ease-entrance) both;
+  }
+}
+
+/* The spectrum's end position holds with or without motion. */
+.spectrum-shift {
+  transform: translateX(var(--shift));
+}
+
+/* Reduced motion: fades only, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .swap-in,
+  .hud-in,
+  .body-in,
+  .camera-arrive .camera-enter,
+  .stamp-land,
+  .recap-in,
+  .recap-stamp {
+    animation: fade-in 240ms var(--ease-entrance) both;
   }
 }
 
@@ -345,10 +445,11 @@ input {
   }
 }
 
+/* Always inward: the new view starts a little smaller and grows to fill the screen. */
 @keyframes camera-arrive {
   from {
     opacity: 0;
-    transform: scale(1.12);
+    transform: scale(0.88);
   }
 }
 
@@ -375,8 +476,71 @@ input {
   }
 }
 
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Hidden, not just transparent, so buttons can't be pressed before they're seen. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes spectrum-shift {
+  from {
+    transform: translateX(0);
+  }
+}
+
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes depth-fill {
+  from {
+    transform: scaleY(var(--from-scale));
+  }
+}
+
+@keyframes depth-marker {
+  from {
+    transform: translateY(var(--from-offset));
+  }
+}
+
 @keyframes caret-blink {
   50% {
+    opacity: 0;
+  }
+}
+
+@keyframes body-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* --dx/--dy: vector to the winner's seat, in % of the field (container units). */
+@keyframes swallow {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%)
+      translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)) rotate(540deg)
+      scale(0.05);
     opacity: 0;
   }
 }
