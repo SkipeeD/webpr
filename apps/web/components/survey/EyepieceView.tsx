@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-} from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { GameScreen } from "@/components/GameScreen";
 import { DeepSky } from "@/components/scenes/DeepSky";
 import { ObservatoryScene } from "@/components/scenes/ObservatoryScene";
-import { DIVE, GLIDE } from "@/lib/motion";
+import { useInBrowser } from "@/lib/browser";
+import { DIVE, GLIDE, LEAVE_MS } from "@/lib/motion";
 import type { SampleResult } from "@/lib/sample";
 import { RevealView } from "./RevealView";
 import { TargetHud, type TargetProps } from "./TargetView";
@@ -32,16 +28,9 @@ type Props =
 const DIVE_VARS = {
   "--dive-ms": `${DIVE.ms}ms`,
   "--lens-delay": `${DIVE.lensDelay}ms`,
+  "--lens-fade": `${DIVE.lensFade}ms`,
+  "--hud-fade": `${DIVE.hudFade}ms`,
 } as CSSProperties;
-
-const never = () => () => {};
-/** False while server rendering and hydrating, true from then on. */
-const useInBrowser = () =>
-  useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
 
 /**
  * The whole survey up to the recap. The first target is the astronomer at the telescope, with
@@ -67,6 +56,30 @@ export function EyepieceView(props: Props) {
     const timer = window.setTimeout(() => setOpening(true), GLIDE.delay);
     return () => window.clearTimeout(timer);
   }, [diving]);
+
+  // On submit the question and card just answered stay for a moment and fade, as the camera
+  // sets off. The first one has already faded during the dive.
+  const [open, setOpen] = useState<TargetProps | null>(null);
+  if (props.kind === "target" && open?.target !== props.target.target)
+    setOpen(props.target);
+  const leaving =
+    props.kind === "reveal" && open?.target === props.target && open.target > 1
+      ? open
+      : null;
+  const [gone, setGone] = useState<number | null>(null);
+  const leavingTarget = leaving?.target;
+  useEffect(() => {
+    if (leavingTarget === undefined) return;
+    const timer = window.setTimeout(() => setGone(leavingTarget), LEAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [leavingTarget]);
+
+  const hud =
+    props.kind === "target"
+      ? props.target
+      : leaving && gone !== leaving.target
+        ? leaving
+        : null;
 
   return (
     <GameScreen>
@@ -94,13 +107,26 @@ export function EyepieceView(props: Props) {
             <DeepSky
               depth={depth}
               from={from}
-              instant={props.kind === "reveal" && skipped === props.target}
+              hurry={props.kind === "reveal" && skipped === props.target}
               hold={atTelescope && !opening}
             />
           )}
         </div>
       </div>
-      {props.kind === "reveal" ? (
+      {/* Keyed by target, so the card keeps what was typed while it fades. */}
+      {hud && (
+        <div
+          key={`target-${hud.target}`}
+          className={`contents ${diving ? "diving-hud" : ""} ${props.kind === "reveal" ? "leaving-hud" : ""}`}
+          style={
+            { ...DIVE_VARS, "--leave-ms": `${LEAVE_MS}ms` } as CSSProperties
+          }
+          inert={props.kind === "reveal"}
+        >
+          <TargetHud {...hud} />
+        </div>
+      )}
+      {props.kind === "reveal" && (
         <RevealView
           key={`reveal-${props.target}`}
           target={props.target}
@@ -109,13 +135,6 @@ export function EyepieceView(props: Props) {
           onNext={props.onNext}
           onSkip={() => setSkipped(props.target)}
         />
-      ) : (
-        <div
-          key={`target-${props.target.target}`}
-          className={`contents ${diving ? "diving-hud" : ""}`}
-        >
-          <TargetHud {...props.target} />
-        </div>
       )}
     </GameScreen>
   );

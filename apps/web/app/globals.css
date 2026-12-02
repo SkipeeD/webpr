@@ -191,19 +191,17 @@ input {
 }
 
 /* ---------- Motion ----------
-   Values from the brand book: entrances use the brand entrance curve; on-screen movement
-   uses a strong ease-in-out. Everything moves with transform and opacity only. */
+   The curves (--ease-*) and the timings JavaScript waits on live in lib/motion.ts and arrive
+   here as custom properties. Entrances use --ease-entrance, short moves --ease-move, the
+   camera's long ones --ease-dive. Things move with transform and opacity; the lens, with
+   clip-path. */
 :root {
-  --ease-entrance: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
-  /* easeInOutCubic: the long dive into the eyepiece, gentler than --ease-move. */
-  --ease-dive: cubic-bezier(0.645, 0.045, 0.355, 1);
   /* The black hole merger: wait, then the loser spirals in. */
   --swallow-delay: 300ms;
   --swallow-ms: 1500ms;
 }
 
-/* ----- Camera: whole-scene zooms on HTML layers (GPU-composited, no SVG repaint) ----- */
+/* ----- Camera: whole-scene zooms on an HTML layer ----- */
 .camera {
   position: absolute;
   inset: 0;
@@ -223,15 +221,16 @@ input {
     calc(
       (100cqh - var(--vbh) * var(--s)) * var(--align-y) + var(--ay) * var(--s)
     );
-  will-change: transform, opacity;
 }
 
-/* Where the telescope's eyepiece is on screen: (680, 730) in ObservatoryScene's 1600x1000
+/* Where the telescope's yellow eyepiece is on screen: (677, 746) in ObservatoryScene's 1600x1000
    viewBox, sliced and aligned to the bottom. The camera zooms about it, so it stays put. */
 .eyepiece {
   --u: max(100cqw / 1600, 100cqh / 1000);
-  --eye-x: calc((100cqw - 1600 * var(--u)) * 0.5 + 680 * var(--u));
-  --eye-y: calc(100cqh - 270 * var(--u));
+  --eye-x: calc((100cqw - 1600 * var(--u)) * 0.5 + 677 * var(--u));
+  --eye-y: calc(100cqh - 254 * var(--u));
+  /* How big the eyepiece (radius 9) has grown by the time the lens starts, about 6.6x. */
+  --eye-r: calc(60 * var(--u));
   --reach: calc(max(100cqw, 100cqh) * 0.8);
 }
 
@@ -302,11 +301,14 @@ input {
     animation: fade-in 300ms var(--ease-entrance) 900ms both;
   }
 
-  /* Prompt and answer card arrive just after the screen. */
+  /* Prompt and answer card arrive at once, except on the very first screen, just after it. */
   .hud-in {
-    animation: rise-in 240ms var(--ease-entrance) 200ms both;
+    animation: rise-in 240ms var(--ease-entrance) both;
   }
-  .hud-in-late {
+  .hud-first {
+    animation-delay: 200ms;
+  }
+  .hud-first.hud-in-late {
     animation-delay: 260ms;
   }
 
@@ -314,18 +316,14 @@ input {
   .diving .camera-exit {
     animation: dive-zoom var(--dive-ms) var(--ease-dive) forwards;
   }
-  /* Drawn at full sharpness at every size, not stretched from a small bitmap. */
-  .diving .camera-layer {
-    will-change: auto;
-  }
   .diving-hud > * {
-    animation: fade-out 200ms var(--ease-entrance) both;
+    animation: fade-out var(--hud-fade) var(--ease-entrance) both;
     pointer-events: none;
   }
   /* The lens eases into view from the eyepiece and opens onto the sky, inside a thin brass rim.
      The fade is on the parent, so rim and sky fade as one picture. */
   .lens-fade {
-    animation: fade-in 600ms linear var(--lens-delay) both;
+    animation: fade-in var(--lens-fade) linear var(--lens-delay) both;
   }
   .lens {
     animation: lens-open calc(var(--dive-ms) - var(--lens-delay))
@@ -351,9 +349,14 @@ input {
     animation: spectrum-shift var(--shift-ms) var(--ease-entrance)
       var(--shift-delay) both;
   }
-  .stamp-land {
-    animation: stamp-land var(--stamp-ms) var(--ease-entrance)
-      var(--stamp-delay) both;
+  /* The score slams down, presses in slightly past its size and settles, throwing a ring. */
+  .score-pop {
+    animation: score-pop var(--stamp-ms) var(--ease-entrance) var(--stamp-delay)
+      both;
+  }
+  .score-burst {
+    animation: score-burst calc(var(--stamp-ms) * 0.67) var(--ease-entrance)
+      calc(var(--stamp-delay) + var(--stamp-ms) * 0.33);
   }
   .depth-fill {
     animation: depth-fill var(--count-ms) var(--ease-move) var(--count-delay)
@@ -365,7 +368,14 @@ input {
   }
   /* Skipped or finished: everything sits at its end state. */
   .reveal[data-played="true"]
-    :is(.panel-in, .spectrum-shift, .stamp-land, .depth-fill, .depth-marker) {
+    :is(
+      .panel-in,
+      .spectrum-shift,
+      .score-pop,
+      .score-burst,
+      .depth-fill,
+      .depth-marker
+    ) {
     animation: none;
   }
 
@@ -376,6 +386,18 @@ input {
   .recap-stamp {
     animation: stamp-land 240ms var(--ease-entrance) both;
   }
+}
+
+/* The countdown's last five seconds: one soft beat each. */
+@media (prefers-reduced-motion: no-preference) {
+  .timer-beat {
+    animation: beat 240ms var(--ease-entrance);
+  }
+}
+
+/* Only there while the ring is flying. */
+.score-burst {
+  opacity: 0;
 }
 
 /* The spectrum's end position holds with or without motion. */
@@ -389,11 +411,16 @@ input {
   .hud-in,
   .body-in,
   .panel-in,
-  .stamp-land,
+  .score-pop,
   .recap-in,
   .recap-stamp {
     animation: fade-in 240ms var(--ease-entrance) both;
   }
+}
+
+/* The question just answered, fading out under the reveal. */
+.leaving-hud > * {
+  animation: fade-out var(--leave-ms) var(--ease-entrance) both;
 }
 
 @keyframes twinkle {
@@ -449,7 +476,7 @@ input {
 
 @keyframes lens-open {
   from {
-    clip-path: circle(0px at var(--eye-x) var(--eye-y));
+    clip-path: circle(var(--eye-r) at var(--eye-x) var(--eye-y));
   }
   to {
     clip-path: circle(var(--reach) at var(--eye-x) var(--eye-y));
@@ -458,7 +485,7 @@ input {
 
 @keyframes lens-rim-open {
   from {
-    clip-path: circle(0px at var(--eye-x) var(--eye-y));
+    clip-path: circle(calc(var(--eye-r) * 1.15) at var(--eye-x) var(--eye-y));
   }
   to {
     clip-path: circle(calc(var(--reach) * 1.06) at var(--eye-x) var(--eye-y));
@@ -469,6 +496,12 @@ input {
   from {
     opacity: 0;
     transform: scale(0.85);
+  }
+}
+
+@keyframes beat {
+  from {
+    transform: scale(1.18);
   }
 }
 
@@ -489,6 +522,28 @@ input {
 @keyframes spectrum-shift {
   from {
     transform: translateX(0);
+  }
+}
+
+@keyframes score-pop {
+  from {
+    opacity: 0;
+    transform: scale(var(--slam));
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.93);
+  }
+}
+
+@keyframes score-burst {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--burst));
   }
 }
 

@@ -27,9 +27,14 @@ export function TargetHud({
   initialValue,
   onAnswer,
 }: TargetProps) {
+  // Only the very first screen waits for its scene; between targets the timer is what matters.
+  const wait = target === 1 ? "hud-first" : "";
+
   return (
     <>
-      <div className="hud hud-in absolute top-8 right-4 left-4 flex flex-col gap-3.5 md:top-14 md:right-auto md:left-16 md:max-w-[min(640px,calc(100%-128px))]">
+      <div
+        className={`hud hud-in ${wait} absolute top-8 right-4 left-4 flex flex-col gap-3.5 md:top-14 md:right-auto md:left-16 md:max-w-[min(640px,calc(100%-128px))]`}
+      >
         <Overline>
           No. {SURVEY.number} — target {target} of {TARGETS_PER_SURVEY}
         </Overline>
@@ -39,7 +44,9 @@ export function TargetHud({
 
       <DepthMeter points={pointsSoFar} />
 
-      <div className="hud hud-in hud-in-late absolute inset-x-4 bottom-6 flex justify-end md:right-24 md:bottom-14 md:left-auto">
+      <div
+        className={`hud hud-in ${wait} hud-in-late absolute inset-x-4 bottom-6 flex justify-end md:right-24 md:bottom-14 md:left-auto`}
+      >
         <AnswerInput
           label={`Observation no. ${target}`}
           status={`so far · ${pointsSoFar} pts`}

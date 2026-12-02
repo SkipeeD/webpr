@@ -12,13 +12,12 @@ type Props = {
 };
 
 /**
- * Wraps a full-screen scene in two HTML layers the camera can move. Zooming HTML layers is
- * composited by the GPU; zooming groups inside the SVG repaints the whole drawing every frame.
+ * Wraps a full-screen scene in an HTML layer the camera can move, rather than zooming groups
+ * inside the SVG.
  *
  * The zoom origin is computed in CSS (see .camera-layer in globals.css) from the container size
  * and the same "slice" maths the SVG uses, so it lands on the anchor from the first frame, with
  * no measuring in JavaScript.
- *   .camera-enter  is free for an arrival into this screen
  *   .camera-exit   plays the dive out of it
  */
 export function SceneCamera({
@@ -38,10 +37,8 @@ export function SceneCamera({
 
   return (
     <div className={`camera ${className}`}>
-      <div className="camera-layer camera-enter" style={vars}>
-        <div className="camera-layer camera-exit" style={vars}>
-          {children}
-        </div>
+      <div className="camera-layer camera-exit" style={vars}>
+        {children}
       </div>
     </div>
   );

@@ -8,16 +8,20 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useEffect } from "react";
-import { place } from "@/lib/depth";
+import { useInBrowser } from "@/lib/browser";
+import { canShow, place } from "@/lib/depth";
 import { LY_PER_POINT, MAX_POINTS } from "@/lib/format";
 import {
+  CATCH_UP_MS,
+  EASE_DIVE,
   EASE_GLIDE,
-  EASE_TRAVEL,
+  EASE_OUT,
   GLIDE,
   prefersReducedMotion,
+  REPLAY,
   REVEAL,
 } from "@/lib/motion";
-import { StarrySky } from "./StarrySky";
+import { SkyBackdrop } from "./SkyBackdrop";
 import { Spark, tk, useSvgId } from "./svg";
 
 type Kind =
@@ -83,8 +87,8 @@ type Props = {
   depth: number;
   /** Where the camera starts when the eyepiece first opens. */
   from: number;
-  /** Jump straight there (the reveal was skipped). */
-  instant?: boolean;
+  /** The reveal was skipped: hurry the rest of the way. */
+  hurry?: boolean;
   /** Stay put for now: the eyepiece is still in front. */
   hold?: boolean;
 };
@@ -95,23 +99,28 @@ type Props = {
  *
  * Each object is its own HTML layer moved with transform and opacity.
  */
-export function DeepSky({ depth, from, instant, hold }: Props) {
+export function DeepSky({ depth, from, hurry, hold }: Props) {
   const camera = useMotionValue(from);
 
   useEffect(() => {
-    if (instant || prefersReducedMotion()) {
+    if (prefersReducedMotion()) {
       camera.set(depth);
       return;
     }
     if (hold) return;
     // Short of zero only ever means we're still arriving through the glass.
     const arriving = camera.get() < 0;
+    const [ms, ease] = hurry
+      ? [CATCH_UP_MS, EASE_OUT]
+      : arriving
+        ? [GLIDE.duration, EASE_GLIDE]
+        : [REVEAL.travel, EASE_DIVE];
     const travel = animate(camera, depth, {
-      duration: (arriving ? GLIDE.duration : REVEAL.travel) / 1000,
-      ease: [...(arriving ? EASE_GLIDE : EASE_TRAVEL)],
+      duration: ms / 1000,
+      ease: [...ease],
     });
     return () => travel.stop();
-  }, [camera, depth, instant, hold]);
+  }, [camera, depth, hurry, hold]);
 
   const bn = ((depth * LY_PER_POINT) / 1e9).toFixed(1);
 
@@ -122,11 +131,9 @@ export function DeepSky({ depth, from, instant, hold }: Props) {
       data-depth={depth}
       className="@container-[size] absolute inset-0 overflow-hidden bg-sky-0"
     >
-      {/* Around the eyepiece: the night sky, seen through a see-through shade. */}
-      <StarrySky />
-      <div className="absolute inset-0 bg-sky-0/55" />
+      <SkyBackdrop />
       <div className="absolute top-[54%] left-[45%] size-[135cqmin] -translate-1/2">
-        <LensField camera={camera} />
+        <LensField camera={camera} shows={(z) => canShow(z, depth)} />
         {/* The eyepiece rim, printed slightly off-register. */}
         <div className="absolute inset-0 translate-x-2 -translate-y-1.5 rounded-full border-8 border-(--scene-pink) opacity-85" />
         <div className="absolute -inset-1 -translate-x-1.5 translate-y-1.5 rounded-full border-10 border-(--scene-blue)" />
@@ -135,10 +142,28 @@ export function DeepSky({ depth, from, instant, hold }: Props) {
   );
 }
 
-/** The recap's picture: the view through the lens from exactly where the dive ended. */
+/**
+ * The recap's picture: the night's dive replayed once through the lens, coming to rest exactly
+ * where it ended.
+ */
 export function FinalFrame({ depth }: { depth: number }) {
-  const camera = useMotionValue(depth);
+  const inBrowser = useInBrowser();
+  const camera = useMotionValue(0);
   const bn = ((depth * LY_PER_POINT) / 1e9).toFixed(1);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      camera.set(depth);
+      return;
+    }
+    camera.set(0);
+    const replay = animate(camera, depth, {
+      delay: REPLAY.delay / 1000,
+      duration: REPLAY.ms / 1000,
+      ease: [...EASE_DIVE],
+    });
+    return () => replay.stop();
+  }, [camera, depth]);
 
   return (
     <div
@@ -150,7 +175,7 @@ export function FinalFrame({ depth }: { depth: number }) {
         {/* The lens is 135cqmin wide, so this box keeps the dive's proportions. */}
         <div className="@container-[size] absolute top-1/2 left-1/2 size-[74.07%] -translate-1/2">
           <div className="absolute top-1/2 left-1/2 size-[135cqmin] -translate-1/2">
-            <LensField camera={camera} />
+            {inBrowser && <LensField camera={camera} />}
           </div>
         </div>
       </div>
@@ -161,10 +186,17 @@ export function FinalFrame({ depth }: { depth: number }) {
 }
 
 /** Everything inside the glass, as seen from the camera's depth. Fills its parent circle. */
-function LensField({ camera }: { camera: MotionValue<number> }) {
+function LensField({
+  camera,
+  shows = () => true,
+}: {
+  camera: MotionValue<number>;
+  /** Which depths to draw. Everything, unless the trip is known. */
+  shows?: (z: number) => boolean;
+}) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-full bg-(--scene-lens-deep)">
-      {SHEETS.map((sheet) => (
+      {SHEETS.filter((sheet) => shows(sheet.z)).map((sheet) => (
         <Layer key={sheet.z} camera={camera} z={sheet.z} size={120}>
           <svg viewBox="-100 -100 200 200" className="block w-full">
             <g fill={tk("ink")} opacity="0.75">
@@ -176,11 +208,13 @@ function LensField({ camera }: { camera: MotionValue<number> }) {
         </Layer>
       ))}
       {/* Farthest first, so nearer objects pass in front. */}
-      {[...BODIES].reverse().map((body) => (
-        <Layer key={body.z} camera={camera} {...body}>
-          <Art kind={body.kind} turn={body.turn} />
-        </Layer>
-      ))}
+      {BODIES.filter((body) => shows(body.z))
+        .reverse()
+        .map((body) => (
+          <Layer key={body.z} camera={camera} {...body}>
+            <Art kind={body.kind} turn={body.turn} />
+          </Layer>
+        ))}
     </div>
   );
 }

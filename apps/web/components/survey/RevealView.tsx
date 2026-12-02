@@ -17,6 +17,7 @@ import {
   REVEAL_MS,
 } from "@/lib/motion";
 import { PROMPTS, REVEAL, SURVEY, type SampleResult } from "@/lib/sample";
+import { TIERS } from "@/lib/tiers";
 
 type Props = {
   target: number;
@@ -44,6 +45,12 @@ const TIMING_VARS = {
 export function RevealView({ target, result, total, onNext, onSkip }: Props) {
   const totalBn = ((total * LY_PER_POINT) / 1e9).toFixed(1);
   const last = target === TARGETS_PER_SURVEY;
+  const tier = result.tier ? TIERS[result.tier] : null;
+  // The rarer the answer, the harder its stamp hits and the wider the ring it throws.
+  const impact = {
+    "--slam": 1.4 + result.points / 100,
+    "--burst": 1.2 + result.points / 250,
+  } as CSSProperties;
   const [played, setPlayed] = useState(false);
 
   useEffect(() => {
@@ -74,7 +81,7 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
 
       <section
         aria-live="polite"
-        className="panel-in absolute inset-x-4 top-8 flex flex-col gap-5 md:top-18 md:right-28 md:left-auto md:w-100"
+        className="panel-in absolute inset-x-4 top-8 flex flex-col gap-4 md:top-10 md:right-28 md:left-auto md:w-100"
       >
         <div>
           <Overline>
@@ -87,21 +94,32 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
 
         <SpectrumMeter tier={result.tier} />
 
-        <LogbookCard className="relative flex flex-col gap-1.5 px-6 pt-6 pb-6 [--rule:40px]">
+        <LogbookCard className="flex flex-col gap-1.5 px-6 pt-6 pb-5 [--rule:28px]">
           <p className="label m-0 text-paper-label">Observation no. {target}</p>
           <p
             className={`hand-lg m-0 ${result.tier ? "" : "text-paper-ink-faint line-through"}`}
           >
             {result.answer}
           </p>
-          <div className="stamp-land absolute top-6 right-4">
-            <TierStamp
-              tier={result.tier}
-              points={<CountUp points={result.points} done={played} />}
-              size="lg"
-            />
+          <div className="flex justify-center py-2" style={impact}>
+            {/* The stamp's overall size: box, number and ring together. */}
+            <div className="relative [zoom:0.55]">
+              {tier && (
+                <span
+                  aria-hidden="true"
+                  className={`score-burst pointer-events-none absolute inset-0 -rotate-6 border-4 ${tier.paper}`}
+                />
+              )}
+              <div className="score-pop">
+                <TierStamp
+                  tier={result.tier}
+                  points={<CountUp points={result.points} done={played} />}
+                  size="lg"
+                />
+              </div>
+            </div>
           </div>
-          <div className="num-sm leading-10">
+          <div className="num-sm leading-7">
             {result.tier ? (
               <>
                 <p className="m-0">

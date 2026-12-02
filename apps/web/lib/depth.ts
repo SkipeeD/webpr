@@ -16,3 +16,16 @@ export function place(passed: number) {
   const opacity = ramp(scale, 0.05, 0.2) * (1 - ramp(scale, 3, 6));
   return { scale, opacity };
 }
+
+/** Two of the biggest answers: further back than a trip can still be under way. */
+const LONGEST_TRIP = 200;
+
+/**
+ * Whether something at depth `z` can be on screen anywhere on the way to `depth`, so the rest
+ * needn't be drawn or moved at all. The margins are where place() fades to nothing.
+ */
+export function canShow(z: number, depth: number) {
+  const ahead = z - depth; // fades in from 0.05x: 195 points out
+  const behind = depth - LONGEST_TRIP - z; // gone by 6x: 117 points past
+  return ahead < 195 && behind < 117;
+}

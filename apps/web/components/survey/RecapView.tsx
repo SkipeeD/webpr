@@ -1,9 +1,11 @@
 import { Button } from "@/components/Button";
 import { GameScreen } from "@/components/GameScreen";
 import { FinalFrame } from "@/components/scenes/DeepSky";
+import { SkyBackdrop } from "@/components/scenes/SkyBackdrop";
 import { TierStamp } from "@/components/TierStamp";
 import { formatPoints, LY_PER_POINT } from "@/lib/format";
 import { RESULTS, SURVEY } from "@/lib/sample";
+import { TIERS } from "@/lib/tiers";
 
 /** Tonight's log: where the survey reached and every answer. End of the survey, and /recap. */
 export function RecapView() {
@@ -13,7 +15,8 @@ export function RecapView() {
 
   return (
     <GameScreen scroll>
-      <div className="flex min-h-dvh items-center justify-center px-4 py-12">
+      <SkyBackdrop />
+      <div className="relative flex min-h-dvh items-center justify-center px-4 py-12">
         <article className="recap-in shadow-paper relative box-border flex w-230 max-w-full -rotate-1 flex-wrap gap-9 bg-paper px-6 py-8 text-paper-ink md:px-11 md:pt-10 md:pb-9">
           <div className="flex min-w-0 flex-[999_1_440px] flex-col gap-4">
             <header>
@@ -50,7 +53,9 @@ export function RecapView() {
                   >
                     <TierStamp tier={r.tier} />
                   </span>
-                  <span className="num-sm text-right font-medium">
+                  <span
+                    className={`num-md text-right ${r.tier ? TIERS[r.tier].paper : "text-paper-ink-faint"}`}
+                  >
                     {formatPoints(r.points)}
                   </span>
                 </li>

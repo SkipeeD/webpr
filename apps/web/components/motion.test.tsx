@@ -11,7 +11,7 @@ import { ObservatoryRoom } from "@/app/(game)/observatory/[code]/ObservatoryRoom
 import { PlayerStar } from "@/components/multiplayer/PlayerStar";
 import { RevealView } from "@/components/survey/RevealView";
 import { SurveyRun } from "@/components/survey/SurveyRun";
-import { DIVE } from "@/lib/motion";
+import { DIVE, LEAVE_MS } from "@/lib/motion";
 import { RESULTS } from "@/lib/sample";
 
 let reducedMotion = false;
@@ -180,5 +180,21 @@ describe("SurveyRun dive", () => {
     submit();
     expect(sky()).toBe(first);
     expect(first.getAttribute("data-depth")).toBe("55");
+  });
+});
+
+describe("Between targets", () => {
+  it("lets the answered card fade before removing it", () => {
+    vi.useFakeTimers();
+    render(<SurveyRun />);
+    fireEvent.click(screen.getByRole("button", { name: /look/i }));
+    act(() => void vi.advanceTimersByTime(DIVE.ms + 1500));
+    press();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: /look/i }));
+    const card = document.querySelector(".leaving-hud");
+    expect(card?.querySelector("input")?.value).toBe("x");
+    act(() => void vi.advanceTimersByTime(LEAVE_MS));
+    expect(document.querySelector(".leaving-hud")).toBeNull();
   });
 });
