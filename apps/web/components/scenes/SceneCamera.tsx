@@ -18,8 +18,8 @@ type Props = {
  * The zoom origin is computed in CSS (see .camera-layer in globals.css) from the container size
  * and the same "slice" maths the SVG uses, so it lands on the anchor from the first frame, with
  * no measuring in JavaScript.
- *   .camera-enter  plays the arrival into this screen
- *   .camera-exit   plays the dive out of it (driven by DiveStage or a keyframe)
+ *   .camera-enter  is free for an arrival into this screen
+ *   .camera-exit   plays the dive out of it
  */
 export function SceneCamera({
   anchor,

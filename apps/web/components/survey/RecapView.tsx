@@ -1,6 +1,6 @@
 import { Button } from "@/components/Button";
 import { GameScreen } from "@/components/GameScreen";
-import { FinalFrame } from "@/components/scenes/LensView";
+import { FinalFrame } from "@/components/scenes/DeepSky";
 import { TierStamp } from "@/components/TierStamp";
 import { formatPoints, LY_PER_POINT } from "@/lib/format";
 import { RESULTS, SURVEY } from "@/lib/sample";
@@ -59,7 +59,7 @@ export function RecapView() {
           </div>
 
           <div className="flex flex-[1_1_280px] flex-col items-center gap-4">
-            <FinalFrame label="Tonight's final frame: faint red galaxies inside the lens." />
+            <FinalFrame depth={points} />
             <p className="num-xs m-0 text-center text-paper-ink-muted">
               final frame · {bn} bn ly
             </p>

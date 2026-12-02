@@ -1,0 +1,358 @@
+"use client";
+
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { useEffect } from "react";
+import { place } from "@/lib/depth";
+import { LY_PER_POINT, MAX_POINTS } from "@/lib/format";
+import {
+  EASE_GLIDE,
+  EASE_TRAVEL,
+  GLIDE,
+  prefersReducedMotion,
+  REVEAL,
+} from "@/lib/motion";
+import { StarrySky } from "./StarrySky";
+import { Spark, tk, useSvgId } from "./svg";
+
+type Kind =
+  "moon" | "planet" | "star" | "cluster" | "nebula" | "galaxy" | "redGalaxy";
+
+/** z: depth in points. x, y: offset from the line of sight. size: width. Both in cqmin. */
+type Body = {
+  kind: Kind;
+  z: number;
+  x: number;
+  y: number;
+  size: number;
+  turn?: number;
+};
+
+// Laid out near to far, like the tiers: our own system first, faint red galaxies at the edge.
+// Every object is met once.
+const BODIES: Body[] = [
+  { kind: "moon", z: -8, x: -26, y: 14, size: 20 },
+  { kind: "planet", z: 34, x: 25, y: -17, size: 30, turn: -18 },
+  { kind: "moon", z: 66, x: 19, y: 22, size: 9 },
+  { kind: "planet", z: 98, x: -29, y: -14, size: 19, turn: 24 },
+  { kind: "star", z: 132, x: 24, y: 12, size: 17 },
+  { kind: "star", z: 166, x: -19, y: 23, size: 11 },
+  { kind: "cluster", z: 202, x: -24, y: -19, size: 34 },
+  { kind: "star", z: 236, x: 30, y: -9, size: 21 },
+  { kind: "nebula", z: 272, x: 17, y: 19, size: 48, turn: 12 },
+  { kind: "cluster", z: 308, x: -31, y: 8, size: 28, turn: 70 },
+  { kind: "nebula", z: 344, x: -17, y: -22, size: 44, turn: -35 },
+  { kind: "nebula", z: 386, x: 31, y: -6, size: 38, turn: 140 },
+  { kind: "galaxy", z: 428, x: -22, y: 15, size: 50, turn: -25 },
+  { kind: "galaxy", z: 472, x: 24, y: -18, size: 36, turn: 38 },
+  { kind: "galaxy", z: 516, x: 13, y: 23, size: 42, turn: -62 },
+  { kind: "redGalaxy", z: 556, x: -27, y: -9, size: 27, turn: 18 },
+  { kind: "galaxy", z: 590, x: 29, y: 7, size: 31, turn: 75 },
+  { kind: "redGalaxy", z: 628, x: -12, y: 24, size: 22, turn: -40 },
+  { kind: "redGalaxy", z: 662, x: 19, y: -21, size: 25, turn: 55 },
+  { kind: "redGalaxy", z: 700, x: -23, y: -16, size: 18, turn: -10 },
+  { kind: "redGalaxy", z: 736, x: 8, y: 13, size: 15, turn: 30 },
+  { kind: "redGalaxy", z: 772, x: -9, y: -7, size: 12, turn: -55 },
+  { kind: "redGalaxy", z: 806, x: 14, y: -3, size: 10, turn: 80 },
+];
+
+/** Sheets of faint stars between the objects, each seeded differently, for parallax. */
+const SHEET_GAP = 36;
+const SHEETS = Array.from(
+  { length: Math.ceil((MAX_POINTS + 250) / SHEET_GAP) },
+  (_, i) => ({ z: i * SHEET_GAP - 70, seed: i + 3 }),
+);
+
+function dots(seed: number) {
+  let s = seed * 7919;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: 22 }, () => ({
+    x: rnd() * 200 - 100,
+    y: rnd() * 200 - 100,
+    r: 0.25 + rnd() * 0.45,
+  }));
+}
+
+type Props = {
+  /** Points scored so far: where the camera should be. */
+  depth: number;
+  /** Where the camera starts when the eyepiece first opens. */
+  from: number;
+  /** Jump straight there (the reveal was skipped). */
+  instant?: boolean;
+  /** Stay put for now: the eyepiece is still in front. */
+  hold?: boolean;
+};
+
+/**
+ * Inside the eyepiece, for the whole survey. The camera only ever travels forward, by as much as
+ * the answer was worth, and waits where it is for the next one. A miss leaves it in place.
+ *
+ * Each object is its own HTML layer moved with transform and opacity.
+ */
+export function DeepSky({ depth, from, instant, hold }: Props) {
+  const camera = useMotionValue(from);
+
+  useEffect(() => {
+    if (instant || prefersReducedMotion()) {
+      camera.set(depth);
+      return;
+    }
+    if (hold) return;
+    // Short of zero only ever means we're still arriving through the glass.
+    const arriving = camera.get() < 0;
+    const travel = animate(camera, depth, {
+      duration: (arriving ? GLIDE.duration : REVEAL.travel) / 1000,
+      ease: [...(arriving ? EASE_GLIDE : EASE_TRAVEL)],
+    });
+    return () => travel.stop();
+  }, [camera, depth, instant, hold]);
+
+  const bn = ((depth * LY_PER_POINT) / 1e9).toFixed(1);
+
+  return (
+    <div
+      role="img"
+      aria-label={`Through the eyepiece, ${bn} billion light-years deep.`}
+      data-depth={depth}
+      className="@container-[size] absolute inset-0 overflow-hidden bg-sky-0"
+    >
+      {/* Around the eyepiece: the night sky, seen through a see-through shade. */}
+      <StarrySky />
+      <div className="absolute inset-0 bg-sky-0/55" />
+      <div className="absolute top-[54%] left-[45%] size-[135cqmin] -translate-1/2">
+        <LensField camera={camera} />
+        {/* The eyepiece rim, printed slightly off-register. */}
+        <div className="absolute inset-0 translate-x-2 -translate-y-1.5 rounded-full border-8 border-(--scene-pink) opacity-85" />
+        <div className="absolute -inset-1 -translate-x-1.5 translate-y-1.5 rounded-full border-10 border-(--scene-blue)" />
+      </div>
+    </div>
+  );
+}
+
+/** The recap's picture: the view through the lens from exactly where the dive ended. */
+export function FinalFrame({ depth }: { depth: number }) {
+  const camera = useMotionValue(depth);
+  const bn = ((depth * LY_PER_POINT) / 1e9).toFixed(1);
+
+  return (
+    <div
+      role="img"
+      aria-label={`Tonight's final frame, ${bn} billion light-years deep.`}
+      className="relative size-70 max-w-full"
+    >
+      <div className="absolute inset-0 overflow-hidden rounded-full">
+        {/* The lens is 135cqmin wide, so this box keeps the dive's proportions. */}
+        <div className="@container-[size] absolute top-1/2 left-1/2 size-[74.07%] -translate-1/2">
+          <div className="absolute top-1/2 left-1/2 size-[135cqmin] -translate-1/2">
+            <LensField camera={camera} />
+          </div>
+        </div>
+      </div>
+      <div className="absolute inset-0 translate-x-1 -translate-y-0.5 rounded-full border-4 border-(--scene-pink) opacity-85" />
+      <div className="absolute -inset-0.5 -translate-x-1 translate-y-0.5 rounded-full border-[5px] border-(--scene-blue)" />
+    </div>
+  );
+}
+
+/** Everything inside the glass, as seen from the camera's depth. Fills its parent circle. */
+function LensField({ camera }: { camera: MotionValue<number> }) {
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-full bg-(--scene-lens-deep)">
+      {SHEETS.map((sheet) => (
+        <Layer key={sheet.z} camera={camera} z={sheet.z} size={120}>
+          <svg viewBox="-100 -100 200 200" className="block w-full">
+            <g fill={tk("ink")} opacity="0.75">
+              {dots(sheet.seed).map((d, i) => (
+                <circle key={i} cx={d.x} cy={d.y} r={d.r} />
+              ))}
+            </g>
+          </svg>
+        </Layer>
+      ))}
+      {/* Farthest first, so nearer objects pass in front. */}
+      {[...BODIES].reverse().map((body) => (
+        <Layer key={body.z} camera={camera} {...body}>
+          <Art kind={body.kind} turn={body.turn} />
+        </Layer>
+      ))}
+    </div>
+  );
+}
+
+function Layer({
+  camera,
+  z,
+  x = 0,
+  y = 0,
+  size,
+  children,
+}: {
+  camera: MotionValue<number>;
+  z: number;
+  x?: number;
+  y?: number;
+  size: number;
+  children: React.ReactNode;
+}) {
+  const transform = useTransform(camera, (d) => {
+    const { scale } = place(d - z);
+    return `translate(-50%, -50%) translate(${x * scale}cqmin, ${y * scale}cqmin) scale(${scale})`;
+  });
+  const opacity = useTransform(camera, (d) => place(d - z).opacity);
+  // "inherit", not "visible": that would show through a hidden sky, such as behind the telescope.
+  const visibility = useTransform(opacity, (o) =>
+    o > 0 ? "inherit" : "hidden",
+  );
+
+  return (
+    <motion.div
+      className="absolute top-1/2 left-1/2"
+      style={{ width: `${size}cqmin`, transform, opacity, visibility }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Art({ kind, turn = 0 }: { kind: Kind; turn?: number }) {
+  const id = useSvgId();
+  const glow = (name: string, inner: string, outer: string) => (
+    <radialGradient id={`${id}-${name}`}>
+      <stop offset="0" stopColor={tk(inner)} />
+      <stop offset="0.45" stopColor={tk(outer)} stopOpacity="0.65" />
+      <stop offset="1" stopColor={tk(outer)} stopOpacity="0" />
+    </radialGradient>
+  );
+  const fill = (name: string) => `url(#${id}-${name})`;
+
+  return (
+    <svg
+      viewBox="-100 -100 200 200"
+      className="block w-full overflow-visible"
+      aria-hidden="true"
+    >
+      <g transform={`rotate(${turn})`}>
+        {kind === "moon" && (
+          <>
+            <circle r="70" fill={tk("ink")} />
+            <g fill={tk("ink-faint")} opacity="0.6">
+              <circle cx="-22" cy="-18" r="16" />
+              <circle cx="26" cy="12" r="11" />
+              <circle cx="-6" cy="34" r="8" />
+            </g>
+          </>
+        )}
+        {kind === "planet" && (
+          <>
+            <circle r="52" fill={tk("scene-orange")} />
+            <path
+              d="M-50 -14 H50 M-48 16 H48"
+              stroke={tk("scene-red")}
+              strokeWidth="9"
+            />
+            <ellipse
+              rx="94"
+              ry="24"
+              fill="none"
+              stroke={tk("scene-yellow")}
+              strokeWidth="7"
+            />
+          </>
+        )}
+        {kind === "star" && (
+          <>
+            <defs>{glow("star", "star-white", "star-blue-glow")}</defs>
+            <circle r="80" fill={fill("star")} />
+            <Spark x={0} y={0} s={11} fill={tk("star-spike")} />
+          </>
+        )}
+        {kind === "cluster" && (
+          <g fill={tk("star-blue-white")}>
+            {[
+              [-52, -20, 2.6],
+              [-18, -48, 1.6],
+              [8, -6, 3.4],
+              [44, -30, 2],
+              [-30, 26, 2.2],
+              [30, 38, 2.8],
+              [62, 16, 1.4],
+              [-66, 40, 1.2],
+            ].map(([x, y, s]) => (
+              <Spark key={`${x}-${y}`} x={x} y={y} s={s} />
+            ))}
+          </g>
+        )}
+        {kind === "nebula" && (
+          <>
+            <defs>
+              {glow("rose", "scene-pink", "scene-pink")}
+              {glow("blue", "scene-blue-light", "scene-blue")}
+              {glow("teal", "star-teal", "star-teal")}
+            </defs>
+            <ellipse
+              cx="-24"
+              cy="-8"
+              rx="70"
+              ry="52"
+              fill={fill("rose")}
+              opacity="0.8"
+            />
+            <ellipse
+              cx="30"
+              cy="16"
+              rx="66"
+              ry="46"
+              fill={fill("blue")}
+              opacity="0.85"
+            />
+            <ellipse
+              cx="4"
+              cy="-30"
+              rx="38"
+              ry="28"
+              fill={fill("teal")}
+              opacity="0.55"
+            />
+            <g fill={tk("ink")}>
+              <Spark x={-12} y={4} s={1.6} />
+              <Spark x={34} y={-18} s={1} />
+            </g>
+          </>
+        )}
+        {kind === "galaxy" && (
+          <>
+            <defs>
+              {glow("halo", "scene-orange", "scene-red")}
+              {glow("core", "ink", "scene-yellow")}
+            </defs>
+            <ellipse rx="98" ry="36" fill={fill("halo")} />
+            <g
+              fill="none"
+              stroke={tk("scene-pink")}
+              strokeWidth="7"
+              strokeLinecap="round"
+              opacity="0.65"
+            >
+              <path d="M-80 6 C -46 32 18 26 42 -5" />
+              <path d="M80 -6 C 46 -32 -18 -26 -42 5" />
+            </g>
+            <ellipse rx="46" ry="18" fill={fill("core")} />
+          </>
+        )}
+        {kind === "redGalaxy" && (
+          <>
+            <defs>{glow("red", "scene-red-light", "scene-crimson")}</defs>
+            <ellipse rx="92" ry="34" fill={fill("red")} />
+            <ellipse rx="20" ry="9" fill={tk("scene-red-light")} />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}

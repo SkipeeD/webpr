@@ -34,7 +34,7 @@ export default function Home() {
           className="flex flex-wrap items-center gap-5 pt-2"
         >
           <ButtonLink href="/survey" size="lg">
-            Begin tonight&apos;s survey →
+            Begin tonight&apos;s survey
           </ButtonLink>
           {NAV.map(({ href, label }) => (
             <Link
