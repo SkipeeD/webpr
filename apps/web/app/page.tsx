@@ -1,30 +1,71 @@
-const tiers = [
-  ["Orbit", "bg-tier-orbit"],
-  ["Solar system", "bg-tier-solar"],
-  ["Interstellar", "bg-tier-interstellar"],
-  ["Nebula", "bg-tier-nebula"],
-  ["Galaxy", "bg-tier-galaxy"],
-  ["Redshift", "bg-tier-redshift"],
-] as const;
+import Link from "next/link";
+import { ButtonLink } from "@/components/Button";
+import { GameScreen, Overline } from "@/components/GameScreen";
+import { LogbookCard } from "@/components/LogbookCard";
+import { ObservatoryScene } from "@/components/scenes/ObservatoryScene";
+import { LY_PER_POINT } from "@/lib/format";
+import { SURVEY } from "@/lib/sample";
+
+const NAV = [
+  { href: "/observatory", label: "Observatory" },
+  { href: "/star-log", label: "Star log" },
+  { href: "/survey-team", label: "Survey team" },
+  { href: "/how-to-play", label: "How to play" },
+];
 
 export default function Home() {
+  const farthest = ((SURVEY.farthestPoints * LY_PER_POINT) / 1e9).toFixed(1);
+
   return (
-    <main className="flex min-h-screen flex-col justify-end gap-4 p-16">
-      <p className="label text-ink-faint">Tonight&apos;s survey</p>
-      <h1 className="display-xl">Redshift</h1>
-      <p className="text-ink-muted">Rare answers travel farther.</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {tiers.map(([name, dot]) => (
-          <span key={name} className="inline-flex items-center gap-2 rounded-sm bg-sky-2 px-3 py-1 text-sm font-semibold">
-            <span className={`size-2.5 rounded-full ${dot}`} />
-            {name}
-          </span>
-        ))}
+    <GameScreen>
+      <ObservatoryScene label="Seen from just behind: an astronomer in a yellow knitted hat and pink scarf at a long blue telescope on a hill, aimed at one circled star. A small observatory dome glows on the far hill." />
+
+      <div className="absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-12 md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
+        <Overline>
+          The nightly sky survey — No. {SURVEY.number} — {SURVEY.dateLabel}
+        </Overline>
+        <h1 className="display-xl wordmark-shadow m-0">Redshift</h1>
+        <p className="lede m-0 max-w-115 font-serif">
+          Seven targets tonight. The rarer your answer, the farther the
+          telescope sees.
+        </p>
+        <nav
+          aria-label="Main"
+          className="flex flex-wrap items-center gap-5 pt-2"
+        >
+          <ButtonLink href="/survey" size="lg">
+            Begin tonight&apos;s survey →
+          </ButtonLink>
+          {NAV.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="num-sm text-ink underline underline-offset-4 hover:text-accent"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
-      <p className="num-xl">8.4 billion ly</p>
-      <button className="mt-4 w-fit rounded-md bg-accent px-5 py-3 font-semibold text-on-accent hover:bg-accent-strong focus-visible:shadow-focus focus-visible:outline-none">
-        Start survey
-      </button>
-    </main>
+
+      <LogbookCard
+        tilt={3}
+        tone="info"
+        className="num-sm absolute right-4 bottom-6 w-75 max-w-[calc(100%-32px)] px-6 pt-5 pb-5 leading-8 md:right-24 md:bottom-14"
+      >
+        <h2 className="label m-0 text-paper-label">Your logbook</h2>
+        <p className="m-0">
+          <span className="hand-md">{SURVEY.nightsObserved}</span> nights
+          observed
+        </p>
+        <p className="m-0">
+          <span className="hand-md">{SURVEY.cloudyNights}</span> cloudy night
+          saved
+        </p>
+        <p className="m-0">
+          farthest: <span className="hand-md">{farthest} bn ly</span>
+        </p>
+      </LogbookCard>
+    </GameScreen>
   );
 }
