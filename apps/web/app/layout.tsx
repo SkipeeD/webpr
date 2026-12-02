@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Mono, DM_Sans, Instrument_Serif } from "next/font/google";
+import type { CSSProperties } from "react";
+import { EASING_VARS } from "@/lib/motion";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -33,6 +35,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="night"
+      style={EASING_VARS as CSSProperties}
       className={`${serif.variable} ${text.variable} ${mono.variable}`}
     >
       <body className="bg-sky-0 font-text text-ink antialiased">

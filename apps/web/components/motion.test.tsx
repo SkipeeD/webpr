@@ -11,6 +11,7 @@ import { ObservatoryRoom } from "@/app/(game)/observatory/[code]/ObservatoryRoom
 import { PlayerStar } from "@/components/multiplayer/PlayerStar";
 import { RevealView } from "@/components/survey/RevealView";
 import { SurveyRun } from "@/components/survey/SurveyRun";
+import { DIVE, LEAVE_MS } from "@/lib/motion";
 import { RESULTS } from "@/lib/sample";
 
 let reducedMotion = false;
@@ -119,14 +120,81 @@ describe("RevealView", () => {
   });
 });
 
-describe("SurveyRun looking view", () => {
+describe("SurveyRun first dive", () => {
+  const dive = () => {
+    vi.useFakeTimers();
+    render(<SurveyRun />);
+    const sky = screen.getByRole("img", {
+      name: /through the eyepiece/i,
+      hidden: true,
+    });
+    fireEvent.click(screen.getByRole("button", { name: /look/i }));
+    return sky;
+  };
+  const reveal = () => screen.queryByRole("button", { name: /next target/i });
+
+  it("goes from the telescope into the same sky", () => {
+    const sky = dive();
+    expect(reveal()).toBeNull();
+    act(() => void vi.advanceTimersByTime(DIVE.ms));
+    expect(reveal()).not.toBeNull();
+    expect(screen.getByRole("img", { name: /through the eyepiece/i })).toBe(
+      sky,
+    );
+  });
+
+  it("shows nothing of the sky while still at the telescope", () => {
+    render(<SurveyRun />);
+    const sky = screen.getByRole("img", {
+      name: /through the eyepiece/i,
+      hidden: true,
+    });
+    expect(sky.querySelector('[style*="visibility: visible"]')).toBeNull();
+  });
+
   it("can be skipped with a key", () => {
+    dive();
+    press();
+    expect(reveal()).not.toBeNull();
+  });
+});
+
+describe("SurveyRun dive", () => {
+  it("keeps one sky from the first reveal on, and only goes deeper", () => {
+    reducedMotion = true;
+    vi.useFakeTimers();
+    render(<SurveyRun />);
+    const submit = () =>
+      fireEvent.click(screen.getByRole("button", { name: /look/i }));
+    const sky = () =>
+      screen.getByRole("img", { name: /through the eyepiece/i });
+    submit();
+    act(() => void vi.runOnlyPendingTimers());
+    const first = sky();
+    expect(first.getAttribute("data-depth")).toBe("10");
+    act(() => void vi.runOnlyPendingTimers());
+    press();
+    expect(sky()).toBe(first);
+    expect(first.getAttribute("data-depth")).toBe("10");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "x" } });
+    submit();
+    expect(sky()).toBe(first);
+    expect(first.getAttribute("data-depth")).toBe("55");
+  });
+});
+
+describe("Between targets", () => {
+  it("lets the answered card fade before removing it", () => {
     vi.useFakeTimers();
     render(<SurveyRun />);
     fireEvent.click(screen.getByRole("button", { name: /look/i }));
-    act(() => void vi.advanceTimersByTime(550));
-    expect(screen.getByText("looking through…")).toBeDefined();
+    act(() => void vi.advanceTimersByTime(DIVE.ms + 1500));
     press();
-    expect(screen.queryByText("looking through…")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: /look/i }));
+    const card = document.querySelector(".leaving-hud");
+    expect(card?.querySelector("input")?.value).toBe("x");
+    act(() => void vi.advanceTimersByTime(LEAVE_MS));
+    expect(document.querySelector(".leaving-hud")).toBeNull();
   });
 });

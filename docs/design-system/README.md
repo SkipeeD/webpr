@@ -81,7 +81,7 @@ Wrong is never red. Red means *far* in this game, so a miss is neutral (`ink-fai
 - **DM Sans** (`--font-text`) for UI and body text: buttons, paragraphs.
 - **DM Mono** (`--font-mono`) for every number and printed label: light-years, points, timer, overlines. Numbers should feel like instrument readouts.
 - **Caveat** (`--font-hand`) only for what the player writes: their answers, and handwritten counts in the logbook.
-- Styles: `display-xl` (wordmark), `display-lg` (recap distance), `display-md` (prompt), `title`, `lede`, `body`, `body-sm`, `button`, `label`, `num-lg`, `num-md` (timer), `num-sm`, `num-xs`, `hand-lg`, `hand-md`.
+- Styles: `display-xl` (wordmark), `display-lg` (recap distance), `display-md` (prompt), `title`, `lede`, `body`, `body-sm`, `button`, `label`, `num-xl` (the score on the reveal), `num-lg`, `num-md` (timer), `num-sm`, `num-xs`, `hand-lg`, `hand-md`.
 
 **Space, shape, depth**
 - 4px grid: `space-1` (4) to `space-16` (64). Card padding `space-6`, gaps between cards `space-4`.

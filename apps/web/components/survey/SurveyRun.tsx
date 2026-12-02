@@ -2,16 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { TARGETS_PER_SURVEY } from "@/lib/format";
-import { isSkipKey, LOOKING_MS, prefersReducedMotion } from "@/lib/motion";
+import { DIVE, isSkipKey, prefersReducedMotion } from "@/lib/motion";
 import { RESULTS } from "@/lib/sample";
-import { LookingView } from "./LookingView";
 import { RecapView } from "./RecapView";
-import { RevealView } from "./RevealView";
-import { TargetView } from "./TargetView";
+import { EyepieceView } from "./EyepieceView";
 
 type Step =
   | { kind: "target"; target: number }
-  | { kind: "looking"; target: number; answer: string }
+  | { kind: "diving" }
   | { kind: "reveal"; target: number }
   | { kind: "recap" };
 
@@ -22,9 +20,10 @@ const TYPED: Record<number, { value: string; secondsLeft: number }> = {
 };
 
 /**
- * Tonight's survey on one page, like the rest of the game: every step (target, looking through,
- * reveal, next target, recap) is a state change here, not a new URL. Each step remounts its view
- * (keyed below), so its entrance animations play as if it were a new screen.
+ * Tonight's survey on one page, like the rest of the game: every step (target, diving in,
+ * reveal, next target, recap) is a state change here, not a new URL. The sky stays
+ * mounted from start to recap (see EyepieceView), so the dive carries on from one target to the
+ * next.
  *
  * Preview wiring: results come from sample data. Live play replaces it with the run API
  * (next target, submit answer) and the server's timer.
@@ -44,14 +43,14 @@ export function SurveyRun() {
     });
   }
 
-  // "Looking through" plays its dive, then the reveal. Any key skips it. Under reduced motion
+  // The dive into the eyepiece, then the first reveal. Any key skips it. Under reduced motion
   // it goes straight on.
   useEffect(() => {
-    if (step.kind !== "looking") return;
-    const reveal = () => setStep({ kind: "reveal", target: step.target });
+    if (step.kind !== "diving") return;
+    const reveal = () => setStep({ kind: "reveal", target: 1 });
     const timer = window.setTimeout(
       reveal,
-      prefersReducedMotion() ? 0 : LOOKING_MS,
+      prefersReducedMotion() ? 0 : DIVE.ms,
     );
     const onKey = (e: KeyboardEvent) => {
       if (!isSkipKey(e)) return;
@@ -70,44 +69,39 @@ export function SurveyRun() {
     window.scrollTo(0, 0);
   }, [step]);
 
-  switch (step.kind) {
-    case "target": {
-      const typed = TYPED[step.target] ?? { value: "", secondsLeft: 25 };
-      return (
-        <TargetView
-          key={`target-${step.target}`}
-          target={step.target}
-          done={RESULTS.slice(0, step.target - 1).map((r) => r.tier)}
-          pointsSoFar={pointsThrough(step.target - 1)}
-          secondsLeft={typed.secondsLeft}
-          initialValue={typed.value}
-          // Only the first answer looks over the astronomer's shoulder. After that we're already
-          // inside the eyepiece, so the camera keeps diving deeper, straight to the reveal.
-          onAnswer={(answer) =>
-            setStep(
-              step.target === 1
-                ? { kind: "looking", target: 1, answer }
-                : { kind: "reveal", target: step.target },
-            )
-          }
-        />
-      );
-    }
-    case "looking":
-      return (
-        <LookingView key="looking" target={step.target} answer={step.answer} />
-      );
-    case "reveal":
-      return (
-        <RevealView
-          key={`reveal-${step.target}`}
-          target={step.target}
-          result={RESULTS[step.target - 1]}
-          total={pointsThrough(step.target)}
-          onNext={next}
-        />
-      );
-    case "recap":
-      return <RecapView key="recap" />;
-  }
+  if (step.kind === "recap") return <RecapView />;
+
+  // Every other step is the same element in the same place, so the sky stays mounted.
+  if (step.kind === "reveal")
+    return (
+      <EyepieceView
+        kind="reveal"
+        target={step.target}
+        result={RESULTS[step.target - 1]}
+        total={pointsThrough(step.target)}
+        onNext={next}
+      />
+    );
+
+  const target = step.kind === "diving" ? 1 : step.target;
+  const typed = TYPED[target] ?? { value: "", secondsLeft: 25 };
+  return (
+    <EyepieceView
+      kind="target"
+      diving={step.kind === "diving"}
+      target={{
+        target,
+        done: RESULTS.slice(0, target - 1).map((r) => r.tier),
+        pointsSoFar: pointsThrough(target - 1),
+        secondsLeft: typed.secondsLeft,
+        initialValue: typed.value,
+        // Only the first answer dives in from the telescope. After that we're already inside
+        // the eyepiece, so the camera just keeps going.
+        onAnswer: () =>
+          setStep(
+            target === 1 ? { kind: "diving" } : { kind: "reveal", target },
+          ),
+      }}
+    />
+  );
 }

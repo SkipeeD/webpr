@@ -24,8 +24,8 @@ const VB_H = 800 + PAD_Y;
 
 /** Where the target star sits: on the line of the telescope barrel, just past its tip. */
 const STAR = { x: 1071, y: 207 };
-/** The eyepiece, where the camera dives when an answer is submitted. */
-const EYEPIECE = { x: 520, y: 530 };
+/** The yellow eyepiece lens: the camera dives at it and the sky opens out of it. */
+const EYEPIECE = { x: 517, y: 546 };
 
 /** Shifts drawing coordinates into the padded viewBox. */
 const SHIFT = `translate(${PAD_X} ${PAD_Y})`;
