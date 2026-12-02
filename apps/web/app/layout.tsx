@@ -1,19 +1,43 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { DM_Mono, DM_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
-const display = Space_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-space-grotesk" });
-const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500"], variable: "--font-jetbrains-mono" });
+const serif = Instrument_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+});
+const text = DM_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "700"],
+  variable: "--font-dm-sans",
+});
+const mono = DM_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
+});
+// Caveat is self-hosted (public/fonts, @font-face in globals.css): Google serves it to
+// next/font with a URL format Turbopack can't load.
 
 export const metadata: Metadata = {
   title: "Redshift",
   description: "Rare answers travel farther.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="night" className={`${display.variable} ${mono.variable}`}>
-      <body className="bg-sky-0 text-ink font-display antialiased">{children}</body>
+    <html
+      lang="en"
+      data-theme="night"
+      className={`${serif.variable} ${text.variable} ${mono.variable}`}
+    >
+      <body className="bg-sky-0 font-text text-ink antialiased">
+        {children}
+      </body>
     </html>
   );
 }
