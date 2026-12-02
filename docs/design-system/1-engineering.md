@@ -47,11 +47,11 @@ redshift/
 | Packages | Yarn 4 workspaces: `yarn install`, `yarn workspace web dev`, `yarn workspace web add <pkg>` |
 | Routing | App Router (file-based, under `app/`). Route groups: `(game)`, `(public)`, `(admin)`. |
 | Rendering | **Server Components by default**: landing, how-to-play, recap, star log, leaderboards (cached with `revalidate`). **Client Components** (`'use client'`) only where there is state or effects: the run, AnswerInput, TimerRing, reveal, starfield, WebSockets, admin forms. |
-| Fonts | `next/font/google` (Space Grotesk, JetBrains Mono) exposed as `--font-display` and `--font-mono` |
+| Fonts | `next/font/google` (Instrument Serif, DM Sans, DM Mono, Caveat) exposed as `--font-serif`, `--font-text`, `--font-mono`, `--font-hand` |
 | Share images | `next/og` `ImageResponse` in `app/og/[date]/[player]/route.tsx`, 1200 × 630 |
 | Server state | TanStack Query in client components; plain `fetch` with `next: { revalidate }` in server components. Both use the generated `api-client` types. |
 | Client state | Zustand (game session, settings). No Redux. |
-| Styling | Tailwind CSS 3 mapped to this system's CSS variables (see brand book) |
+| Styling | Tailwind CSS 4 mapped to this system's CSS variables (see brand book) |
 | Accessible primitives | Radix UI (dialog, popover, tooltip, dropdown, tabs) |
 | Animation | Motion (`framer-motion`) for UI and the reveal |
 | Mascot | Rive (`@rive-app/react-canvas`) |

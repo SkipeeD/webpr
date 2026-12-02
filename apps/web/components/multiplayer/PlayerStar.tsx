@@ -1,0 +1,141 @@
+"use client";
+
+import { useState, type CSSProperties } from "react";
+import type { Seat, StarState, Tone } from "@/lib/multiplayer-sample";
+import { BODY_NAMES, CelestialBody, type BodyKind } from "./CelestialBody";
+
+/** The body is drawn in a fixed box and scaled, so a change of size is a transform, not a layout. */
+const BOX = 200;
+
+const LABEL: Record<Tone, string> = {
+  live: "text-paper-accent",
+  done: "text-paper-label",
+  hit: "text-paper-accent",
+  lead: "text-tier-interstellar-paper",
+};
+
+const META: Record<Tone, string> = {
+  live: "text-ink-faint",
+  done: "text-ink-faint",
+  hit: "text-accent-strong",
+  lead: "text-ink",
+};
+
+type Props = {
+  seat: Seat;
+  star: StarState;
+  /** Seat of the black hole that swallows this one, when it does. */
+  eatenBy?: Seat;
+  /** Delay before a size change, so the winner grows as the loser arrives. */
+  growDelayMs?: number;
+};
+
+/**
+ * One player in the observatory, in their fixed seat: the logbook note with what they're
+ * writing, their star at its current life stage, their name and mass. The star changes in
+ * place between phases: a new life stage fades in, a new mass scales smoothly.
+ */
+export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
+  const tone = star.tone ?? "done";
+  const shadow = seat.you
+    ? "note-you"
+    : tone === "lead"
+      ? "note-lead"
+      : tone === "hit"
+        ? "note-hit"
+        : "note-plain";
+  const meta = star.meta ?? `${BODY_NAMES[star.kind]} · ${star.mass} M☉`;
+
+  const vars = {
+    "--x": `${seat.x}%`,
+    "--y": `${seat.y}%`,
+    "--box": `${BOX}px`,
+    ...(eatenBy && { "--dx": eatenBy.x - seat.x, "--dy": eatenBy.y - seat.y }),
+  } as CSSProperties;
+
+  return (
+    <li
+      className={`player-star flex flex-col items-center gap-1.5 transition-opacity duration-300 ${star.dim ? "opacity-70" : ""} ${eatenBy ? "swallowed" : ""}`}
+      style={vars}
+      aria-label={
+        eatenBy ? `${seat.name}, swallowed by ${eatenBy.name}` : undefined
+      }
+    >
+      <div
+        className={`flex min-w-24 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-3.5 pt-1.5 pb-1 text-paper-ink ${shadow}`}
+        style={{ transform: `rotate(${seat.tilt}deg)` }}
+      >
+        <span
+          key={star.label}
+          className={`num-xs swap-in tracking-[0.1em] ${LABEL[tone]}`}
+        >
+          {star.label}
+        </span>
+        <span
+          // One key while typing, so the note doesn't fade again on every keystroke.
+          key={star.typing ? "typing" : (star.text ?? "")}
+          className="hand-md swap-in whitespace-nowrap"
+        >
+          {star.text || (star.typing ? "" : "·")}
+          {star.typing && <span className="caret" aria-hidden="true" />}
+        </span>
+      </div>
+
+      <div className="player-body relative">
+        <div
+          className="body-scale absolute inset-0"
+          style={{
+            transform: `scale(${star.size / BOX})`,
+            transitionDelay: `${growDelayMs}ms`,
+          }}
+        >
+          {star.inBlast && (
+            <span className="absolute -inset-[6%] rounded-full border-[1.5px] border-dashed border-accent" />
+          )}
+          <LifeStage kind={star.kind} mass={star.mass} />
+        </div>
+      </div>
+
+      <span
+        className={`text-base leading-5 font-bold ${seat.you ? "text-accent" : "text-ink"}`}
+      >
+        {seat.name}
+      </span>
+      <span key={meta} className={`num-xs swap-in text-center ${META[tone]}`}>
+        {meta}
+      </span>
+    </li>
+  );
+}
+
+/** The star's body. A new life stage grows in while the old one fades out beneath it. */
+function LifeStage({ kind, mass }: { kind: BodyKind; mass: number }) {
+  const [shown, setShown] = useState({ kind, mass });
+  const [leaving, setLeaving] = useState<typeof shown | null>(null);
+
+  // Adjusted during render, so there's never a frame without the old body.
+  if (shown.kind !== kind || shown.mass !== mass) {
+    if (shown.kind !== kind) setLeaving(shown);
+    setShown({ kind, mass });
+  }
+
+  return (
+    <div className="relative size-full">
+      {leaving && leaving.kind !== kind && (
+        <div
+          key={leaving.kind}
+          aria-hidden="true"
+          className="body-out absolute inset-0"
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) setLeaving(null);
+          }}
+        >
+          <CelestialBody kind={leaving.kind} mass={leaving.mass} />
+        </div>
+      )}
+      <div key={kind} className="body-in absolute inset-0">
+        <CelestialBody kind={kind} mass={mass} />
+      </div>
+    </div>
+  );
+}

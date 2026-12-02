@@ -13,23 +13,534 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
   --color-danger: var(--danger);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-ink-muted: var(--paper-ink-muted);
+  --color-paper-ink-faint: var(--paper-ink-faint);
+  --color-paper-label: var(--paper-label);
+  --color-paper-accent: var(--paper-accent);
   --color-tier-orbit: var(--tier-orbit);
   --color-tier-solar: var(--tier-solar);
   --color-tier-interstellar: var(--tier-interstellar);
   --color-tier-nebula: var(--tier-nebula);
   --color-tier-galaxy: var(--tier-galaxy);
   --color-tier-redshift: var(--tier-redshift);
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-}
-
-@theme {
+  --color-tier-orbit-paper: var(--tier-orbit-paper);
+  --color-tier-solar-paper: var(--tier-solar-paper);
+  --color-tier-interstellar-paper: var(--tier-interstellar-paper);
+  --color-tier-nebula-paper: var(--tier-nebula-paper);
+  --color-tier-galaxy-paper: var(--tier-galaxy-paper);
+  --color-tier-redshift-paper: var(--tier-redshift-paper);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-text: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-focus: 0 0 0 3px rgba(92, 225, 230, 0.45);
+  --shadow-paper: 10px 10px 0 var(--accent);
+  --shadow-paper-quiet: 8px 8px 0 var(--line);
 }
 
-html, body { background: var(--sky-000); color: var(--ink); }
+/* Caveat (OFL), self-hosted variable font, weights 400–700. */
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/caveat-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/caveat-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  --font-caveat: "Caveat";
+}
+
+html,
+body {
+  background: var(--sky-000);
+  color: var(--ink);
+}
+
+a,
+button,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Logbook paper: cream with ruled lines. --rule sets the line spacing. */
+.ruled {
+  --rule: 32px;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--rule) - 1px),
+    var(--paper-rule) calc(var(--rule) - 1px) var(--rule)
+  );
+  color: var(--paper-ink);
+}
+
+/* Print grain over every game screen. Decorative. */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--ink) 5%, transparent) 1px,
+      transparent 1.2px
+    ),
+    radial-gradient(
+      color-mix(in srgb, var(--scene-lens) 22%, transparent) 1px,
+      transparent 1.2px
+    );
+  background-size:
+    3px 3px,
+    5px 5px;
+  background-position:
+    0 0,
+    1px 2px;
+}
+
+.wordmark-shadow {
+  text-shadow: 6px 6px 0 var(--accent);
+}
+
+/* ---------- Multiplayer ---------- */
+/* Players sit in a 2-column grid on phones and in their seats on desktop. */
+.player-field {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 16px;
+  padding: 32px 16px;
+}
+/* Fixed box; the body inside scales to its mass (a transform, never a layout change). */
+.player-body {
+  width: min(var(--box), 38vw);
+  aspect-ratio: 1;
+}
+@media (min-width: 48rem) {
+  .player-field {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    container-type: size;
+  }
+  .player-star {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+  }
+  .player-body {
+    width: var(--box);
+  }
+}
+
+/* Swallowed by a black hole: gone at the end, however it gets there. */
+.player-star.swallowed {
+  opacity: 0;
+  transition: opacity 600ms var(--ease-entrance) 900ms;
+  pointer-events: none;
+}
+
+/* Hard offset shadows on players' notes. Yellow marks the lead (the target-star yellow). */
+.note-plain {
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--scene-lens) 60%, transparent);
+}
+.note-you {
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.note-hit {
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.note-lead {
+  box-shadow: 4px 4px 0 var(--scene-yellow);
+}
+
+/* Another player's live typing. */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.8em;
+  margin-left: 2px;
+  vertical-align: -0.05em;
+  background: var(--paper-accent);
+}
+
+/* ---------- Motion ----------
+   Values from the brand book: entrances use the brand entrance curve; on-screen movement
+   uses a strong ease-in-out. Everything moves with transform and opacity only. */
+:root {
+  --ease-entrance: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  /* The black hole merger: wait, then the loser spirals in. */
+  --swallow-delay: 300ms;
+  --swallow-ms: 1500ms;
+}
+
+/* ----- Camera: whole-scene zooms on HTML layers (GPU-composited, no SVG repaint) ----- */
+.camera {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* The zoom origin is the scene's anchor point on screen. It repeats the SVG "slice" maths:
+   --s is the size of one viewBox unit on screen, the larger of the two fits. */
+.camera-layer {
+  position: absolute;
+  inset: 0;
+  --s: max(100cqw / var(--vbw), 100cqh / var(--vbh));
+  transform-origin: calc(
+      (100cqw - var(--vbw) * var(--s)) * 0.5 + var(--ax) * var(--s)
+    )
+    calc(
+      (100cqh - var(--vbh) * var(--s)) * var(--align-y) + var(--ay) * var(--s)
+    );
+  will-change: transform, opacity;
+}
+
+/* Animated groups inside the SVGs use transform-origin in viewBox units. */
+.scene-aim,
+.scene-lean,
+.twinkle,
+.dive-rings {
+  transform-box: view-box;
+}
+
+/* Home: the telescope rests low and the astronomer stands upright. This is a pose, not
+   motion, so it holds under reduced motion too. */
+.scene-rest .scene-aim {
+  transform: rotate(19.5deg);
+}
+.scene-rest .scene-lean {
+  transform: translate(-10px, -14px);
+}
+
+/* Screen chrome fades out while the camera dives into the eyepiece. */
+.dive-stage .hud {
+  transition: opacity 200ms var(--ease-entrance);
+}
+.dive-stage[data-diving="true"] .hud {
+  opacity: 0;
+}
+
+/* A replaced life stage fades out under the new one (opacity only, so it holds everywhere). */
+.body-out {
+  animation: fade-out 450ms var(--ease-entrance) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A new mass grows or shrinks the star in place. */
+  .body-scale {
+    transition: transform 600ms var(--ease-move);
+  }
+
+  .caret {
+    animation: caret-blink 1s steps(1) infinite;
+  }
+  /* Shock rings expand once when the screen opens. */
+  .shock-ring {
+    animation: ripple 900ms var(--ease-entrance) both;
+  }
+
+  /* A changed note, headline or card fades in where it is. */
+  .swap-in {
+    animation: fade-in 240ms var(--ease-entrance) both;
+  }
+  /* A new life stage of a star grows in from slightly smaller. */
+  .body-in {
+    animation: body-in 450ms var(--ease-entrance) both;
+  }
+  /* The loser spirals into the winning black hole (desktop, where seats are fixed). */
+  @media (min-width: 48rem) {
+    .player-star.swallowed {
+      animation: swallow var(--swallow-ms) var(--ease-move) var(--swallow-delay)
+        forwards;
+    }
+  }
+
+  /* The target star twinkles: irregular, so it reads as a star and not a loader. */
+  .twinkle {
+    animation: twinkle 3.2s linear infinite;
+  }
+
+  /* First target: the astronomer prepares. Telescope swings up from rest, then he leans in. */
+  .scene-intro .scene-aim {
+    animation: aim-up 800ms var(--ease-move) 150ms both;
+  }
+  .scene-intro .scene-lean {
+    animation: lean-in 700ms var(--ease-move) 300ms both;
+  }
+  .scene-intro .sight-line {
+    animation: fade-in 300ms var(--ease-entrance) 900ms both;
+  }
+
+  /* Prompt and answer card arrive just after the screen. */
+  .hud-in {
+    animation: rise-in 240ms var(--ease-entrance) 200ms both;
+  }
+  .hud-in-late {
+    animation-delay: 260ms;
+  }
+
+  /* Answer submitted: the camera pushes into the anchor and fades to the night sky, so the
+     page change happens on a dark frame. */
+  .dive-stage .camera-exit {
+    transition:
+      transform var(--dive-out-ms) var(--ease-move),
+      opacity 250ms var(--ease-entrance) 300ms;
+  }
+  .dive-stage[data-diving="true"] .camera-exit {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+
+  /* Arriving from a dive: come out of the dark, still moving inward, and settle. */
+  .camera-arrive .camera-enter {
+    animation: camera-arrive 450ms var(--ease-entrance) both;
+  }
+
+  /* Looking through: once settled and leaning in, dive through the glass. */
+  .camera-through .camera-exit {
+    animation: camera-through var(--through-ms) var(--ease-move)
+      var(--through-delay) forwards;
+  }
+  .lean-close {
+    animation: lean-close 600ms var(--ease-move) 100ms both;
+  }
+  .dive-rings {
+    animation: ripple 900ms var(--ease-entrance) both;
+  }
+
+  /* The merger's final card appears once the loser is gone. */
+  .after-swallow {
+    animation: appear 240ms var(--ease-entrance)
+      calc(var(--swallow-delay) + var(--swallow-ms)) both;
+  }
+
+  /* The reveal: lines shift, the stamp lands, points count up, the depth marker travels.
+     Timings come from lib/motion.ts. */
+  .spectrum-shift {
+    animation: spectrum-shift var(--shift-ms) var(--ease-entrance)
+      var(--shift-delay) both;
+  }
+  .stamp-land {
+    animation: stamp-land var(--stamp-ms) var(--ease-entrance)
+      var(--stamp-delay) both;
+  }
+  .depth-fill {
+    animation: depth-fill var(--count-ms) var(--ease-move) var(--count-delay)
+      both;
+  }
+  .depth-marker {
+    animation: depth-marker var(--count-ms) var(--ease-move) var(--count-delay)
+      both;
+  }
+  /* Skipped or finished: everything sits at its end state. */
+  .reveal[data-played="true"]
+    :is(
+      .camera-enter,
+      .spectrum-shift,
+      .stamp-land,
+      .depth-fill,
+      .depth-marker
+    ) {
+    animation: none;
+  }
+
+  /* End of the night: the page arrives, then the seven stamps land one by one. */
+  .recap-in {
+    animation: rise-in 240ms var(--ease-entrance) both;
+  }
+  .recap-stamp {
+    animation: stamp-land 240ms var(--ease-entrance) both;
+  }
+}
+
+/* The spectrum's end position holds with or without motion. */
+.spectrum-shift {
+  transform: translateX(var(--shift));
+}
+
+/* Reduced motion: fades only, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .swap-in,
+  .hud-in,
+  .body-in,
+  .camera-arrive .camera-enter,
+  .stamp-land,
+  .recap-in,
+  .recap-stamp {
+    animation: fade-in 240ms var(--ease-entrance) both;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes aim-up {
+  from {
+    transform: rotate(19.5deg);
+  }
+}
+
+@keyframes lean-in {
+  from {
+    transform: translate(-10px, -14px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Always inward: the new view starts a little smaller and grows to fill the screen. */
+@keyframes camera-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes camera-through {
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(5);
+  }
+}
+
+@keyframes lean-close {
+  from {
+    transform: translate(-40px, 40px);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Hidden, not just transparent, so buttons can't be pressed before they're seen. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes spectrum-shift {
+  from {
+    transform: translateX(0);
+  }
+}
+
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes depth-fill {
+  from {
+    transform: scaleY(var(--from-scale));
+  }
+}
+
+@keyframes depth-marker {
+  from {
+    transform: translateY(var(--from-offset));
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes body-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* --dx/--dy: vector to the winner's seat, in % of the field (container units). */
+@keyframes swallow {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%)
+      translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)) rotate(540deg)
+      scale(0.05);
+    opacity: 0;
+  }
+}

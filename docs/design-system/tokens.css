@@ -1,25 +1,79 @@
 /* Redshift — generated from tokens.json */
 :root, [data-theme="night"] {
-  --sky-000: #070a14; /* Page background: the night sky behind every screen. */
-  --sky-100: #0d1322; /* Panels and cards that sit on the sky. */
-  --sky-200: #162036; /* Raised surfaces: inputs, hovered rows, selected list items. */
-  --line: #26324d; /* Hairline dividers and panel outlines. Decorative only, never a control's only border. */
-  --line-strong: #5d6d94; /* Control borders (inputs, secondary buttons). 3:1 against sky-200. */
-  --ink: #e8eeff; /* Primary text and numbers on any sky surface. */
-  --ink-muted: #a3aecb; /* Secondary text, default icon colour. */
-  --ink-faint: #7a86a8; /* Hints, captions, image credits and missed answers (struck through). 12px and up only. */
-  --accent: #5ce1e6; /* Signal cyan: primary buttons, links, focus, the timer. Anything interactive. */
-  --accent-strong: #9bf0f2; /* Hover and pressed state of accent elements. */
-  --on-accent: #031b22; /* Text and icons placed on accent fills. */
-  --danger: #ff7eb6; /* Destructive admin actions only (delete prompt, ban player). Pink so it never reads as a rarity tier. */
+  --sky-000: #14163a; /* Page background: the night sky behind every screen. */
+  --sky-100: #22266b; /* Panels and cards that sit on the sky. */
+  --sky-200: #2d3384; /* Raised surfaces and the bottom of the sky gradient. */
+  --line: #3b4cca; /* Hairline dividers and panel outlines. Decorative only, never a control's only border. */
+  --line-strong: #7b85e8; /* Control borders on the sky. 3:1 against sky-200. */
+  --ink: #f2e9d8; /* Primary text and numbers on any sky surface (the same cream as paper). */
+  --ink-muted: #b8bbe0; /* Secondary text, default icon colour. */
+  --ink-faint: #a9acd6; /* Hints, captions, overlines, missed answers (struck through). 12px and up only. */
+  --accent: #ff4fa3; /* Atlas pink: primary buttons, the timer, the depth marker. Anything interactive. As text, only on sky-000; on panels use accent-strong. */
+  --accent-strong: #ff8cc4; /* Hover and pressed state of accent elements; accent text on sky-100 and sky-200. */
+  --on-accent: #1b1c2e; /* Text, icons and outlines placed on accent fills. */
+  --focus: #ffcf4a; /* Keyboard focus outline (3px, 3px offset) on every interactive element. */
+  --danger: #b69cff; /* Destructive admin actions only (delete prompt, ban player). Violet so it never reads as accent pink or a rarity tier. */
+  --paper: #f2e9d8; /* The logbook: cards where the player writes answers, the recap sheet. */
+  --paper-ink: #1b1c2e; /* Primary text and outlines on paper. Also the button outline colour. */
+  --paper-ink-muted: #4a4d6e; /* Secondary text on paper: helper lines, counts. */
+  --paper-ink-faint: #5a5c78; /* Missed answers on paper (struck through) and the No signal stamp. */
+  --paper-label: #3b4cca; /* Printed labels on paper: 'Observation no. 4', key numbers. */
+  --paper-rule: rgba(59, 76, 202, 0.28); /* Ruled lines on logbook paper. Decorative only. */
+  --paper-accent: #c2185b; /* Accent as text or ring on paper (the last 5 seconds, the recap highlight). 4.8:1 on paper. */
   --tier-orbit: #cfe3ff; /* Orbit tier (10 pts), blue-white. Rarity only; always with icon and name. */
   --tier-solar: #fff1d6; /* Solar system tier (25 pts), warm white. Rarity only; always with icon and name. */
   --tier-interstellar: #ffd166; /* Interstellar tier (45 pts), yellow. Rarity only. */
   --tier-nebula: #ff9e4f; /* Nebula tier (65 pts), orange. Rarity only. */
   --tier-galaxy: #ff5c3a; /* Galaxy tier (85 pts), red. Rarity only. */
-  --tier-redshift: #c81e46; /* Redshift tier (100 pts), deep crimson: the game's namesake and rarest tier. Graphics and fills only (3.5:1 on sky-000); put tier names in ink beside it. */
+  --tier-redshift: #c81e46; /* Redshift tier (100 pts), deep crimson: the game's namesake and rarest tier. Graphics and fills only (3.1:1 on sky-000); put tier names in ink beside it. */
+  --tier-orbit-paper: #2f4f86; /* Orbit stamp on paper (text and border). */
+  --tier-solar-paper: #7a5a1e; /* Solar system stamp on paper. */
+  --tier-interstellar-paper: #7a5a00; /* Interstellar stamp on paper. */
+  --tier-nebula-paper: #a3480a; /* Nebula stamp on paper. */
+  --tier-galaxy-paper: #b2321c; /* Galaxy stamp on paper. */
+  --tier-redshift-paper: #a3163a; /* Redshift stamp on paper. */
+  --scene-hill: #1d2160; /* Illustration only: the far hill. */
+  --scene-ground: #0e1030; /* Illustration only: the near ground. */
+  --scene-lens: #0b0c22; /* Illustration only: the dark inside the eyepiece, the astronomer's head. */
+  --scene-lens-deep: #08091c; /* Illustration only: the lens when zoomed deeper. */
+  --scene-blue: #3b4cca; /* Illustration only: telescope body, off-register lens rim. */
+  --scene-blue-light: #5a6ae0; /* Illustration only: highlights, halftone dots in the sky. */
+  --scene-yellow: #ffcf4a; /* Illustration only: the knitted hat, the dome light, the target star. */
+  --scene-yellow-dark: #e0b43a; /* Illustration only: knit ribs on the hat. */
+  --scene-pink: #ff4fa3; /* Illustration only: the scarf, target circle, off-register rim. */
+  --scene-coat: #1b1c2e; /* Illustration only: the astronomer's coat. */
+  --scene-orange: #ff9e4f; /* Illustration only: galaxy halo and arms. */
+  --scene-red: #e8452a; /* Illustration only: galaxy halo edge. */
+  --scene-red-light: #ff4f6a; /* Illustration only: core of the distant red galaxies. */
+  --scene-crimson: #c81e46; /* Illustration only: fade of the distant red galaxies. */
+  --star-white: #ffffff; /* Illustration only: white-hot cores, supernova flare. */
+  --star-cream: #fff6dc; /* Illustration only: supernova core falloff. */
+  --star-peach: #ffd8a8; /* Illustration only: red giant centre. */
+  --star-apricot: #ffb07a; /* Illustration only: supergiant centre. */
+  --star-ember: #ff8a4a; /* Illustration only: red giant halo. */
+  --star-orange: #f08a4a; /* Illustration only: red giant body. */
+  --star-flame: #e0502a; /* Illustration only: collapsing supergiant edge. */
+  --star-rust: #d4421c; /* Illustration only: supergiant body. */
+  --star-brick: #b8401c; /* Illustration only: red giant limb. */
+  --star-maroon: #7a140a; /* Illustration only: supergiant limb. */
+  --star-oxblood: #5a140a; /* Illustration only: red giant edge. */
+  --star-char: #3a0606; /* Illustration only: supergiant edge. */
+  --star-scorch-light: #ffd8b0; /* Illustration only: stripped star centre. */
+  --star-scorch: #d8783a; /* Illustration only: stripped star body. */
+  --star-scorch-dark: #6a2412; /* Illustration only: stripped star edge. */
+  --star-teal: #5adcc8; /* Illustration only: planetary nebula interior. */
+  --star-blue-white: #cfe3ff; /* Illustration only: white dwarf and neutron star light. */
+  --star-blue-glow: #9db8ff; /* Illustration only: white dwarf glow falloff. */
+  --star-spike: #e6f0ff; /* Illustration only: diffraction spikes. */
+  --star-disk-light: #ffe4b0; /* Illustration only: black hole disk, near side. */
+  --star-disk: #e0782a; /* Illustration only: black hole disk. */
+  --star-disk-dark: #7a2a0a; /* Illustration only: black hole disk, far side. */
+  --star-photon-ring: #fff1d0; /* Illustration only: black hole photon ring. */
+  --star-void: #000000; /* Illustration only: black hole shadow. */
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45); /* Floating layers only: dialogs, popovers, toasts. */
-  --shadow-focus: 0 0 0 3px rgba(92, 225, 230, 0.45); /* Keyboard focus ring on every interactive element. */
+  --shadow-focus: 0 0 0 3px #ffcf4a; /* Keyboard focus ring where an outline can't be used. */
+  --shadow-paper: 10px 10px 0 #ff4fa3; /* Logbook paper that holds an action (the answer card, the reveal, the recap). */
+  --shadow-paper-quiet: 8px 8px 0 #3b4cca; /* Logbook paper that only shows information (the home logbook). */
 }
 :root {
   --space-1: 4px; /* Icon-to-text gap inside chips. */
@@ -35,71 +89,102 @@
   --radius-md: 10px; /* Buttons, inputs. */
   --radius-lg: 16px; /* Cards, panels, dialogs. */
   --radius-pill: 999px; /* Avatars, tier dots, toggles. */
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --text-display-xl: 700 64px/64px var(--font-display); /* Wordmark and landing hero. */
-  --text-display-lg: 700 40px/44px var(--font-display); /* Screen titles, the prompt text during a target. */
-  --text-title: 600 24px/30px var(--font-display); /* Card titles, dialog titles. */
-  --text-body: 400 16px/24px var(--font-display); /* Default UI and paragraph text. */
-  --text-body-sm: 400 14px/20px var(--font-display); /* Secondary text, table cells, helper text. */
-  --text-label: 600 12px/16px var(--font-display); /* Overlines, tags, image credits. */
-  --text-num-xl: 500 48px/52px var(--font-mono); /* Survey distance on the recap and share card. */
-  --text-num-lg: 500 28px/32px var(--font-mono); /* Timer, per-answer points during the reveal. */
-  --text-num-sm: 500 14px/20px var(--font-mono); /* Numbers inside rows: ranks, points, distances. */
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-text: "DM Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", cursive;
+  --text-display-xl: italic 400 clamp(88px, 12vw, 152px)/0.87 var(--font-serif); /* Wordmark on the home screen. Pair with the accent offset shadow. */
+  --text-display-lg: italic 400 clamp(56px, 7vw, 84px)/1 var(--font-serif); /* Survey distance on the recap. */
+  --text-display-md: 400 clamp(40px, 5vw, 64px)/1 var(--font-serif); /* The target prompt. Emphasise the key words in italic accent. */
+  --text-title: 400 32px/36px var(--font-serif); /* Prompt beside the reveal, card titles. */
+  --text-lede: 400 26px/32px var(--font-serif); /* One-sentence intros under a display style. */
+  --text-body: 400 16px/24px var(--font-text); /* Default UI and paragraph text. */
+  --text-body-sm: 400 14px/20px var(--font-text); /* Secondary text, helper text. */
+  --text-button: 700 16px/20px var(--font-text); /* Button labels. */
+  --text-label: 400 13px/18px var(--font-mono); /* Overlines, printed logbook labels, stamps. */
+  --text-num-lg: 500 30px/32px var(--font-mono); /* Points on the reveal stamp. */
+  --text-num-md: 500 16px/20px var(--font-mono); /* The timer. */
+  --text-num-sm: 400 14px/20px var(--font-mono); /* Numbers in rows and readouts: points, distances, shares. */
+  --text-num-xs: 400 12px/16px var(--font-mono); /* Depth meter scale, small captions. 12px is the floor. */
+  --text-hand-lg: 700 clamp(44px, 5vw, 60px)/64px var(--font-hand); /* What the player writes: the answer field and the answer on the reveal. */
+  --text-hand-md: 700 30px/32px var(--font-hand); /* Answers in recap rows, handwritten counts in the logbook. */
 }
 .display-xl {
-  font-family: var(--font-display);
-  font-size: 64px;
-  line-height: 64px;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(88px, 12vw, 152px);
+  line-height: 0.87;
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 .display-lg {
-  font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 44px;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(56px, 7vw, 84px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.display-md {
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  font-weight: 400;
   letter-spacing: -0.01em;
 }
 .title {
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 30px;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.lede {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .body {
-  font-family: var(--font-display);
+  font-family: var(--font-text);
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
   letter-spacing: 0;
 }
 .body-sm {
-  font-family: var(--font-display);
+  font-family: var(--font-text);
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
   letter-spacing: 0;
 }
-.label {
-  font-family: var(--font-display);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-.num-xl {
-  font-family: var(--font-mono);
-  font-size: 48px;
-  line-height: 52px;
-  font-weight: 500;
+.button {
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
   letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
 }
 .num-lg {
   font-family: var(--font-mono);
-  font-size: 28px;
+  font-size: 30px;
   line-height: 32px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.num-md {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 20px;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -107,6 +192,27 @@
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.num-xs {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.hand-lg {
+  font-family: var(--font-hand);
+  font-size: clamp(44px, 5vw, 60px);
+  line-height: 64px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.hand-md {
+  font-family: var(--font-hand);
+  font-size: 30px;
+  line-height: 32px;
+  font-weight: 700;
   letter-spacing: 0;
 }
