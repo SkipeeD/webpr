@@ -60,14 +60,16 @@ const TWINKLERS = [
 type Props = {
   /** "supernova" adds a warm flash glow at the centre of the field. */
   glow?: "none" | "supernova";
+  /** Dim, even stars with no sparks, for screens whose own stars have to stand out. */
+  faint?: boolean;
 };
 
 /**
- * The open night sky behind multiplayer: a deep gradient, a faint halftone Milky Way, a
+ * The open night sky behind multiplayer: a deep gradient, a
  * horizon glow and a seeded star field. Static except for four twinkling sparks, which sit
  * in their own layer so they don't repaint the field.
  */
-export function StarrySky({ glow = "none" }: Props) {
+export function StarrySky({ glow = "none", faint = false }: Props) {
   const id = useSvgId();
   const u = (n: string) => `url(#${id}-${n})`;
   const d = (n: string) => `${id}-${n}`;
@@ -85,28 +87,6 @@ export function StarrySky({ glow = "none" }: Props) {
             <stop offset="0.55" stopColor={tk("sky-000")} />
             <stop offset="1" stopColor={tk("scene-hill")} />
           </linearGradient>
-          <radialGradient id={d("band")}>
-            <stop offset="0" stopColor="white" stopOpacity="0.9" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </radialGradient>
-          <mask id={d("bandMask")}>
-            <ellipse
-              cx="800"
-              cy="430"
-              rx="900"
-              ry="150"
-              fill={u("band")}
-              transform="rotate(-18 800 430)"
-            />
-          </mask>
-          <pattern
-            id={d("dots")}
-            width="7"
-            height="7"
-            patternUnits="userSpaceOnUse"
-          >
-            <circle cx="3.5" cy="3.5" r="1.3" fill={tk("scene-blue-light")} />
-          </pattern>
           <radialGradient id={d("horizon")} cx="0.5" cy="1" r="0.7">
             <stop offset="0" stopColor={tk("scene-blue")} stopOpacity="0.45" />
             <stop offset="1" stopColor={tk("scene-blue")} stopOpacity="0" />
@@ -122,54 +102,52 @@ export function StarrySky({ glow = "none" }: Props) {
         </defs>
 
         <rect width={W} height={H} fill={u("sky")} />
-        {/* Milky Way: printed halftone, strongest along the band. */}
-        <rect
-          width={W}
-          height={H}
-          fill={u("dots")}
-          mask={u("bandMask")}
-          opacity="0.35"
-        />
         <rect width={W} height={H} fill={u("horizon")} />
         {glow === "supernova" && (
           <circle cx="800" cy="540" r="460" fill={u("flash")} />
         )}
 
-        {STARS.map((s, i) => (
-          <circle
-            key={i}
-            cx={s.x}
-            cy={s.y}
-            r={s.r}
-            fill={tk(s.c)}
-            opacity={s.o}
-          />
-        ))}
-        <g fill={tk("ink")}>
-          {SPARKS.map(([x, y, s]) => (
-            <Spark key={`${x}-${y}`} x={x} y={y} s={s} />
+        <g opacity={faint ? 0.3 : 1}>
+          {STARS.map((s, i) => (
+            <circle
+              key={i}
+              cx={s.x}
+              cy={s.y}
+              r={s.r}
+              fill={tk(s.c)}
+              opacity={s.o}
+            />
           ))}
         </g>
+        {!faint && (
+          <g fill={tk("ink")}>
+            {SPARKS.map(([x, y, s]) => (
+              <Spark key={`${x}-${y}`} x={x} y={y} s={s} />
+            ))}
+          </g>
+        )}
       </svg>
 
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 size-full"
-      >
-        {TWINKLERS.map((t) => (
-          <g
-            key={`${t.x}-${t.y}`}
-            className="twinkle"
-            style={{
-              transformOrigin: `${t.x}px ${t.y}px`,
-              animationDelay: t.delay,
-            }}
-          >
-            <Spark x={t.x} y={t.y} s={t.s} fill={tk(t.fill)} />
-          </g>
-        ))}
-      </svg>
+      {!faint && (
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 size-full"
+        >
+          {TWINKLERS.map((t) => (
+            <g
+              key={`${t.x}-${t.y}`}
+              className="twinkle"
+              style={{
+                transformOrigin: `${t.x}px ${t.y}px`,
+                animationDelay: t.delay,
+              }}
+            >
+              <Spark x={t.x} y={t.y} s={t.s} fill={tk(t.fill)} />
+            </g>
+          ))}
+        </svg>
+      )}
     </div>
   );
 }

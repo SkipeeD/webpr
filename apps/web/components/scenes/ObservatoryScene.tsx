@@ -66,9 +66,6 @@ function Layer({
 export function ObservatoryScene({ mode = "idle", label }: Props) {
   const id = useSvgId();
   const sky = `${id}-sky`;
-  const dots = `${id}-dots`;
-  const fade = `${id}-fade`;
-  const mask = `${id}-mask`;
   const observing = mode === "observing";
 
   return (
@@ -85,22 +82,6 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
             <stop offset="0" stopColor={tk("sky-000")} />
             <stop offset="1" stopColor={tk("sky-200")} />
           </linearGradient>
-          <pattern id={dots} width="9" height="9" patternUnits="userSpaceOnUse">
-            <circle cx="4.5" cy="4.5" r="1.7" fill={tk("scene-blue-light")} />
-          </pattern>
-          <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0.48" stopColor="white" stopOpacity="0" />
-            <stop offset="0.88" stopColor="white" stopOpacity="0.7" />
-          </linearGradient>
-          <mask id={mask}>
-            <rect
-              x={-PAD_X}
-              y={-PAD_Y}
-              width={VB_W}
-              height={VB_H}
-              fill={`url(#${fade})`}
-            />
-          </mask>
         </defs>
 
         <rect
@@ -109,14 +90,6 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
           width={VB_W}
           height={VB_H}
           fill={`url(#${sky})`}
-        />
-        <rect
-          x={-PAD_X}
-          y={-PAD_Y}
-          width={VB_W}
-          height={VB_H}
-          fill={`url(#${dots})`}
-          mask={`url(#${mask})`}
         />
 
         <g fill={tk("ink")}>
@@ -135,13 +108,13 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
           <circle cx="1020" cy="-60" r="1.2" />
           <circle cx="-60" cy="240" r="1.2" />
           {observing && (
-            <>
+            <g className="scene-extra">
               <Spark x={180} y={120} s={0.7} />
               <Spark x={90} y={420} s={0.5} />
               <circle cx="320" cy="60" r="1.6" />
               <circle cx="520" cy="180" r="1.4" />
               <circle cx="420" cy="330" r="1.2" />
-            </>
+            </g>
           )}
         </g>
 
@@ -316,13 +289,12 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
               rx="8"
               fill={tk("scene-pink")}
             />
-            {observing && (
-              <g fill={tk("scene-pink")}>
-                <rect x="442" y="744" width="5" height="16" />
-                <rect x="451" y="744" width="5" height="16" />
-                <rect x="460" y="744" width="5" height="16" />
-              </g>
-            )}
+            {/* The scarf's fringe. */}
+            <g fill={tk("scene-pink")}>
+              <rect x="442" y="744" width="5" height="16" />
+              <rect x="451" y="744" width="5" height="16" />
+              <rect x="460" y="744" width="5" height="16" />
+            </g>
             <path
               d="M418 566 Q470 594 522 566 L528 592 Q470 622 412 592 Z"
               fill={tk("scene-pink")}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
 import { GameScreen, Overline } from "@/components/GameScreen";
+import { HomeStage } from "@/components/HomeStage";
 import { LogbookCard } from "@/components/LogbookCard";
 import { ObservatoryScene } from "@/components/scenes/ObservatoryScene";
 import { LY_PER_POINT } from "@/lib/format";
@@ -18,54 +19,62 @@ export default function Home() {
 
   return (
     <GameScreen>
-      <ObservatoryScene label="Seen from just behind: an astronomer in a yellow knitted hat and pink scarf at a long blue telescope on a hill, aimed at one circled star. A small observatory dome glows on the far hill." />
+      <HomeStage>
+        <ObservatoryScene label="Seen from just behind: an astronomer in a yellow knitted hat and pink scarf at a long blue telescope on a hill, aimed at one circled star. A small observatory dome glows on the far hill." />
 
-      <div className="absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-12 md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
-        <Overline>
-          The nightly sky survey — No. {SURVEY.number} — {SURVEY.dateLabel}
-        </Overline>
-        <h1 className="display-xl wordmark-shadow m-0">Redshift</h1>
-        <p className="lede m-0 max-w-115 font-serif">
-          Seven targets tonight. The rarer your answer, the farther the
-          telescope sees.
-        </p>
-        <nav
-          aria-label="Main"
-          className="flex flex-wrap items-center gap-5 pt-2"
+        <div className="home-hud absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-12 md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
+          <Overline>
+            The nightly sky survey — No. {SURVEY.number} — {SURVEY.dateLabel}
+          </Overline>
+          <h1 className="display-xl wordmark-shadow m-0">Redshift</h1>
+          <p className="lede m-0 max-w-115 font-serif">
+            Seven targets tonight. The rarer your answer, the farther the
+            telescope sees.
+          </p>
+          <nav
+            aria-label="Main"
+            className="flex flex-wrap items-center gap-5 pt-2"
+          >
+            <ButtonLink href="/survey" size="lg" data-begin>
+              Begin tonight&apos;s survey
+            </ButtonLink>
+            {NAV.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className="num-sm text-ink underline underline-offset-4 hover:text-accent"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <LogbookCard
+          tilt={3}
+          tone="info"
+          className="num-sm home-hud z-1 absolute right-4 bottom-6 w-75 max-w-[calc(100%-32px)] px-6 pt-5 pb-5 leading-8 md:right-24 md:bottom-14"
         >
-          <ButtonLink href="/survey" size="lg">
-            Begin tonight&apos;s survey
-          </ButtonLink>
-          {NAV.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="num-sm text-ink underline underline-offset-4 hover:text-accent"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      <LogbookCard
-        tilt={3}
-        tone="info"
-        className="num-sm absolute right-4 bottom-6 w-75 max-w-[calc(100%-32px)] px-6 pt-5 pb-5 leading-8 md:right-24 md:bottom-14"
-      >
-        <h2 className="label m-0 text-paper-label">Your logbook</h2>
-        <p className="m-0">
-          <span className="hand-md">{SURVEY.nightsObserved}</span> nights
-          observed
-        </p>
-        <p className="m-0">
-          <span className="hand-md">{SURVEY.cloudyNights}</span> cloudy night
-          saved
-        </p>
-        <p className="m-0">
-          farthest: <span className="hand-md">{farthest} bn ly</span>
-        </p>
-      </LogbookCard>
+          <h2 className="label m-0 text-paper-label">Your logbook</h2>
+          <p className="m-0">
+            <span className="hand-md">{SURVEY.nightsObserved}</span> nights
+            observed
+          </p>
+          <p className="m-0">
+            <span className="hand-md">{SURVEY.cloudyNights}</span> cloudy night
+            saved
+          </p>
+          <p className="m-0">
+            farthest: <span className="hand-md">{farthest} bn ly</span>
+          </p>
+          <Link
+            href="/login"
+            className="mt-1 inline-block text-paper-accent underline underline-offset-4"
+          >
+            Log in to keep it {"->"}
+          </Link>
+        </LogbookCard>
+      </HomeStage>
     </GameScreen>
   );
 }

@@ -16,7 +16,7 @@ export function RecapView() {
   return (
     <GameScreen scroll>
       <SkyBackdrop />
-      <div className="relative flex min-h-dvh items-center justify-center px-4 py-12">
+      <div className="z-1 relative flex min-h-dvh items-center justify-center px-4 py-12">
         <article className="recap-in shadow-paper relative box-border flex w-230 max-w-full -rotate-1 flex-wrap gap-9 bg-paper px-6 py-8 text-paper-ink md:px-11 md:pt-10 md:pb-9">
           <div className="flex min-w-0 flex-[999_1_440px] flex-col gap-4">
             <header>

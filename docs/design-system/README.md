@@ -63,7 +63,7 @@ Wrong is never red. Red means *far* in this game, so a miss is neutral (`ink-fai
 
 ## Visual foundations
 
-**Star atlas.** Redshift has one theme, *Night*: an indigo printed sky with halftone dots and grain, and the player's **logbook** on top of it. Surfaces step up from `sky-000` (page) to `sky-100` (panels) to `sky-200` (raised, and the bottom of the sky gradient). Hairlines use `line`, and control borders on the sky use `line-strong` (3:1 against `sky-200`).
+**Star atlas.** Redshift has one theme, *Night*: an indigo night sky with scattered stars, and the player's **logbook** on top of it. A very faint grain of random noise lies over the whole app (`body::after`). No repeating dot patterns: they read as a grid of squares and tire the eyes. Surfaces step up from `sky-000` (page) to `sky-100` (panels) to `sky-200` (raised, and the bottom of the sky gradient). Hairlines use `line`, and control borders on the sky use `line-strong` (3:1 against `sky-200`).
 
 **The logbook.** Anything the player writes or keeps sits on ruled cream `paper`, slightly tilted (−2° to 3°), with a hard offset shadow instead of a blur: `shadow-paper` (accent) for cards that hold an action, `shadow-paper-quiet` (blue) for cards that only inform. Text on paper uses the `paper-ink` family; printed labels use `paper-label`; ruled lines use `paper-rule` (the `.ruled` class in the web app).
 
@@ -94,7 +94,7 @@ Wrong is never red. Red means *far* in this game, so a miss is neutral (`ink-fai
 - **The reveal** (after each answer): the starfield zooms forward, the spectrum lines slide right to the tier's shift, the tier badge lands, then points count up in mono. Total ≤ 1.2s, skippable by any key.
 - Honour `prefers-reduced-motion`: no zoom, no parallax, instant values, fades only.
 
-**The scenes** behind every game screen are flat vector illustrations (inline SVG, `scene-*` and sky tokens): the astronomer at the telescope (home, first target), the dive into the eyepiece (while an answer is checked), and the view inside the lens (the reveal and later targets, which get deeper and redder). Lens rims are printed slightly off-register in pink and blue; a halftone dot pattern and the `.grain` overlay give the printed-atlas texture. Never put scenes behind admin screens.
+**The scenes** behind every game screen are flat vector illustrations (inline SVG, `scene-*` and sky tokens): the astronomer at the telescope (home, first target), the dive into the eyepiece (while an answer is checked), and the view inside the lens (the reveal and later targets, which get deeper and redder). Lens rims are printed slightly off-register in pink and blue. Never put scenes behind admin screens.
 
 **Imagery.** Deep tiers (Nebula, Galaxy, Redshift) may use real telescope images behind tier cards. Many NASA images are public domain. ESA/Hubble and ESA/Webb images are CC BY 4.0, so a credit line is required (`label` style, `ink-faint`, bottom-right). Keep the source URL in the asset's README.
 

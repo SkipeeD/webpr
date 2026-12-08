@@ -54,7 +54,6 @@ export function ObservatoryScreen({
 
       {field}
       {children}
-      <div className="grain" aria-hidden="true" />
     </main>
   );
 }

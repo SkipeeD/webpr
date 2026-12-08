@@ -82,6 +82,42 @@ function dots(seed: number) {
   }));
 }
 
+/** On each sheet, this many of the stars flicker. */
+const FLICKERING = 3;
+
+/**
+ * How each kind of object glows. strength: % of the colour inside. size: the halo's width as a %
+ * of the object's box, kept just past what is drawn there (a moon fills 70%, a planet 52%).
+ * Moons and planets only reflect light, so theirs hold still.
+ */
+const HALO: Record<
+  Kind,
+  { colour: string; strength: number; size: number; motion?: string }
+> = {
+  moon: { colour: "ink", strength: 16, size: 84 },
+  planet: { colour: "scene-orange", strength: 16, size: 66 },
+  star: {
+    colour: "star-blue-glow",
+    strength: 30,
+    size: 64,
+    motion: "lens-shimmer",
+  },
+  cluster: { colour: "star-blue-white", strength: 8, size: 60 },
+  nebula: {
+    colour: "scene-pink",
+    strength: 14,
+    size: 80,
+    motion: "lens-swell",
+  },
+  galaxy: {
+    colour: "scene-yellow",
+    strength: 14,
+    size: 54,
+    motion: "lens-swell",
+  },
+  redGalaxy: { colour: "scene-red-light", strength: 14, size: 44 },
+};
+
 type Props = {
   /** Points scored so far: where the camera should be. */
   depth: number;
@@ -198,23 +234,83 @@ function LensField({
     <div className="absolute inset-0 overflow-hidden rounded-full bg-(--scene-lens-deep)">
       {SHEETS.filter((sheet) => shows(sheet.z)).map((sheet) => (
         <Layer key={sheet.z} camera={camera} z={sheet.z} size={120}>
-          <svg viewBox="-100 -100 200 200" className="block w-full">
-            <g fill={tk("ink")} opacity="0.75">
-              {dots(sheet.seed).map((d, i) => (
-                <circle key={i} cx={d.x} cy={d.y} r={d.r} />
-              ))}
-            </g>
-          </svg>
+          <Sheet seed={sheet.seed} />
         </Layer>
       ))}
+      <span
+        aria-hidden="true"
+        className="lens-meteor absolute top-[24%] left-[58%] h-px w-[9%] bg-linear-to-r from-transparent to-ink"
+      />
       {/* Farthest first, so nearer objects pass in front. */}
       {BODIES.filter((body) => shows(body.z))
         .reverse()
         .map((body) => (
           <Layer key={body.z} camera={camera} {...body}>
-            <Art kind={body.kind} turn={body.turn} />
+            <Glow kind={body.kind} beat={body.z}>
+              <Art kind={body.kind} turn={body.turn} />
+            </Glow>
           </Layer>
         ))}
+    </div>
+  );
+}
+
+/**
+ * One sheet of faint stars. A few of them flicker: those are separate elements, so only their
+ * opacity changes and the sheet is never redrawn. They travel with the sheet as the camera moves.
+ */
+function Sheet({ seed }: { seed: number }) {
+  const stars = dots(seed);
+  return (
+    <div className="relative aspect-square">
+      <svg viewBox="-100 -100 200 200" className="block w-full">
+        <g fill={tk("ink")} opacity="0.75">
+          {stars.slice(FLICKERING).map((d, i) => (
+            <circle key={i} cx={d.x} cy={d.y} r={d.r} />
+          ))}
+        </g>
+      </svg>
+      {stars.slice(0, FLICKERING).map((d, i) => (
+        <span
+          key={i}
+          className="lens-flicker absolute aspect-square -translate-1/2 rounded-full bg-ink"
+          style={{
+            left: `${(d.x + 100) / 2}%`,
+            top: `${(d.y + 100) / 2}%`,
+            // A little larger than its still neighbours, so the flicker can be seen.
+            width: `${d.r * 1.3}%`,
+            animationDuration: `${2.6 + ((seed * 7 + i * 13) % 34) / 10}s`,
+            animationDelay: `-${(seed * 3 + i * 11) % 6}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** A soft halo behind an object. Those that move do so each on its own beat. */
+function Glow({
+  kind,
+  beat,
+  children,
+}: {
+  kind: Kind;
+  beat: number;
+  children: React.ReactNode;
+}) {
+  const { colour, strength, size, motion = "" } = HALO[kind];
+  return (
+    <div className="relative">
+      <span
+        aria-hidden="true"
+        className={`absolute rounded-full ${motion}`}
+        style={{
+          inset: `${(100 - size) / 2}%`,
+          background: `radial-gradient(closest-side, color-mix(in srgb, ${tk(colour)} ${strength}%, transparent) 60%, transparent)`,
+          animationDelay: `-${Math.abs(beat) % 7}s`,
+        }}
+      />
+      <div className="relative">{children}</div>
     </div>
   );
 }
@@ -307,19 +403,15 @@ function Art({ kind, turn = 0 }: { kind: Kind; turn?: number }) {
           </>
         )}
         {kind === "cluster" && (
+          // Loose on purpose: two sparkles among a few faint points.
           <g fill={tk("star-blue-white")}>
-            {[
-              [-52, -20, 2.6],
-              [-18, -48, 1.6],
-              [8, -6, 3.4],
-              [44, -30, 2],
-              [-30, 26, 2.2],
-              [30, 38, 2.8],
-              [62, 16, 1.4],
-              [-66, 40, 1.2],
-            ].map(([x, y, s]) => (
-              <Spark key={`${x}-${y}`} x={x} y={y} s={s} />
-            ))}
+            <Spark x={-34} y={-12} s={1.7} />
+            <Spark x={30} y={24} s={1.2} />
+            <g opacity="0.65">
+              <circle cx="14" cy="-38" r="3" />
+              <circle cx="-14" cy="36" r="2.2" />
+              <circle cx="58" cy="-8" r="1.8" />
+            </g>
           </g>
         )}
         {kind === "nebula" && (
