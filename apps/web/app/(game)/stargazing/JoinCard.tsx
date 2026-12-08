@@ -21,7 +21,7 @@ export function JoinCard() {
 
   function join(e: FormEvent) {
     e.preventDefault();
-    if (valid) router.push(`/observatory/${code}`);
+    if (valid) router.push(`/stargazing/${code}`);
   }
 
   return (
@@ -30,13 +30,13 @@ export function JoinCard() {
       className="flex flex-col gap-5 px-6 pt-5 pb-6 [--rule:36px]"
     >
       <div className="flex flex-col gap-2">
-        <p className="label m-0 text-paper-label">Start an observatory</p>
+        <p className="label m-0 text-paper-label">Start a stargazing session</p>
         <Button
           surface="paper"
           className="self-start"
-          onClick={() => router.push(`/observatory/${newCode()}`)}
+          onClick={() => router.push(`/stargazing/${newCode()}`)}
         >
-          New observatory →
+          New session →
         </Button>
       </div>
 

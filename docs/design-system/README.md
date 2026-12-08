@@ -51,7 +51,8 @@ Calm observatory, quietly nerdy. Short sentences, present tense, sentence case e
 | Streak freeze | Cloudy night | "You have 1 cloudy night saved." |
 | Friend leaderboard | Survey team | |
 | Daily archive | Star log | |
-| Multiplayer room | Observatory | "Join observatory K7Q2" |
+| Multiplayer | Stargazing online | "Join session K7Q2" |
+| Planet fun facts | Observatory | "Pick a planet to bring it closer." |
 | Achievements | Messier catalogue | "M31 unlocked: answered Andromeda" |
 
 Number formatting (always in the mono face):

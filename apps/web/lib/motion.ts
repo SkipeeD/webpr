@@ -80,6 +80,9 @@ export const AUTH = {
   drawn: 600,
 };
 
+/** Observatory: the picked planet flies from its place in the row to the middle. */
+export const PLANET_FLY_MS = 950;
+
 export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

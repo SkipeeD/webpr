@@ -181,7 +181,7 @@ export function ObservatoryRoom({ code }: { code: string }) {
                   Play again
                 </Button>
                 <ButtonLink
-                  href="/observatory"
+                  href="/stargazing"
                   surface="paper"
                   variant="secondary"
                 >
