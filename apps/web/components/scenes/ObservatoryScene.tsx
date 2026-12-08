@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SceneCamera } from "./SceneCamera";
+import { ShootingStars } from "./ShootingStars";
 import { Spark, tk, useSvgId } from "./svg";
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
    */
   mode?: "idle" | "observing";
   label: string;
+  /** Passing stars, for the home screen. */
+  shootingStars?: boolean;
 };
 
 /**
@@ -63,7 +66,11 @@ function Layer({
  * Three layers so the moving parts only repaint their own layer: the static sky, the
  * twinkling target, and the figure (telescope + astronomer).
  */
-export function ObservatoryScene({ mode = "idle", label }: Props) {
+export function ObservatoryScene({
+  mode = "idle",
+  label,
+  shootingStars = false,
+}: Props) {
   const id = useSvgId();
   const sky = `${id}-sky`;
   const observing = mode === "observing";
@@ -137,6 +144,15 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
           fill={tk("scene-ground")}
         />
       </Layer>
+
+      {/* Behind the telescope. */}
+      {shootingStars && (
+        <Layer shift={false}>
+          <g transform={SHIFT}>
+            <ShootingStars />
+          </g>
+        </Layer>
+      )}
 
       {/* The target: circled star that twinkles, and the sight line once aimed. */}
       <Layer shift={false}>

@@ -20,7 +20,10 @@ export default function Home() {
   return (
     <GameScreen>
       <HomeStage>
-        <ObservatoryScene label="Seen from just behind: an astronomer in a yellow knitted hat and pink scarf at a long blue telescope on a hill, aimed at one circled star. A small observatory dome glows on the far hill." />
+        <ObservatoryScene
+          shootingStars
+          label="Seen from just behind: an astronomer in a yellow knitted hat and pink scarf at a long blue telescope on a hill, aimed at one circled star. A small observatory dome glows on the far hill."
+        />
 
         <div className="home-hud absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-12 md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
           <Overline>
