@@ -8,7 +8,7 @@ import { LogbookCard } from "@/components/LogbookCard";
 // No 0/O or 1/I: codes get read out loud.
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-/** Preview only: the API will create the observatory and return its code. */
+/** Preview only: the API will create the stargazing and return its code. */
 function newCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(4));
   return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");

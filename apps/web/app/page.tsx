@@ -8,10 +8,10 @@ import { LY_PER_POINT } from "@/lib/format";
 import { SURVEY } from "@/lib/sample";
 
 const NAV = [
-  { href: "/observatory", label: "Observatory" },
+  { href: "/stargazing", label: "Stargazing Online" },
   { href: "/star-log", label: "Star log" },
   { href: "/survey-team", label: "Survey team" },
-  { href: "/how-to-play", label: "How to play" },
+  { href: "/observatory", label: "Observatory" },
 ];
 
 export default function Home() {

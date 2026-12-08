@@ -31,7 +31,7 @@ type Props = {
 };
 
 /**
- * One player in the observatory, in their fixed seat: the logbook note with what they're
+ * One player in the stargazing, in their fixed seat: the logbook note with what they're
  * writing, their star at its current life stage, their name and mass. The star changes in
  * place between phases: a new life stage fades in, a new mass scales smoothly.
  */

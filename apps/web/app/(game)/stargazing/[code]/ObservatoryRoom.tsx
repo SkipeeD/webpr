@@ -16,11 +16,11 @@ import {
 import { isSkipKey } from "@/lib/motion";
 
 /**
- * One observatory (a party). Everything happens on this page: every player keeps their seat
+ * One stargazing (a party). Everything happens on this page: every player keeps their seat
  * and the phases (lobby, round, reveal, supernova, remnants, merger) change the sky in place.
  *
  * Preview wiring: phases come from sample data and advance on a timer or a key. Live games
- * replace setPhase with messages from the observatory WebSocket.
+ * replace setPhase with messages from the stargazing WebSocket.
  */
 export function ObservatoryRoom({ code }: { code: string }) {
   const [phaseId, setPhaseId] = useState<PhaseId>("lobby");
