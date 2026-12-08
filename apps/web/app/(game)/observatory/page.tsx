@@ -20,7 +20,6 @@ export default function ObservatoryEntry() {
         </header>
         <JoinCard />
       </div>
-      <div className="grain" aria-hidden="true" />
     </main>
   );
 }

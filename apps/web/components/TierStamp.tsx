@@ -18,13 +18,13 @@ export function TierStamp({ tier, points, size = "sm" }: Props) {
   if (size === "lg") {
     return (
       <div
-        className={`inline-flex min-w-56 -rotate-6 flex-col items-center border-4 px-3 pt-2 pb-3 text-center ${colour}`}
+        className={`inline-flex min-w-40 -rotate-6 flex-col items-center border-[3px] px-4 pt-2 pb-1.5 text-center ${colour}`}
       >
         <span className="label inline-flex items-center gap-1.5 tracking-[0.18em]">
           {Icon && <Icon size={16} strokeWidth={1.5} aria-hidden="true" />}
           {name}
         </span>
-        {points !== undefined && <span className="num-xl mt-1">{points}</span>}
+        {points !== undefined && <span className="num-xl">{points}</span>}
       </div>
     );
   }

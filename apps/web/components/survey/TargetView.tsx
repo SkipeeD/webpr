@@ -33,7 +33,7 @@ export function TargetHud({
   return (
     <>
       <div
-        className={`hud hud-in ${wait} absolute top-8 right-4 left-4 flex flex-col gap-3.5 md:top-14 md:right-auto md:left-16 md:max-w-[min(640px,calc(100%-128px))]`}
+        className={`hud hud-in z-1 ${wait} absolute top-8 right-4 left-4 flex flex-col gap-3.5 md:top-14 md:right-auto md:left-16 md:max-w-[min(640px,calc(100%-128px))]`}
       >
         <Overline>
           No. {SURVEY.number} — target {target} of {TARGETS_PER_SURVEY}
@@ -42,10 +42,13 @@ export function TargetHud({
         <TargetProgress current={target} done={done} />
       </div>
 
-      <DepthMeter points={pointsSoFar} />
+      <DepthMeter
+        points={pointsSoFar}
+        className={target === 1 ? "meter-first" : ""}
+      />
 
       <div
-        className={`hud hud-in ${wait} hud-in-late absolute inset-x-4 bottom-6 flex justify-end md:right-24 md:bottom-14 md:left-auto`}
+        className={`hud hud-in z-1 ${wait} hud-in-late absolute inset-x-4 bottom-6 flex justify-end md:right-24 md:bottom-14 md:left-auto`}
       >
         <AnswerInput
           label={`Observation no. ${target}`}

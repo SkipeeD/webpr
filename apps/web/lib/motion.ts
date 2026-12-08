@@ -27,7 +27,18 @@ export const EASING_VARS = {
  * The first answer: one camera move past the astronomer's shoulder to the eyepiece, where the
  * lens opens and takes over the screen.
  */
-export const DIVE = { ms: 3000, lensDelay: 1900, lensFade: 600, hudFade: 200 };
+export const DIVE = { ms: 3000, lensDelay: 1100, lensFade: 600, hudFade: 200 };
+
+/**
+ * The eyepiece's radius, in the scene's viewBox units, at the moment the lens starts, so the lens
+ * opens exactly from it whatever DIVE's timings are. The eyepiece is 9 units and the camera ends
+ * at 8x (dive-zoom in globals.css), on a curve close to easeInOutCubic.
+ */
+export function eyepieceRadius(lensDelay: number, ms: number) {
+  const t = Math.min(1, lensDelay / ms);
+  const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  return 9 * (1 + 7 * eased);
+}
 
 /**
  * The sky behind the lens starts short of the survey's zero and is already gliding forward as the
@@ -45,12 +56,29 @@ export const REVEAL = {
   count: 350,
 };
 export const REVEAL_MS = REVEAL.countDelay + REVEAL.count;
+/** The home screen's words and cards fade away before the survey takes over the scene. */
+export const HOME_LEAVE_MS = 550;
 /** Skipping the reveal: the camera hurries the rest of the way. */
 export const CATCH_UP_MS = 200;
 /** The question and card just answered fade away under the reveal. */
 export const LEAVE_MS = 150;
 /** The recap replays the night's dive, once the page has arrived. */
 export const REPLAY = { delay: 300, ms: 1500 };
+
+/**
+ * Log in and register. Nothing celebrates until the server has said yes; after that the typed
+ * stars are recognised (log in only), fall together and light the player's star.
+ */
+export const AUTH = {
+  failed: 1100,
+  recognise: 1200,
+  collapse: 950,
+  ignite: 1250,
+  rekindle: 1150,
+  /** A returning Google player's name is written out for them, letter by letter. */
+  letter: 110,
+  drawn: 600,
+};
 
 export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;

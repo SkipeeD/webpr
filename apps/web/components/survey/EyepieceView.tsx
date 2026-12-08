@@ -5,7 +5,7 @@ import { GameScreen } from "@/components/GameScreen";
 import { DeepSky } from "@/components/scenes/DeepSky";
 import { ObservatoryScene } from "@/components/scenes/ObservatoryScene";
 import { useInBrowser } from "@/lib/browser";
-import { DIVE, GLIDE, LEAVE_MS } from "@/lib/motion";
+import { DIVE, eyepieceRadius, GLIDE, LEAVE_MS } from "@/lib/motion";
 import type { SampleResult } from "@/lib/sample";
 import { RevealView } from "./RevealView";
 import { TargetHud, type TargetProps } from "./TargetView";
@@ -30,6 +30,7 @@ const DIVE_VARS = {
   "--lens-delay": `${DIVE.lensDelay}ms`,
   "--lens-fade": `${DIVE.lensFade}ms`,
   "--hud-fade": `${DIVE.hudFade}ms`,
+  "--eye-units": eyepieceRadius(DIVE.lensDelay, DIVE.ms).toFixed(1),
 } as CSSProperties;
 
 /**

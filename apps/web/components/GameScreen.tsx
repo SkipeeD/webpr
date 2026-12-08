@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Full-viewport night sky with print grain on top. Every game screen sits in one. */
+/** Full-viewport night sky. Every game screen sits in one. */
 export function GameScreen({
   children,
   scroll = false,
@@ -13,7 +13,6 @@ export function GameScreen({
       className={`relative min-h-[720px] bg-sky-0 text-ink ${scroll ? "min-h-dvh" : "h-dvh overflow-hidden"}`}
     >
       {children}
-      <div className="grain" aria-hidden="true" />
     </main>
   );
 }

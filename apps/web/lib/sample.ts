@@ -12,7 +12,7 @@ export type SampleResult = {
 };
 
 export const SURVEY = {
-  number: 142,
+  number: 1,
   dateLabel: "Tue 1 December",
   nightsObserved: 12,
   cloudyNights: 1,

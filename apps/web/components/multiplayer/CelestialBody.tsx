@@ -2,6 +2,7 @@ import { tk, useSvgId } from "@/components/scenes/svg";
 
 export type BodyKind =
   | "nebula"
+  | "main"
   | "redGiant"
   | "supergiant"
   | "critical"
@@ -14,6 +15,7 @@ export type BodyKind =
 
 export const BODY_NAMES: Record<BodyKind, string> = {
   nebula: "stellar nebula",
+  main: "main-sequence star",
   redGiant: "red giant",
   supergiant: "red supergiant",
   critical: "supergiant, critical",
@@ -27,6 +29,7 @@ export const BODY_NAMES: Record<BodyKind, string> = {
 
 const LABELS: Record<BodyKind, string> = {
   nebula: "Stellar nebula: rose and blue gas threaded with dust",
+  main: "Main-sequence star: a white-gold sphere with a breathing corona and soft diffraction spikes",
   redGiant: "Red giant: a vast orange sphere with large convection cells",
   supergiant:
     "Red supergiant: a deep red, boiling sphere inside a clumpy dust shell",
@@ -124,6 +127,125 @@ export function CelestialBody({
             <rect width="200" height="200" filter={u("n1")} opacity="0.9" />
             <rect width="200" height="200" filter={u("n3")} />
           </g>
+        </>
+      )}
+
+      {kind === "main" && (
+        <>
+          <defs>
+            <radialGradient id={d("mh")}>
+              <stop
+                offset="0"
+                stopColor={tk("star-sun-light")}
+                stopOpacity="0.55"
+              />
+              <stop
+                offset="0.42"
+                stopColor={tk("star-sun-light")}
+                stopOpacity="0.18"
+              />
+              <stop
+                offset="0.76"
+                stopColor={tk("scene-yellow")}
+                stopOpacity="0.03"
+              />
+              <stop offset="1" stopColor={tk("scene-yellow")} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={d("ms")} cx="0.46" cy="0.44" r="0.56">
+              <stop offset="0" stopColor={tk("star-white")} />
+              <stop offset="0.4" stopColor={tk("star-cream")} />
+              <stop offset="0.7" stopColor={tk("star-sun-light")} />
+              <stop offset="0.9" stopColor={tk("star-sun")} />
+              <stop offset="1" stopColor={tk("star-sun-edge")} />
+            </radialGradient>
+            <radialGradient id={d("mr")}>
+              <stop
+                offset="0.84"
+                stopColor={tk("star-ember")}
+                stopOpacity="0"
+              />
+              <stop
+                offset="0.97"
+                stopColor={tk("star-ember")}
+                stopOpacity="0.4"
+              />
+              <stop offset="1" stopColor={tk("star-ember")} stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id={d("mg")}>
+              <stop offset="0.5" stopColor={tk("star-sun-light")} />
+              <stop
+                offset="1"
+                stopColor={tk("star-sun-light")}
+                stopOpacity="0"
+              />
+            </radialGradient>
+            <radialGradient id={d("mc")}>
+              <stop offset="0.4" stopColor={tk("star-white")} />
+              <stop offset="1" stopColor={tk("star-white")} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle
+            className="sun-corona"
+            cx="100"
+            cy="100"
+            r="120"
+            fill={u("mh")}
+          />
+          <circle
+            className="sun-glow"
+            cx="100"
+            cy="100"
+            r="62"
+            fill={u("mg")}
+            opacity="0.26"
+          />
+          <g className="sun-spikes" fill={tk("star-cream")}>
+            <g transform="rotate(0 100 100)">
+              <polygon
+                className="sun-ray sun-ray-1"
+                points="100,2 101.2,100 100,198 98.8,100"
+                opacity="0.65"
+              />
+            </g>
+            <g transform="rotate(90 100 100)">
+              <polygon
+                className="sun-ray sun-ray-2"
+                points="100,2 101.2,100 100,198 98.8,100"
+                opacity="0.65"
+              />
+            </g>
+            <g transform="rotate(45 100 100)">
+              <polygon
+                className="sun-ray sun-ray-3"
+                points="100,30 100.8,100 100,170 99.2,100"
+                opacity="0.3"
+              />
+            </g>
+            <g transform="rotate(135 100 100)">
+              <polygon
+                className="sun-ray sun-ray-4"
+                points="100,30 100.8,100 100,170 99.2,100"
+                opacity="0.3"
+              />
+            </g>
+            <g transform="rotate(22 100 100)">
+              <polygon
+                className="sun-ray sun-ray-5"
+                points="100,18 100.6,100 100,182 99.4,100"
+                opacity="0.25"
+              />
+            </g>
+            <g transform="rotate(112 100 100)">
+              <polygon
+                className="sun-ray sun-ray-6"
+                points="100,18 100.6,100 100,182 99.4,100"
+                opacity="0.25"
+              />
+            </g>
+          </g>
+          <circle cx="100" cy="100" r="38" fill={u("ms")} />
+          <circle cx="100" cy="100" r="38" fill={u("mr")} />
+          <circle cx="96" cy="95" r="22" fill={u("mc")} opacity="0.55" />
         </>
       )}
 

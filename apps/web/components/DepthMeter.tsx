@@ -5,10 +5,12 @@ import { LY_PER_POINT, MAX_POINTS } from "@/lib/format";
 export function DepthMeter({
   points,
   from,
+  className = "",
 }: {
   points: number;
   /** Points before the latest answer. The marker travels from there (on the reveal). */
   from?: number;
+  className?: string;
 }) {
   const pct = Math.min(100, (points / MAX_POINTS) * 100);
   const travels = from !== undefined && from < points;
@@ -22,7 +24,7 @@ export function DepthMeter({
     <div
       role="img"
       aria-label={`Depth: ${bn} of 14 billion light-years`}
-      className="pointer-events-none absolute top-14 right-10 bottom-14 hidden gap-2.5 md:flex"
+      className={`pointer-events-none absolute top-14 right-10 bottom-14 hidden gap-2.5 md:flex ${className}`}
     >
       <div
         className="num-xs flex flex-col justify-between text-right text-ink-faint"

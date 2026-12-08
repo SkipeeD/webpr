@@ -101,26 +101,16 @@ input {
   color: var(--paper-ink);
 }
 
-/* Print grain over every game screen. Decorative. */
-.grain {
-  position: absolute;
+/* A very faint paper grain over the whole app. It's random noise, not a dot grid, so it never
+   lines up into squares. Raise or lower the opacity to tune it. */
+body::after {
+  content: "";
+  position: fixed;
   inset: 0;
+  z-index: 50;
   pointer-events: none;
-  background-image:
-    radial-gradient(
-      color-mix(in srgb, var(--ink) 5%, transparent) 1px,
-      transparent 1.2px
-    ),
-    radial-gradient(
-      color-mix(in srgb, var(--scene-lens) 22%, transparent) 1px,
-      transparent 1.2px
-    );
-  background-size:
-    3px 3px,
-    5px 5px;
-  background-position:
-    0 0,
-    1px 2px;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .wordmark-shadow {
@@ -190,6 +180,302 @@ input {
   background: var(--paper-accent);
 }
 
+/* ---------- Log in and register ---------- */
+/* The player's own sky: every typed character is a star, placed in % of this square. */
+.auth-sky {
+  container-type: size;
+}
+.auth-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh));
+}
+.auth-dot {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 999px;
+  background: var(--tint);
+  box-shadow: 0 0 calc(var(--size) * 2) var(--tint);
+}
+.auth-line {
+  position: absolute;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: var(--scene-yellow);
+}
+/* The gas the star forms from, thickest in the middle. */
+.auth-nebula {
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(
+    circle,
+    black 18%,
+    rgb(0 0 0 / 0.5) 42%,
+    transparent 68%
+  );
+}
+.auth-ring {
+  position: absolute;
+  inset: 30%;
+  border-radius: 999px;
+  /* The soft edge is painted in, so only transform and opacity ever animate. It widens as the
+     ring grows. */
+  background: radial-gradient(
+    closest-side,
+    transparent 76%,
+    color-mix(in srgb, var(--scene-yellow) 35%, transparent) 90%,
+    var(--star-photon-ring) 95%,
+    transparent
+  );
+  opacity: 0;
+}
+
+/* Fields are written straight onto the ruled page: an underline, not a box. */
+.paper-field {
+  height: 42px;
+  border-bottom: 2px solid var(--paper-ink);
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  outline: none;
+}
+.paper-field::placeholder {
+  color: var(--paper-ink-faint);
+  font-style: italic;
+}
+.paper-field[aria-invalid="true"] {
+  border-bottom-color: var(--paper-accent);
+}
+.paper-field:focus-visible {
+  border-bottom-color: var(--paper-accent);
+  box-shadow: 0 2px 0 var(--paper-accent);
+}
+
+.sun-corona,
+.sun-glow,
+.sun-spikes,
+.sun-ray {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-star {
+    transition:
+      transform 700ms var(--ease-move),
+      opacity 500ms linear 550ms;
+  }
+  .auth-line,
+  .auth-nebula {
+    transition:
+      opacity 350ms linear,
+      transform 900ms var(--ease-move);
+  }
+  .auth-dot {
+    animation: spark 240ms var(--ease-entrance);
+    transition: transform 240ms var(--ease-entrance);
+  }
+  .auth-born {
+    animation: ignite 1200ms var(--ease-entrance) both;
+  }
+  .auth-kindle {
+    animation: kindle 1100ms var(--ease-entrance) both;
+  }
+  /* A ring never comes to rest: it is still travelling, softer and fainter, as it dies out. */
+  .auth-shock {
+    animation:
+      shock-grow 3200ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
+      ring-fade 3200ms linear both;
+  }
+  .auth-halo {
+    animation:
+      halo-grow 3400ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both,
+      ring-fade 3400ms linear both;
+  }
+  .auth-halo + .auth-halo {
+    animation-delay: 350ms;
+  }
+  .auth-in {
+    animation: rise-in 240ms var(--ease-entrance) both;
+  }
+
+  .sun-corona {
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+  .sun-glow {
+    animation: breathe 5.3s ease-in-out infinite;
+  }
+  .sun-spikes {
+    animation: spike-drift 26s ease-in-out infinite;
+  }
+  .sun-ray {
+    animation: ray 3.1s ease-in-out infinite;
+  }
+  .sun-ray-2 {
+    animation-duration: 4.3s;
+    animation-delay: -1.2s;
+  }
+  .sun-ray-3 {
+    animation-duration: 2.7s;
+    animation-delay: -0.6s;
+  }
+  .sun-ray-4 {
+    animation-duration: 3.8s;
+    animation-delay: -2s;
+  }
+  .sun-ray-5 {
+    animation-duration: 5.2s;
+    animation-delay: -1s;
+  }
+  .sun-ray-6 {
+    animation-duration: 4.6s;
+    animation-delay: -3s;
+  }
+}
+
+@keyframes spark {
+  from {
+    transform: scale(2);
+  }
+}
+@keyframes ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+    filter: brightness(3);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.25);
+    filter: brightness(2);
+  }
+}
+@keyframes kindle {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: brightness(0.4);
+  }
+}
+@keyframes shock-grow {
+  from {
+    transform: scale(0.1);
+  }
+  to {
+    transform: scale(4.8);
+  }
+}
+@keyframes halo-grow {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: scale(3.8);
+  }
+}
+/* Most of the light goes early, then a long thin tail. */
+@keyframes ring-fade {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  65% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes spike-drift {
+  30% {
+    transform: rotate(24deg);
+  }
+  62% {
+    transform: rotate(-14deg);
+  }
+  84% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes ray {
+  50% {
+    transform: scale(1, 0.5);
+  }
+}
+
+/* ---------- Inside the eyepiece ---------- */
+/* Without motion the stars hold still, and there is no meteor. */
+.lens-flicker {
+  opacity: 0.6;
+}
+.lens-meteor {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lens-flicker {
+    animation: flicker ease-in-out infinite;
+  }
+  /* A star's light trembles quickly; gas and galaxies swell very slowly. */
+  .lens-shimmer {
+    animation: flicker 3.7s ease-in-out infinite;
+  }
+  .lens-swell {
+    animation: swell 9s ease-in-out infinite;
+  }
+  .lens-meteor {
+    animation: meteor 11s linear 3s infinite;
+  }
+}
+/* Uneven on purpose, so it reads as air moving in front of a star. */
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 0.4;
+  }
+  60% {
+    opacity: 0.7;
+  }
+}
+@keyframes swell {
+  50% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+}
+/* Crosses in under a second, then waits out the rest of the cycle unseen. */
+@keyframes meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(152deg) translateX(0);
+  }
+  2% {
+    opacity: 0.55;
+  }
+  8%,
+  100% {
+    opacity: 0;
+    transform: rotate(152deg) translateX(260%);
+  }
+}
+
 /* ---------- Motion ----------
    The curves (--ease-*) and the timings JavaScript waits on live in lib/motion.ts and arrive
    here as custom properties. Entrances use --ease-entrance, short moves --ease-move, the
@@ -229,8 +515,8 @@ input {
   --u: max(100cqw / 1600, 100cqh / 1000);
   --eye-x: calc((100cqw - 1600 * var(--u)) * 0.5 + 677 * var(--u));
   --eye-y: calc(100cqh - 254 * var(--u));
-  /* How big the eyepiece (radius 9) has grown by the time the lens starts, about 6.6x. */
-  --eye-r: calc(60 * var(--u));
+  /* How big the eyepiece has grown by the time the lens starts (eyepieceRadius in motion.ts). */
+  --eye-r: calc(var(--eye-units) * var(--u));
   --reach: calc(max(100cqw, 100cqh) * 0.8);
 }
 
@@ -297,6 +583,10 @@ input {
   .scene-intro .scene-lean {
     animation: lean-in 700ms var(--ease-move) 300ms both;
   }
+  /* Stars the home screen doesn't have come out gradually. */
+  .scene-intro .scene-extra {
+    animation: fade-in 600ms linear both;
+  }
   .scene-intro .sight-line {
     animation: fade-in 300ms var(--ease-entrance) 900ms both;
   }
@@ -305,11 +595,15 @@ input {
   .hud-in {
     animation: rise-in 240ms var(--ease-entrance) both;
   }
+  /* There the astronomer gets to the eyepiece before the question comes up. */
   .hud-first {
-    animation-delay: 200ms;
+    animation-delay: 650ms;
   }
   .hud-first.hud-in-late {
-    animation-delay: 260ms;
+    animation-delay: 710ms;
+  }
+  .meter-first {
+    animation: fade-in 400ms linear 650ms both;
   }
 
   /* The first answer is in: one move past the astronomer's shoulder into the eyepiece. */
@@ -413,8 +707,23 @@ input {
   .panel-in,
   .score-pop,
   .recap-in,
-  .recap-stamp {
+  .recap-stamp,
+  .auth-in,
+  .auth-born,
+  .auth-kindle {
     animation: fade-in 240ms var(--ease-entrance) both;
+  }
+}
+
+/* The home screen handing over to the survey: an even fade, slow enough to be seen. The drift
+   uses translate, which leaves a card's tilt alone, and is dropped under reduced motion. */
+[data-leaving="true"] > .home-hud {
+  animation: fade-out var(--home-leave) var(--ease-dive) forwards;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-leaving="true"] > .home-hud {
+    animation-name: fade-out, drift-up;
   }
 }
 
@@ -502,6 +811,12 @@ input {
 @keyframes beat {
   from {
     transform: scale(1.18);
+  }
+}
+
+@keyframes drift-up {
+  to {
+    translate: 0 -12px;
   }
 }
 

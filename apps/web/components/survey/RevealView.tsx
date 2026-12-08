@@ -81,7 +81,7 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
 
       <section
         aria-live="polite"
-        className="panel-in absolute inset-x-4 top-8 flex flex-col gap-4 md:top-10 md:right-28 md:left-auto md:w-100"
+        className="panel-in z-1 absolute inset-x-4 top-8 flex flex-col gap-4 md:top-10 md:right-28 md:left-auto md:w-100"
       >
         <div>
           <Overline>
@@ -102,12 +102,11 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
             {result.answer}
           </p>
           <div className="flex justify-center py-2" style={impact}>
-            {/* The stamp's overall size: box, number and ring together. */}
-            <div className="relative [zoom:0.55]">
+            <div className="relative">
               {tier && (
                 <span
                   aria-hidden="true"
-                  className={`score-burst pointer-events-none absolute inset-0 -rotate-6 border-4 ${tier.paper}`}
+                  className={`score-burst pointer-events-none absolute inset-0 -rotate-6 border-[3px] ${tier.paper}`}
                 />
               )}
               <div className="score-pop">

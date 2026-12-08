@@ -37,7 +37,7 @@
   --scene-lens: #0b0c22; /* Illustration only: the dark inside the eyepiece, the astronomer's head. */
   --scene-lens-deep: #08091c; /* Illustration only: the lens when zoomed deeper. */
   --scene-blue: #3b4cca; /* Illustration only: telescope body, off-register lens rim. */
-  --scene-blue-light: #5a6ae0; /* Illustration only: highlights, halftone dots in the sky. */
+  --scene-blue-light: #5a6ae0; /* Illustration only: highlights and faint stars in the sky. */
   --scene-yellow: #ffcf4a; /* Illustration only: the knitted hat, the dome light, the target star. */
   --scene-yellow-dark: #e0b43a; /* Illustration only: knit ribs on the hat. */
   --scene-pink: #ff4fa3; /* Illustration only: the scarf, target circle, off-register rim. */
@@ -70,6 +70,9 @@
   --star-disk-dark: #7a2a0a; /* Illustration only: black hole disk, far side. */
   --star-photon-ring: #fff1d0; /* Illustration only: black hole photon ring. */
   --star-void: #000000; /* Illustration only: black hole shadow. */
+  --star-sun-light: #ffe9b8; /* Illustration only: main-sequence star body and glow. */
+  --star-sun: #ffbe6a; /* Illustration only: main-sequence star, towards the limb. */
+  --star-sun-edge: #f0903e; /* Illustration only: main-sequence star limb. */
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45); /* Floating layers only: dialogs, popovers, toasts. */
   --shadow-focus: 0 0 0 3px #ffcf4a; /* Keyboard focus ring where an outline can't be used. */
   --shadow-paper: 10px 10px 0 #ff4fa3; /* Logbook paper that holds an action (the answer card, the reveal, the recap). */
@@ -102,7 +105,7 @@
   --text-body-sm: 400 14px/20px var(--font-text); /* Secondary text, helper text. */
   --text-button: 700 16px/20px var(--font-text); /* Button labels. */
   --text-label: 400 13px/18px var(--font-mono); /* Overlines, printed logbook labels, stamps. */
-  --text-num-xl: 500 clamp(64px, 7vw, 80px)/1 var(--font-mono); /* The score on the reveal stamp. */
+  --text-num-xl: 500 40px/44px var(--font-mono); /* The score on the reveal stamp. */
   --text-num-lg: 500 30px/32px var(--font-mono); /* Large readouts. */
   --text-num-md: 500 16px/20px var(--font-mono); /* The timer. */
   --text-num-sm: 400 14px/20px var(--font-mono); /* Numbers in rows and readouts: points, distances, shares. */
@@ -177,8 +180,8 @@
 }
 .num-xl {
   font-family: var(--font-mono);
-  font-size: clamp(64px, 7vw, 80px);
-  line-height: 1;
+  font-size: 40px;
+  line-height: 44px;
   font-weight: 500;
   letter-spacing: 0;
 }
