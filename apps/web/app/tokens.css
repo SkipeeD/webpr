@@ -79,6 +79,62 @@
   --star-sun-light: #ffe9b8; /* Illustration only: main-sequence star body and glow. */
   --star-sun: #ffbe6a; /* Illustration only: main-sequence star, towards the limb. */
   --star-sun-edge: #f0903e; /* Illustration only: main-sequence star limb. */
+  --planet-night: #03040e; /* Illustration only: the unlit side of planets and moons. */
+  --planet-mercury-light: #c8c4be; /* Illustration only: Mercury, lit side. */
+  --planet-mercury-mid: #8e8984; /* Illustration only: Mercury, body. */
+  --planet-mercury-edge: #5e5a56; /* Illustration only: Mercury, limb. */
+  --planet-mercury-pit: #383633; /* Illustration only: Mercury's craters. */
+  --planet-mercury-ray: #fffffa; /* Illustration only: Mercury's pale crater rays. */
+  --planet-venus-light: #fbeac0; /* Illustration only: Venus, lit side. */
+  --planet-venus-mid: #e2bb74; /* Illustration only: Venus, body. */
+  --planet-venus-edge: #a8783a; /* Illustration only: Venus, limb. */
+  --planet-venus-cloud: #fff2d6; /* Illustration only: Venus's cloud swirls. */
+  --planet-venus-rim: #ffe6b0; /* Illustration only: Venus's atmosphere rim. */
+  --planet-earth-light: #4a8ae0; /* Illustration only: Earth, lit side. */
+  --planet-earth-mid: #1d4f9a; /* Illustration only: Earth, body. */
+  --planet-earth-edge: #0e2a5a; /* Illustration only: Earth, limb. */
+  --planet-earth-land: #4d853d; /* Illustration only: Earth's green land. */
+  --planet-earth-desert: #bf9e61; /* Illustration only: Earth's dry land. */
+  --planet-earth-rim: #8ac4ff; /* Illustration only: Earth's atmosphere rim. */
+  --planet-mars-light: #f09a6a; /* Illustration only: Mars, lit side. */
+  --planet-mars-mid: #c25a30; /* Illustration only: Mars, body. */
+  --planet-mars-edge: #7a2a14; /* Illustration only: Mars, limb. */
+  --planet-mars-plain: #592414; /* Illustration only: Mars's dark plains. */
+  --planet-jupiter-light: #f0dcbc; /* Illustration only: Jupiter, lit side. */
+  --planet-jupiter-mid: #d4ac7e; /* Illustration only: Jupiter, body. */
+  --planet-jupiter-edge: #8a5e3a; /* Illustration only: Jupiter, limb. */
+  --planet-jupiter-belt: #855433; /* Illustration only: Jupiter's dark belts. */
+  --planet-jupiter-zone: #f7e6c7; /* Illustration only: Jupiter's pale zones. */
+  --planet-jupiter-spot: #c0522c; /* Illustration only: the Great Red Spot. */
+  --planet-jupiter-spot-halo: #e8b48a; /* Illustration only: the rim of the Great Red Spot. */
+  --planet-saturn-light: #f6e6c0; /* Illustration only: Saturn, lit side. */
+  --planet-saturn-mid: #e0c48c; /* Illustration only: Saturn, body. */
+  --planet-saturn-edge: #9a7a48; /* Illustration only: Saturn, limb. */
+  --planet-saturn-band: #b8945c; /* Illustration only: Saturn's bands. */
+  --planet-saturn-ring: #c9b48a; /* Illustration only: Saturn's outer ring. */
+  --planet-saturn-ring-bright: #e8d6ae; /* Illustration only: Saturn's bright ring. */
+  --planet-saturn-ring-dim: #b8a074; /* Illustration only: Saturn's inner ring. */
+  --planet-uranus-light: #e2f8f6; /* Illustration only: Uranus, lit side. */
+  --planet-uranus-mid: #9adbe0; /* Illustration only: Uranus, body. */
+  --planet-uranus-edge: #4e98aa; /* Illustration only: Uranus, limb. */
+  --planet-uranus-rim: #c8f4f4; /* Illustration only: Uranus's atmosphere rim. */
+  --planet-neptune-light: #7aa8f6; /* Illustration only: Neptune, lit side. */
+  --planet-neptune-mid: #3a5ac8; /* Illustration only: Neptune, body. */
+  --planet-neptune-edge: #1a2a7a; /* Illustration only: Neptune, limb. */
+  --planet-neptune-band: #293899; /* Illustration only: Neptune's bands. */
+  --planet-neptune-storm: #141c5e; /* Illustration only: Neptune's dark storm. */
+  --moon-grey-light: #e4e2de; /* Illustration only: grey moons, lit side. */
+  --moon-grey: #7a7a84; /* Illustration only: grey moons, body. */
+  --moon-rock-light: #c8b8a8; /* Illustration only: rocky moons, lit side. */
+  --moon-rock: #6a5a4a; /* Illustration only: rocky moons, body. */
+  --moon-sulfur-light: #fff0a0; /* Illustration only: Io, lit side. */
+  --moon-sulfur: #d8a040; /* Illustration only: Io, body. */
+  --moon-ice-light: #fbf4e4; /* Illustration only: icy moons, lit side. */
+  --moon-ice: #b8a888; /* Illustration only: icy moons, body. */
+  --moon-amber-light: #f4c878; /* Illustration only: Titan, lit side. */
+  --moon-amber: #b07a30; /* Illustration only: Titan, body. */
+  --moon-rose-light: #f4e0e0; /* Illustration only: Triton, lit side. */
+  --moon-rose: #a88a8a; /* Illustration only: Triton, body. */
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45); /* Floating layers only: dialogs, popovers, toasts. */
   --shadow-focus: 0 0 0 3px #ffcf4a; /* Keyboard focus ring where an outline can't be used. */
   --shadow-paper: 10px 10px 0 #ff4fa3; /* Logbook paper that holds an action (the answer card, the reveal, the recap). */

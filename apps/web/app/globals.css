@@ -910,3 +910,93 @@ body::after {
     opacity: 0;
   }
 }
+
+/* ---------- Observatory: planet fun facts ---------- */
+/* Everything here moves by transform, opacity or (once, on arrival) blur. The planets' surface
+   noise is drawn once and its whole layer slides, so turning a planet never redraws it. */
+.planet-spin {
+  animation: planet-spin linear infinite;
+  will-change: transform;
+}
+.planet-orbit {
+  animation: planet-orbit linear infinite;
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .planet-float {
+    animation: planet-float 9s ease-in-out infinite;
+  }
+  .planet-bob {
+    animation: planet-bob 6s ease-in-out infinite;
+  }
+  .planet-card-in {
+    animation: planet-card-in 600ms 550ms var(--ease-entrance) both;
+  }
+  .planet-fact-in {
+    animation: planet-fact-in 240ms var(--ease-entrance) both;
+  }
+  .planet-pick {
+    transition:
+      transform 240ms var(--ease-entrance),
+      opacity 240ms var(--ease-entrance);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .planet-pick:hover {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* Reduced motion: the planet stops turning, moons hold their places, cards only fade. */
+@media (prefers-reduced-motion: reduce) {
+  .planet-spin,
+  .planet-orbit {
+    animation-play-state: paused;
+  }
+  .planet-card-in,
+  .planet-fact-in {
+    animation: fade-in 240ms var(--ease-entrance) both;
+  }
+}
+
+/* The surface is two identical halves, so this loops without a seam. */
+@keyframes planet-spin {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes planet-orbit {
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+@keyframes planet-float {
+  25% {
+    transform: translateY(-14px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.6deg);
+  }
+  75% {
+    transform: translateY(-16px) rotate(1deg);
+  }
+}
+@keyframes planet-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* translate leaves the card's tilt alone. */
+@keyframes planet-card-in {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes planet-fact-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
