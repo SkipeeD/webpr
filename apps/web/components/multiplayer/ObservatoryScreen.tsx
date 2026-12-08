@@ -19,7 +19,7 @@ type Props = {
   children?: ReactNode;
 };
 
-/** The observatory: the open sky, a centred headline, the players' stars and an action card. */
+/** The stargazing: the open sky, a centred headline, the players' stars and an action card. */
 export function ObservatoryScreen({
   overline,
   title,

@@ -22,7 +22,7 @@ export type AuthMode = "login" | "register";
 
 const EMPTY = { name: "", email: "", password: "", confirm: "" };
 const NO_MATCH = "Those details don’t match our charts.";
-const UNREACHABLE = "The observatory isn’t answering. Try again.";
+const UNREACHABLE = "The stargazing isn’t answering. Try again.";
 const NAME_FIRST = "Name your star first: the sky needs something to call you.";
 
 const password = z.string().min(1, "A password keeps your sky yours.");
@@ -37,7 +37,7 @@ const SCHEMAS = {
   register: z
     .object({
       name: z.string().trim().min(1, NAME_FIRST),
-      email: z.email("An email, so the observatory can reach you."),
+      email: z.email("An email, so the stargazing can reach you."),
       password,
       confirm: z.string(),
     })

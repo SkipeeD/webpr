@@ -75,7 +75,7 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
       alignY="max"
       className={observing ? "scene-intro" : "scene-rest"}
     >
-      {/* Sky, landscape and observatory: never animates. */}
+      {/* Sky, landscape and stargazing: never animates. */}
       <Layer label={label}>
         <defs>
           <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
@@ -118,7 +118,7 @@ export function ObservatoryScene({ mode = "idle", label }: Props) {
           )}
         </g>
 
-        {/* Far hill and observatory dome. */}
+        {/* Far hill and stargazing dome. */}
         <path
           d="M-160 650 L0 640 C 300 590 600 620 900 600 S 1180 590 1280 610 L1440 620 V800 H-160 Z"
           fill={tk("scene-hill")}

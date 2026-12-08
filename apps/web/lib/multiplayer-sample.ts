@@ -1,7 +1,7 @@
 import type { BodyKind } from "@/components/multiplayer/CelestialBody";
 
-// Static sample of one observatory game (the last round), from the "Multiplayer · atlas"
-// designs. Replace with live state from the observatory WebSocket.
+// Static sample of one stargazing game (the last round), from the "Multiplayer · atlas"
+// designs. Replace with live state from the stargazing WebSocket.
 
 export type PhaseId =
   "lobby" | "round" | "reveal" | "supernova" | "remnants" | "merger";

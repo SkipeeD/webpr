@@ -7,7 +7,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ObservatoryRoom } from "@/app/(game)/observatory/[code]/ObservatoryRoom";
+import { ObservatoryRoom } from "@/app/(game)/stargazing/[code]/ObservatoryRoom";
 import { PlayerStar } from "@/components/multiplayer/PlayerStar";
 import { RevealView } from "@/components/survey/RevealView";
 import { SurveyRun } from "@/components/survey/SurveyRun";
