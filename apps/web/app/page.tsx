@@ -11,7 +11,6 @@ const NAV = [
   { href: "/observatory", label: "Observatory" },
   { href: "/star-log", label: "Star log" },
   { href: "/survey-team", label: "Survey team" },
-  { href: "/how-to-play", label: "How to play" },
 ];
 
 export default function Home() {
