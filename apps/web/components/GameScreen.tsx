@@ -10,7 +10,7 @@ export function GameScreen({
 }) {
   return (
     <main
-      className={`relative min-h-[720px] bg-sky-0 text-ink ${scroll ? "min-h-dvh" : "h-dvh overflow-hidden"}`}
+      className={`relative min-h-[560px] bg-sky-0 text-ink ${scroll ? "min-h-dvh" : "h-dvh overflow-hidden"}`}
     >
       {children}
     </main>
