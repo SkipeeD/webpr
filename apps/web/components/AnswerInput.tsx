@@ -15,6 +15,8 @@ type Props = {
   initialValue?: string;
   disabled?: boolean;
   onSubmit: (text: string) => void;
+  /** Called on every change, for showing what you type to the other players. */
+  onChange?: (text: string) => void;
 };
 
 /** The logbook card where the player writes one answer. Enter submits; Esc does nothing. */
@@ -26,6 +28,7 @@ export function AnswerInput({
   initialValue = "",
   disabled,
   onSubmit,
+  onChange,
 }: Props) {
   const [text, setText] = useState(initialValue);
 
@@ -59,7 +62,10 @@ export function AnswerInput({
         maxLength={60}
         disabled={disabled}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          onChange?.(e.target.value);
+        }}
         placeholder="write your answer"
         className="hand-lg h-16 w-full border-0 bg-transparent p-0 text-paper-ink caret-paper-accent placeholder:text-paper-ink/45 focus-visible:outline-none"
       />

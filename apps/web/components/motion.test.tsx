@@ -7,7 +7,6 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ObservatoryRoom } from "@/app/(game)/stargazing/[code]/ObservatoryRoom";
 import { PlayerStar } from "@/components/multiplayer/PlayerStar";
 import { RevealView } from "@/components/survey/RevealView";
 import { SurveyRun } from "@/components/survey/SurveyRun";
@@ -35,26 +34,6 @@ afterEach(() => {
 
 const press = (init: KeyboardEventInit = {}) =>
   fireEvent.keyDown(window, { key: "Enter", ...init });
-
-describe("ObservatoryRoom skip key", () => {
-  it("ignores a held key", () => {
-    render(<ObservatoryRoom code="K7Q2" />);
-    fireEvent.click(screen.getByRole("button", { name: /begin observing/i }));
-    fireEvent.click(screen.getByRole("button", { name: /log it/i }));
-    const heading = screen.getByRole("heading").textContent;
-    press({ repeat: true });
-    expect(screen.getByRole("heading").textContent).toBe(heading);
-  });
-});
-
-describe("ObservatoryRoom phases", () => {
-  it("replaces the headline instead of stacking them", () => {
-    render(<ObservatoryRoom code="K7Q2" />);
-    fireEvent.click(screen.getByRole("button", { name: /begin observing/i }));
-    fireEvent.click(screen.getByRole("button", { name: /log it/i }));
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
-  });
-});
 
 describe("PlayerStar", () => {
   const seat = { name: "Sam", x: 10, y: 10, tilt: 0 };

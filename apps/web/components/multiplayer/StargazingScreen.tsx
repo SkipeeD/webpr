@@ -20,7 +20,7 @@ type Props = {
 };
 
 /** The stargazing: the open sky, a centred headline, the players' stars and an action card. */
-export function ObservatoryScreen({
+export function StargazingScreen({
   overline,
   title,
   sub,

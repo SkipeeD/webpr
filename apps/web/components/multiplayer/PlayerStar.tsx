@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import type { Seat, StarState, Tone } from "@/lib/multiplayer-sample";
+import type { Seat, StarState, Tone } from "@/lib/stargazing";
 import { BODY_NAMES, CelestialBody, type BodyKind } from "./CelestialBody";
 
 /** The body is drawn in a fixed box and scaled, so a change of size is a transform, not a layout. */
