@@ -1,43 +1,89 @@
 import { DurableObject } from "cloudflare:workers";
+import {
+  initialState,
+  next,
+  submitError,
+  type RoomEvent,
+  type RoomState,
+} from "./phases";
 
-const SCENE_MS = 3000;
+/** What each socket remembers about its player; survives the object hibernating. */
+type Attachment = { playerId: string } | null;
 
 export class Room extends DurableObject<Env> {
-  // A player connects: this runs once per new WebSocket.
   async fetch(_request: Request): Promise<Response> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
-
-    const scene = (await this.ctx.storage.get<number>("scene")) ?? 0;
-    server.send(JSON.stringify({ type: "hello", scene }));
-    this.broadcast({ type: "players", count: this.ctx.getWebSockets().length });
-
-    // The server's clock: the first player to arrive starts it.
-    if ((await this.ctx.storage.getAlarm()) === null) {
-      await this.ctx.storage.setAlarm(Date.now() + SCENE_MS);
-    }
+    server.serializeAttachment(null satisfies Attachment);
+    server.send(JSON.stringify(this.snapshot(await this.load())));
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // A player sent a message.
-  webSocketMessage(_ws: WebSocket, message: string | ArrayBuffer) {
-    this.broadcast({ type: "echo", text: String(message) });
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+    if (typeof raw !== "string") return;
+    let msg: { type?: unknown; id?: unknown; name?: unknown; text?: unknown };
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+
+    if (msg.type === "join") {
+      const id = typeof msg.id === "string" ? msg.id.slice(0, 64) : "";
+      const name = typeof msg.name === "string" ? msg.name.trim().slice(0, 20) : "";
+      if (!id || !name) return;
+      ws.serializeAttachment({ playerId: id } satisfies Attachment);
+      await this.apply({ type: "join", player: { id, name } });
+      // Joining again (a refresh) changes nothing in the state, so tell this socket directly.
+      ws.send(JSON.stringify(this.snapshot(await this.load())));
+      return;
+    }
+
+    // Everything else needs a player, taken from the socket, never from the message.
+    const playerId = (ws.deserializeAttachment() as Attachment)?.playerId;
+    if (!playerId) return;
+
+    if (msg.type === "start") {
+      const players = (await this.load()).players.length;
+      await this.apply({ type: "start", first: Math.floor(Math.random() * players) });
+    } else if (msg.type === "restart") {
+      await this.apply({ type: "restart" });
+    } else if (msg.type === "typing" && typeof msg.text === "string") {
+      await this.apply({ type: "typing", playerId, text: msg.text });
+    } else if (msg.type === "submit" && typeof msg.text === "string") {
+      const reason = submitError(await this.load(), playerId, msg.text);
+      if (reason) ws.send(JSON.stringify({ type: "rejected", reason }));
+      else await this.apply({ type: "submit", playerId, text: msg.text });
+    }
   }
 
-  // A player left.
   webSocketClose(ws: WebSocket, code: number) {
+    // A player who leaves mid-turn simply runs out their clock.
     ws.close(code);
-    const count = this.ctx.getWebSockets().filter((s) => s !== ws).length;
-    this.broadcast({ type: "players", count });
   }
 
-  // The timer fired. Later: "end this round", "start the reveal".
   async alarm() {
-    if (this.ctx.getWebSockets().length === 0) return;
-    const scene = ((await this.ctx.storage.get<number>("scene")) ?? 0) + 1;
-    await this.ctx.storage.put("scene", scene);
-    this.broadcast({ type: "scene", scene });
-    await this.ctx.storage.setAlarm(Date.now() + SCENE_MS);
+    await this.apply({ type: "timeout" });
+  }
+
+  private async load(): Promise<RoomState> {
+    return (await this.ctx.storage.get<RoomState>("state")) ?? initialState();
+  }
+
+  /** Run an event through the pure state machine, save, tell everyone, and set the next alarm. */
+  private async apply(event: RoomEvent) {
+    const before = await this.load();
+    const after = next(before, event, Date.now());
+    if (after === before) return;
+    await this.ctx.storage.put("state", after);
+    this.broadcast(this.snapshot(after));
+    if (after.endsAt !== null && after.endsAt !== before.endsAt) {
+      await this.ctx.storage.setAlarm(after.endsAt);
+    }
+  }
+
+  private snapshot(state: RoomState) {
+    return { type: "state", ...state, now: Date.now() };
   }
 
   private broadcast(message: object) {

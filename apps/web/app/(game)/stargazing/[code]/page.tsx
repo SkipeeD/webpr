@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
-import { ObservatoryRoom } from "./ObservatoryRoom";
+import { StargazingRoom } from "./StargazingRoom";
 
-/** Observatory codes: 4 characters, letters and digits. */
+/** Stargazing codes: 4 characters, letters and digits. */
 const CODE = /^[A-Z0-9]{4}$/;
 
-export default async function ObservatoryPage({
+export default async function StargazingPage({
   params,
 }: {
   params: Promise<{ code: string }>;
 }) {
   const code = (await params).code.toUpperCase();
   if (!CODE.test(code)) notFound();
-  return <ObservatoryRoom code={code} />;
+  return <StargazingRoom code={code} />;
 }

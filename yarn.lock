@@ -5475,6 +5475,7 @@ __metadata:
   resolution: "rooms@workspace:apps/rooms"
   dependencies:
     typescript: "npm:^7.0.2"
+    vitest: "npm:^5.1.2"
     wrangler: "npm:^4.171.1"
   languageName: unknown
   linkType: soft
