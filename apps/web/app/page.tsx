@@ -25,7 +25,7 @@ export default function Home() {
           label="Seen from just behind: an astronomer in a yellow knitted hat and pink scarf at a long blue telescope on a hill, aimed at one circled star. A small observatory dome glows on the far hill."
         />
 
-        <div className="home-hud absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-12 md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
+        <div className="home-hud absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-[clamp(16px,6vh,48px)] md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
           <Overline>
             The nightly sky survey — No. {SURVEY.number} — {SURVEY.dateLabel}
           </Overline>
@@ -56,7 +56,7 @@ export default function Home() {
         <LogbookCard
           tilt={3}
           tone="info"
-          className="num-sm home-hud z-1 absolute right-4 bottom-6 w-75 max-w-[calc(100%-32px)] px-6 pt-5 pb-5 leading-8 md:right-24 md:bottom-14"
+          className="num-sm home-hud z-1 absolute right-4 bottom-6 w-75 max-w-[calc(100%-32px)] px-6 pt-5 pb-5 leading-8 md:right-24 md:bottom-[clamp(16px,6vh,56px)]"
         >
           <h2 className="label m-0 text-paper-label">Your logbook</h2>
           <p className="m-0">

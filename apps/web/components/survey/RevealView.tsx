@@ -81,7 +81,7 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
 
       <section
         aria-live="polite"
-        className="panel-in z-1 absolute inset-x-4 top-8 flex flex-col gap-4 md:top-10 md:right-28 md:left-auto md:w-100"
+        className="panel-in z-1 absolute inset-x-4 top-8 flex flex-col gap-4 md:top-[clamp(16px,5vh,40px)] md:right-28 md:left-auto md:w-100"
       >
         <div>
           <Overline>

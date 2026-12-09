@@ -158,11 +158,13 @@
   --font-text: var(--font-dm-sans), system-ui, sans-serif;
   --font-mono: var(--font-dm-mono), ui-monospace, monospace;
   --font-hand: var(--font-caveat), cursive;
-  --text-display-xl: italic 400 clamp(88px, 12vw, 152px)/0.87 var(--font-serif); /* Wordmark on the home screen. Pair with the accent offset shadow. */
-  --text-display-lg: italic 400 clamp(56px, 7vw, 84px)/1 var(--font-serif); /* Survey distance on the recap. */
-  --text-display-md: 400 clamp(40px, 5vw, 64px)/1 var(--font-serif); /* The target prompt. Emphasise the key words in italic accent. */
+  --text-display-xl: italic 400 clamp(64px, min(12vw, 22vh), 152px)/0.87
+    var(--font-serif); /* Wordmark on the home screen. Pair with the accent offset shadow. */
+  --text-display-lg: italic 400 clamp(44px, min(7vw, 12vh), 84px)/1
+    var(--font-serif); /* Survey distance on the recap. */
+  --text-display-md: 400 clamp(32px, min(5vw, 9vh), 64px)/1 var(--font-serif); /* The target prompt. Emphasise the key words in italic accent. */
   --text-title: 400 32px/36px var(--font-serif); /* Prompt beside the reveal, card titles. */
-  --text-lede: 400 26px/32px var(--font-serif); /* One-sentence intros under a display style. */
+  --text-lede: 400 clamp(20px, 3.6vh, 26px)/1.23 var(--font-serif); /* One-sentence intros under a display style. */
   --text-body: 400 16px/24px var(--font-text); /* Default UI and paragraph text. */
   --text-body-sm: 400 14px/20px var(--font-text); /* Secondary text, helper text. */
   --text-button: 700 16px/20px var(--font-text); /* Button labels. */
@@ -178,7 +180,7 @@
 .display-xl {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(88px, 12vw, 152px);
+  font-size: clamp(64px, min(12vw, 22vh), 152px);
   line-height: 0.87;
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -186,14 +188,14 @@
 .display-lg {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(56px, 7vw, 84px);
+  font-size: clamp(44px, min(7vw, 12vh), 84px);
   line-height: 1;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
 .display-md {
   font-family: var(--font-serif);
-  font-size: clamp(40px, 5vw, 64px);
+  font-size: clamp(32px, min(5vw, 9vh), 64px);
   line-height: 1;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -207,8 +209,8 @@
 }
 .lede {
   font-family: var(--font-serif);
-  font-size: 26px;
-  line-height: 32px;
+  font-size: clamp(20px, 3.6vh, 26px);
+  line-height: 1.23;
   font-weight: 400;
   letter-spacing: 0;
 }

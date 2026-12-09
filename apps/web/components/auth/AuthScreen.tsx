@@ -265,12 +265,12 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
   );
 
   return (
-    <div className="relative flex min-h-[max(100dvh,720px)] items-center overflow-hidden">
+    <div className="relative flex min-h-[max(100dvh,560px)] items-center overflow-hidden">
       <StarrySky faint />
-      <div className="relative flex w-full flex-wrap items-center justify-center gap-12 px-4 py-10 md:px-12">
+      <div className="relative flex w-full flex-wrap items-center justify-center gap-12 px-4 py-[clamp(12px,4vh,40px)] md:px-12">
         <section
           aria-label="Your sky"
-          className="flex max-w-150 flex-[1_1_320px] flex-col items-center gap-4"
+          className="flex max-w-[min(600px,calc(100dvh-96px))] flex-[1_1_320px] flex-col items-center gap-4"
         >
           <ConstellationSky
             phase={phase}
@@ -291,7 +291,7 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
         <LogbookCard
           as="section"
           tilt={-1}
-          className="z-1 relative flex w-105 max-w-full flex-col gap-4 px-8 py-7 [--rule:36px]"
+          className="z-1 relative flex w-105 max-w-full flex-col gap-[clamp(8px,2vh,16px)] px-8 py-[clamp(16px,3vh,28px)] [--rule:36px]"
         >
           <div>
             <p className="label m-0 text-paper-label">
