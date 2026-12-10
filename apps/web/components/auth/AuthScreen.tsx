@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -12,6 +13,7 @@ import { z } from "zod";
 import { Button, ButtonLink } from "@/components/Button";
 import { LogbookCard } from "@/components/LogbookCard";
 import { StarrySky } from "@/components/scenes/StarrySky";
+import * as account from "@/lib/auth";
 import * as auth from "@/lib/auth.mock";
 import { passwordStars, textStars } from "@/lib/constellation";
 import { AUTH, isSkipKey, prefersReducedMotion } from "@/lib/motion";
@@ -24,6 +26,8 @@ const EMPTY = { name: "", email: "", password: "", confirm: "" };
 const NO_MATCH = "Those details don’t match our charts.";
 const UNREACHABLE = "The stargazing isn’t answering. Try again.";
 const NAME_FIRST = "Name your star first: the sky needs something to call you.";
+const GOOGLE_FAILED =
+  "Google didn’t sign you in. Try again, or pick another account.";
 
 const password = z.string().min(1, "A password keeps your sky yours.");
 const SCHEMAS = {
@@ -60,6 +64,13 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
   const [forgot, setForgot] = useState(false);
   // Bumped to abandon a sequence in flight: switching tabs, going back, leaving the page.
   const run = useRef(0);
+  // Set when the API has just sent the player back from Google (/login?google=…). Read once, so
+  // React's development double-mount replays the same return instead of losing it.
+  const [googleReturn] = useState(() =>
+    typeof window === "undefined"
+      ? null
+      : account.googleReturn(window.location.search),
+  );
 
   useEffect(() => () => void run.current++, []);
 
@@ -178,14 +189,40 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     });
   }
 
+  /** Leaves for Google; the API brings the player back here with ?google=… */
   function google() {
+    run.current++;
     setValues(EMPTY);
+    setError("");
+    setForgot(false);
+    setPhase("google");
+    account.startGoogleSignIn();
+  }
+
+  // Pressing Back on Google's page can restore this one from the cache, still "Connecting…".
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      run.current++;
+      setPhase("idle");
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  // Back from Google: a new player names their star, a returning one is welcomed back.
+  useEffect(() => {
+    if (!googleReturn) return;
+    // Tidy the address, so a reload doesn't replay the return.
+    window.history.replaceState(null, "", window.location.pathname);
+    if (googleReturn === "failed") return setError(GOOGLE_FAILED);
     sequence(async (wait, pause) => {
       setPhase("google");
-      const account = await wait(auth.signInWithGoogle(mode));
-      const name = account.observerName;
+      const me = await wait(account.fetchMe());
+      if (!me) throw new Error("No session after Google");
+      const name = me.display_name;
       if (name === null) {
-        setNaming(account.email);
+        setNaming(me.email ?? "");
         setPhase("idle");
         return;
       }
@@ -201,7 +238,8 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
       }
       await celebrate("login", pause);
     });
-  }
+    // Runs once, on arrival.
+  }, [googleReturn]);
 
   function submitName(e: FormEvent) {
     e.preventDefault();
@@ -209,7 +247,7 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     if (!name) return setError(NAME_FIRST);
     sequence(async (wait, pause) => {
       setPhase("verifying");
-      const result = await wait(auth.saveObserverName(name));
+      const result = await wait(account.saveObserverName(name));
       if (!result.ok) throw new Error("name not saved");
       await celebrate("register", pause);
     });
@@ -334,13 +372,19 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
             </div>
           ) : naming !== null ? (
             <div className="auth-in flex flex-col gap-4">
-              <p className="num-sm m-0 text-paper-ink-muted">
-                Signed in with Google as{" "}
-                <strong className="text-paper-ink">{naming}</strong>
+              <p role="status" className="num-sm m-0 text-paper-label">
+                ✓ You’re signed in with Google
+                {naming && (
+                  <>
+                    {" "}
+                    as <strong className="text-paper-ink">{naming}</strong>
+                  </>
+                )}
+                .
               </p>
               <p className="lede m-0 font-serif italic">
-                One last thing: what should the sky call you? You only do this
-                once.
+                One last step: name your star. It’s what the sky, and other
+                observers, will call you. You only do this once.
               </p>
               <form
                 onSubmit={submitName}
@@ -365,7 +409,8 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
               <TextButton
                 onClick={() => {
                   setValues(EMPTY);
-                  reset();
+                  setPhase("google");
+                  account.logOut().finally(account.startGoogleSignIn);
                 }}
                 disabled={busy}
               >
@@ -486,6 +531,18 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
                 </p>
               )}
             </div>
+          )}
+
+          {!done && (
+            <p className="num-xs m-0 border-t border-paper-ink/20 pt-2 text-paper-ink-muted">
+              We keep very little about you.{" "}
+              <Link
+                href="/privacy"
+                className="text-paper-ink underline underline-offset-4 hover:text-paper-accent"
+              >
+                Privacy policy
+              </Link>
+            </p>
           )}
         </LogbookCard>
       </div>

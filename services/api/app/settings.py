@@ -22,6 +22,23 @@ class Settings(BaseSettings):
     # Email or URL for Wikimedia's robot policy, sent in the Wikidata User-Agent.
     wikimedia_contact: str | None = None
 
+    # Google sign-in. Without the client ID and secret the sign-in endpoints answer 503.
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    # Signs the short-lived cookie that carries the OAuth state through Google and back.
+    session_secret: str | None = None
+    # The site's address without a trailing slash. The Google callback URL is built from it.
+    public_url: str = "http://localhost:3000"
+
+    @property
+    def google_configured(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret and self.session_secret)
+
+    @property
+    def secure_cookies(self) -> bool:
+        """Cookies are Secure everywhere but plain-http localhost."""
+        return self.public_url.startswith("https://")
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -19,6 +19,7 @@ from sqlalchemy import (
     Identity,
     Index,
     Integer,
+    LargeBinary,
     MetaData,
     SmallInteger,
     Text,
@@ -60,7 +61,12 @@ class User(Base):
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
     )
     kind: Mapped[str] = mapped_column(Text, server_default="guest")
+    # The star's name. NULL until the player names it (right after a first Google sign-in).
     display_name: Mapped[str | None] = mapped_column(Text)
+    # From Google, for accounts only. Not unique: two Google accounts may share an address over
+    # time. `google_sub` is Google's permanent ID for the account, and the one we look up by.
+    email: Mapped[str | None] = mapped_column(Text)
+    google_sub: Mapped[str | None] = mapped_column(Text, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -225,3 +231,18 @@ class Keepsake(Base):
     day_id: Mapped[int | None] = mapped_column(ForeignKey("days.id", ondelete="SET NULL"))
     # When the player first saw it on the shelf. NULL means it still wears the "new" tag.
     seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Session(Base):
+    """A signed-in browser. The cookie holds a random token; only its SHA-256 is stored here, so
+    a leaked table can't be used to sign in. Replaces the sessions planned for Redis (ADR 0002).
+    """
+
+    __tablename__ = "sessions"
+
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary, primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
