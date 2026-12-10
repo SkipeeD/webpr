@@ -98,7 +98,9 @@ describe("AuthScreen", () => {
       "/api/me",
       expect.objectContaining({ method: "PATCH" }),
     );
+    // A first sign-in, even though Google brought the player back to the Log in tab.
     expect(heading()).toBe("A star is born.");
+    expect(screen.getByText(/a new star in the survey/)).toBeTruthy();
   });
 
   it("says so when Google didn't sign the player in", () => {

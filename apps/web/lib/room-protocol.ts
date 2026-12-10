@@ -3,12 +3,7 @@
  * until the two share a package.
  */
 export type RoomPhase =
-  | "lobby"
-  | "round"
-  | "reveal"
-  | "supernova"
-  | "remnants"
-  | "merger";
+  "lobby" | "round" | "reveal" | "supernova" | "remnants" | "merger";
 
 export type RoomPlayer = { id: string; name: string };
 export type RoomAnswer = { playerId: string; text: string };

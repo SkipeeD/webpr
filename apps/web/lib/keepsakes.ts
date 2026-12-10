@@ -315,6 +315,42 @@ export type KeepsakeRecord = {
 
 export type PlayerKeepsakes = Record<string, KeepsakeRecord>;
 
+/** A kept keepsake as GET /api/me/keepsakes returns it. Replace with the generated type. */
+export type KeptKeepsake = {
+  keepsake_id: string;
+  step: number;
+  /** ISO timestamp. */
+  kept_at: string;
+  survey: number | null;
+  is_new: boolean;
+};
+
+const KEPT_DATE = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/**
+ * The player's record from what the API says they kept. Progress towards the rest isn't served
+ * yet, so nothing is "nearly there" until it is.
+ */
+export function recordFrom(kept: KeptKeepsake[]): PlayerKeepsakes {
+  return Object.fromEntries(
+    kept.map((k) => [
+      k.keepsake_id,
+      {
+        kept: {
+          date: KEPT_DATE.format(new Date(k.kept_at)),
+          survey: k.survey ?? undefined,
+          isNew: k.is_new,
+        },
+        step: k.step,
+      },
+    ]),
+  );
+}
+
 /** A keepsake as the player sees it on the shelf. */
 export type ShelfItem = {
   id: string;

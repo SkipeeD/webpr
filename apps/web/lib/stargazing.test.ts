@@ -41,7 +41,9 @@ describe("seatsFor", () => {
 
   it("gives every player a different place", () => {
     for (let n = 1; n <= 6; n++) {
-      const places = seatsFor(people(Math.min(n, 4)), "ann").map((s) => `${s.seat.x},${s.seat.y}`);
+      const places = seatsFor(people(Math.min(n, 4)), "ann").map(
+        (s) => `${s.seat.x},${s.seat.y}`,
+      );
       expect(new Set(places).size).toBe(places.length);
     }
   });
@@ -50,8 +52,13 @@ describe("seatsFor", () => {
 describe("stargazingView", () => {
   it("shows the live text only on the star whose turn it is", () => {
     const view = stargazingView(room({ typing: "Fem" }), "bo", "K7Q2");
-    const star = (id: string) => view.seated.find((s) => s.player.id === id)!.star;
-    expect(star("ann")).toMatchObject({ label: "typing…", text: "Fem", typing: true });
+    const star = (id: string) =>
+      view.seated.find((s) => s.player.id === id)!.star;
+    expect(star("ann")).toMatchObject({
+      label: "typing…",
+      text: "Fem",
+      typing: true,
+    });
     expect(star("bo").typing).toBeUndefined();
   });
 
@@ -62,13 +69,18 @@ describe("stargazingView", () => {
       { playerId: "ann", text: "Tibia" },
     ];
     const view = stargazingView(room({ turn: 2, answers }), "ann", "K7Q2");
-    const star = (id: string) => view.seated.find((s) => s.player.id === id)!.star;
+    const star = (id: string) =>
+      view.seated.find((s) => s.player.id === id)!.star;
     expect(star("ann")).toMatchObject({ text: "Tibia", meta: "2 named" });
     expect(star("cy").label).toBe("typing…");
   });
 
   it("marks the player who ran out of time", () => {
-    const view = stargazingView(room({ phase: "reveal", loserId: "cy" }), "ann", "K7Q2");
+    const view = stargazingView(
+      room({ phase: "reveal", loserId: "cy" }),
+      "ann",
+      "K7Q2",
+    );
     expect(view.title).toEqual(["", "cy", "ran out of time"]);
     expect(view.seated.find((s) => s.player.id === "cy")!.star).toMatchObject({
       kind: "nebula",

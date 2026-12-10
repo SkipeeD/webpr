@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   nearlyThere,
   percent,
+  recordFrom,
   SHELVES,
   shelvesFor,
   toShelfItem,
@@ -83,5 +84,36 @@ describe("keepsakes", () => {
     expect(shelvesFor(KEEPSAKES).map((s) => s.keptCount)).toEqual([
       5, 4, 2, 2, 1,
     ]);
+  });
+
+  it("turns what the API says was kept into a record", () => {
+    const record = recordFrom([
+      {
+        keepsake_id: "shared",
+        step: 0,
+        kept_at: "2026-11-30T21:04:00Z",
+        survey: 141,
+        is_new: true,
+      },
+      {
+        keepsake_id: "strip-three",
+        step: 0,
+        kept_at: "2026-11-26T10:00:00Z",
+        survey: null,
+        is_new: false,
+      },
+    ]);
+    expect(record.shared.kept).toEqual({
+      date: "30 Nov",
+      survey: 141,
+      isNew: true,
+    });
+    expect(record["strip-three"].kept?.survey).toBeUndefined();
+  });
+
+  it("shows an empty shelf for a new account", () => {
+    const shelves = shelvesFor(recordFrom([]));
+    expect(shelves.every((s) => s.keptCount === 0)).toBe(true);
+    expect(nearlyThere(shelves)).toEqual([]);
   });
 });

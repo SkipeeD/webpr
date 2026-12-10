@@ -263,6 +263,10 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     passwordStars(values.password.length).length +
     (registering ? values.confirm.length : 0);
 
+  // A Google sign-up is a registration, whichever tab it started from: Google always brings the
+  // player back to /login.
+  const starting = registering || naming !== null;
+
   const caption = {
     idle: stars
       ? `${stars} stars lit${constellation > 1 ? ` · ${constellation} in your constellation` : ""}`
@@ -272,18 +276,18 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
     verifying: "checking the charts…",
     failed: "no match in our charts",
     recognise: "constellation recognised",
-    collapse: registering
+    collapse: starting
       ? "gravity takes over…"
       : "drawing your star back together…",
     ignite: "fusion ignites",
     rekindle: "your star rekindles",
-    done: registering
+    done: starting
       ? "a new star in the survey"
       : "your star, exactly where you left it",
   }[phase];
 
   const title = done
-    ? registering
+    ? starting
       ? "A star is born."
       : "Welcome back."
     : phase === "google"
@@ -294,8 +298,6 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
           ? "Light your first star"
           : "Return to your sky";
 
-  // A Google sign-up is a registration, whichever tab it started from.
-  const starting = registering || naming !== null;
   const alert = error && (
     <p role="alert" className="num-sm m-0 text-paper-accent">
       {error}

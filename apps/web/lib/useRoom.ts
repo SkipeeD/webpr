@@ -72,7 +72,10 @@ export function useRoom(code: string, name: string | null) {
       ws.onclose = () => {
         if (closedByUs) return;
         setStatus("closed");
-        retry = window.setTimeout(connect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)]);
+        retry = window.setTimeout(
+          connect,
+          RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)],
+        );
       };
     };
 
@@ -122,8 +125,12 @@ export function useRoom(code: string, name: string | null) {
     [send],
   );
 
-  const me: RoomPlayer | null = snapshot?.players.find((p) => p.id === myId) ?? null;
-  const current = snapshot?.phase === "round" ? (snapshot.players[snapshot.turn] ?? null) : null;
+  const me: RoomPlayer | null =
+    snapshot?.players.find((p) => p.id === myId) ?? null;
+  const current =
+    snapshot?.phase === "round"
+      ? (snapshot.players[snapshot.turn] ?? null)
+      : null;
   const secondsLeft =
     snapshot?.endsAt == null
       ? null

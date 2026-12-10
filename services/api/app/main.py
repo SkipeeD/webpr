@@ -3,7 +3,7 @@ import secrets
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import auth
+from app import auth, keepsakes
 from app.settings import get_settings
 
 settings = get_settings()
@@ -22,6 +22,7 @@ app.add_middleware(
     https_only=settings.secure_cookies,
 )
 app.include_router(auth.router)
+app.include_router(keepsakes.router)
 
 
 @app.get("/api/health")
