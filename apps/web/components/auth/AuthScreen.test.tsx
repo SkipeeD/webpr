@@ -68,14 +68,43 @@ describe("AuthScreen", () => {
     expect(screen.getByRole("alert").textContent).toMatch(/line up/);
   });
 
-  it("asks a first-time Google player to name their star", async () => {
-    render(<AuthScreen initialMode="register" />);
-    click(/continue with google/i);
+  it("asks a first-time Google player to name their star, and only that", async () => {
+    window.history.replaceState(null, "", "/login?google=new");
+    const fetch = vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === "PATCH"
+        ? new Response("{}", { status: 200 })
+        : Response.json({
+            id: "1",
+            kind: "account",
+            display_name: null,
+            email: "mira@example.com",
+          }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    render(<AuthScreen initialMode="login" />);
     await serverReplies();
+
+    expect(heading()).toBe("Name your star");
+    expect(screen.getByRole("status").textContent).toMatch(
+      /signed in with Google as mira@example.com/,
+    );
+    expect(screen.queryByLabelText(/^password/i)).toBeNull();
+    expect(window.location.search).toBe("");
+
     type(/observer name/i, "Mira");
     click(/ignite my star/i);
     await serverReplies();
+    expect(fetch).toHaveBeenLastCalledWith(
+      "/api/me",
+      expect.objectContaining({ method: "PATCH" }),
+    );
     expect(heading()).toBe("A star is born.");
+  });
+
+  it("says so when Google didn't sign the player in", () => {
+    window.history.replaceState(null, "", "/login?google=failed");
+    render(<AuthScreen initialMode="login" />);
+    expect(screen.getByRole("alert").textContent).toMatch(/Google didn’t/);
   });
 
   it("drops a pending check when the tab changes", async () => {
