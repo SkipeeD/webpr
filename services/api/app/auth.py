@@ -6,9 +6,11 @@ cookie, because serverless instances keep nothing in memory between requests.
 """
 
 import hashlib
+import logging
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -38,6 +40,8 @@ GOOGLE_METADATA = "https://accounts.google.com/.well-known/openid-configuration"
 AFTER_FIRST_SIGN_IN = "/login?google=new"
 AFTER_SIGN_IN = "/login?google=back"
 AFTER_FAILURE = "/login?google=failed"
+
+log = logging.getLogger("redshift.auth")
 
 router = APIRouter(prefix="/api")
 Db = Annotated[AsyncSession, Depends(get_session)]
@@ -130,9 +134,22 @@ def _require_google() -> None:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in isn't set up.")
 
 
+def _site_host(request: Request) -> str:
+    """The address the browser used. Behind Vercel's rewrite it arrives as X-Forwarded-Host."""
+    return request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+
+
 @router.get("/auth/google/start", dependencies=[Depends(_require_google)])
 async def google_start(request: Request) -> Response:
-    redirect_uri = f"{get_settings().public_url}/api/auth/google/callback"
+    public_url = get_settings().public_url
+    # The OAuth state cookie belongs to the address that set it, and Google always returns to
+    # public_url. Starting anywhere else (a Vercel deployment URL, 127.0.0.1) would lose the
+    # state on the way back, so start again at the right address. Once only: no loops.
+    if _site_host(request) != urlsplit(public_url).netloc and "moved" not in request.query_params:
+        return RedirectResponse(
+            f"{public_url}/api/auth/google/start?moved=1", status.HTTP_307_TEMPORARY_REDIRECT
+        )
+    redirect_uri = f"{public_url}/api/auth/google/callback"
     response: Response = await google().authorize_redirect(
         request, redirect_uri, prompt="select_account"
     )
@@ -143,14 +160,26 @@ async def google_start(request: Request) -> Response:
 async def google_callback(request: Request, db: Db, me: CurrentUser) -> Response:
     # The player cancelled at Google, or Google refused.
     if "error" in request.query_params:
+        log.warning("Google sign-in: Google returned error=%s", request.query_params["error"])
         return RedirectResponse(AFTER_FAILURE, status.HTTP_303_SEE_OTHER)
     try:
         token = await google().authorize_access_token(request)
-    except OAuthError:
+    except OAuthError as e:
+        # mismatching_state: the state cookie didn't come back (another address, an expired
+        # 10-minute window, or an old callback URL opened again). invalid_grant: the code was
+        # already used or expired.
+        log.warning(
+            "Google sign-in failed: %s (%s); host=%s, state cookie %s",
+            e.error,
+            e.description,
+            _site_host(request),
+            "present" if OAUTH_COOKIE in request.cookies else "missing",
+        )
         return RedirectResponse(AFTER_FAILURE, status.HTTP_303_SEE_OTHER)
 
     info = token.get("userinfo") or {}
     if not info.get("sub") or not info.get("email") or not info.get("email_verified"):
+        log.warning("Google sign-in refused: no verified email in the ID token")
         return RedirectResponse(AFTER_FAILURE, status.HTTP_303_SEE_OTHER)
 
     user = await google_user(db, sub=info["sub"], email=info["email"], current=me)

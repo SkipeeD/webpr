@@ -58,7 +58,8 @@ def client(db: FakeDb, monkeypatch: pytest.MonkeyPatch) -> TestClient:
         return None
 
     monkeypatch.setattr(auth, "user_for_token", no_user)
-    return TestClient(app, follow_redirects=False)
+    # The public address from conftest, as a browser on the real site would send it.
+    return TestClient(app, base_url="http://localhost:3000", follow_redirects=False)
 
 
 def test_tokens_are_stored_only_as_hashes() -> None:
@@ -80,6 +81,23 @@ def test_start_sends_the_player_to_google(client: TestClient) -> None:
     assert "state" in query
     # The state rides in its own short-lived cookie, not in server memory.
     assert auth.OAUTH_COOKIE in response.headers["set-cookie"]
+
+
+def test_start_moves_to_the_public_address_first(client: TestClient) -> None:
+    # A Vercel deployment URL: the state cookie set here would never come back from Google.
+    response = client.get(
+        "/api/auth/google/start", headers={"x-forwarded-host": "redshift-abc123.vercel.app"}
+    )
+    assert response.status_code == 307
+    assert response.headers["location"] == "http://localhost:3000/api/auth/google/start?moved=1"
+    assert "set-cookie" not in response.headers
+
+
+def test_start_moves_only_once(client: TestClient) -> None:
+    response = client.get(
+        "/api/auth/google/start?moved=1", headers={"x-forwarded-host": "internal.example"}
+    )
+    assert urlsplit(response.headers["location"]).netloc == "accounts.google.com"
 
 
 def test_start_answers_503_without_credentials(
