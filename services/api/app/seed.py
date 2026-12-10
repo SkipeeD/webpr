@@ -66,24 +66,29 @@ async def build_day(
     last_variant: dict[str, date],
     last_template: dict[str, date],
     contact: str,
+    failed: set[str],
 ) -> list[BuiltPrompt]:
+    """Pick and build one day. `failed` collects variants that can't be built, so later days
+    in the same run don't query them again."""
     rng = random.Random(day.isoformat())
     built: list[BuiltPrompt] = []
     for group, needed in DAY_MIX.items():
         got = 0
-        for variant in candidates(bank, group, day, last_variant, last_template, set(), rng):
+        for variant in candidates(bank, group, day, last_variant, last_template, failed, rng):
             if got == needed:
                 break
             try:
                 items = await fetch_items(client, variant.body, variant.min_sitelinks, contact)
             except httpx.HTTPError as error:
                 print(f"    skip {variant.variant_id}: Wikidata error ({type(error).__name__})")
+                failed.add(variant.variant_id)
                 continue
             finally:
                 await asyncio.sleep(QUERY_PAUSE_S)
             answers = build_answers(items)
             if len(answers) < variant.min_answers:
                 print(f"    skip {variant.variant_id}: only {len(answers)} answers")
+                failed.add(variant.variant_id)
                 continue
             built.append(BuiltPrompt(variant, answers))
             got += 1
@@ -157,6 +162,7 @@ async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> N
         tomorrow = datetime.now(UTC).date() + timedelta(days=1)
         start = max(max(existing, default=tomorrow - timedelta(days=1)) + timedelta(days=1), tomorrow)
 
+    failed: set[str] = set()
     async with httpx.AsyncClient() as client:
         for offset in range(days):
             day = start + timedelta(days=offset)
@@ -165,7 +171,7 @@ async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> N
                 continue
             print(f"\nBuilding {day}…")
             prompts = await build_day(
-                client, bank, day, last_variant, last_template, settings.wikimedia_contact
+                client, bank, day, last_variant, last_template, settings.wikimedia_contact, failed
             )
             number += 1
             describe(day, number, prompts)

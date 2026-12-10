@@ -100,6 +100,15 @@ def test_start_moves_only_once(client: TestClient) -> None:
     assert urlsplit(response.headers["location"]).netloc == "accounts.google.com"
 
 
+def test_start_refuses_a_localhost_address_on_vercel(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("VERCEL", "1")
+    response = client.get("/api/auth/google/start")
+    assert response.status_code == 503
+    assert "API_PUBLIC_URL" in response.json()["detail"]
+
+
 def test_start_answers_503_without_credentials(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
