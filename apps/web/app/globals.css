@@ -1145,3 +1145,44 @@ body::after {
     transform: translateY(10px);
   }
 }
+
+/* ---------- Keepsakes ---------- */
+/* The page is all paper, where the yellow focus ring would vanish: use the printed blue. */
+.keepsakes :focus-visible {
+  outline-color: var(--paper-label);
+}
+
+/* A keepsake not kept yet is only its dashed outline. */
+.keepsake-unkept * {
+  fill: none !important;
+  stroke: var(--keepsake-unkept) !important;
+  stroke-width: 1.6px !important;
+  stroke-dasharray: 3 2.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .keepsake-pick {
+    transition: transform 200ms var(--ease-entrance);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .keepsake-pick:hover {
+      transform: translateY(-4px);
+    }
+  }
+  .keepsake-pop {
+    animation: keepsake-pop 200ms var(--ease-entrance) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keepsake-pop {
+    animation: fade-in 240ms var(--ease-entrance) both;
+  }
+}
+
+@keyframes keepsake-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

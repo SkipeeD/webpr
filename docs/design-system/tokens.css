@@ -129,6 +129,13 @@
   --moon-amber: #b07a30; /* Illustration only: Titan, body. */
   --moon-rose-light: #f4e0e0; /* Illustration only: Triton, lit side. */
   --moon-rose: #a88a8a; /* Illustration only: Triton, body. */
+  --keepsake-navy: #22266b; /* Illustration only: dark navy parts of keepsakes (lantern caps, plinths, book spines). */
+  --keepsake-cream: #fff8ea; /* Illustration only: lenses, pages and pale highlights on keepsakes. Also the track of a keepsake progress bar. */
+  --keepsake-brass: #c9a34a; /* Illustration only: brass instruments (spyglass, astrolabe, sextant, gold disc grooves). */
+  --keepsake-parchment: #d9c9a8; /* Illustration only: moon craters, sextant face, meteorite flecks. */
+  --keepsake-stone: #8a7d6a; /* Illustration only: the meteorite. */
+  --keepsake-unkept: #b3a283; /* Illustration only: the dashed outline of a keepsake not kept yet. Decorative; the name and 'not yet kept' carry the meaning. */
+  --keepsake-shelf: #cdbb98; /* Decorative only: the lip under each keepsake shelf. */
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45); /* Floating layers only: dialogs, popovers, toasts. */
   --shadow-focus: 0 0 0 3px #ffcf4a; /* Keyboard focus ring where an outline can't be used. */
   --shadow-paper: 10px 10px 0 #ff4fa3; /* Logbook paper that holds an action (the answer card, the reveal, the recap). */

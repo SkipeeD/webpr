@@ -199,3 +199,29 @@ class Streak(Base):
     best: Mapped[int] = mapped_column(Integer, server_default="0")
     cloudy_nights: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     last_day_id: Mapped[int | None] = mapped_column(ForeignKey("days.id", ondelete="SET NULL"))
+
+
+class Keepsake(Base):
+    """A keepsake (achievement) a player has kept. One row per player and keepsake.
+
+    Keepsakes not kept yet have no row. Their progress ("your best: 6 of 7") is computed from
+    submissions, runs and streaks when read, never stored. The catalogue itself (names, how to
+    keep each one) is code, so `keepsake_id` is a stable slug like "nights-in-a-row", not a key
+    into another table, and adding a keepsake needs no migration.
+    """
+
+    __tablename__ = "keepsakes"
+    __table_args__ = (CheckConstraint("step >= 0", name="step"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    keepsake_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    # For a keepsake that grows (spyglass → refractor → dome): the last step reached, from 0.
+    step: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    # When the current step was reached.
+    kept_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # The daily survey it was kept on, for "Kept · Survey No. 118". NULL when kept in multiplayer.
+    day_id: Mapped[int | None] = mapped_column(ForeignKey("days.id", ondelete="SET NULL"))
+    # When the player first saw it on the shelf. NULL means it still wears the "new" tag.
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

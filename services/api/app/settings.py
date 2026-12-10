@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     database_url: str
     # Neon direct endpoint: used only by Alembic migrations.
     database_url_direct: str | None = None
+    # Email or URL for Wikimedia's robot policy, sent in the Wikidata User-Agent.
+    wikimedia_contact: str | None = None
 
 
 @lru_cache
