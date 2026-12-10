@@ -116,4 +116,15 @@ describe("keepsakes", () => {
     expect(shelves.every((s) => s.keptCount === 0)).toBe(true);
     expect(nearlyThere(shelves)).toEqual([]);
   });
+
+  it("hides the dev shelf from players who haven't kept anything on it", () => {
+    expect(shelvesFor({}).map((s) => s.id)).not.toContain("dev");
+    const dev = shelvesFor({ "dev-key": { kept: { date: "10 Dec" } } }).find(
+      (s) => s.id === "dev",
+    );
+    expect(dev?.items[0]).toMatchObject({
+      name: "Observatory key",
+      kept: true,
+    });
+  });
 });

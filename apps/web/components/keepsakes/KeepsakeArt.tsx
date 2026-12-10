@@ -457,6 +457,26 @@ const ART: Record<KeepsakeKind, { label: string; draw: ReactNode }> = {
       </>
     ),
   },
+  // Not from the design board: the dev keepsake, drawn to match the brass instruments.
+  key: {
+    label: "a brass observatory key with a pink tag",
+    draw: (
+      <>
+        {/* The tag's cord runs behind the ring, through the hole, and over the front. */}
+        <path d="M21 36 C17 42 14 46 14 51" fill="none" strokeWidth="1.5" />
+        <g transform="translate(4 -6) rotate(-35 32 33)">
+          <rect x="42" y="33" width="5" height="10" fill={BRASS} />
+          <rect x="51" y="33" width="5" height="7" fill={BRASS} />
+          <rect x="25" y="29" width="35" height="6" rx="1.5" fill={YELLOW} />
+          <circle cx="16" cy="32" r="11" fill={BRASS} />
+          <circle cx="16" cy="32" r="4.5" fill={CREAM} />
+        </g>
+        <path d="M21 36 C19 39 17 40 16 41" fill="none" strokeWidth="1.5" />
+        <path d="M7 51 L19 48.5 L21.5 59 L9.5 61.5 Z" fill={PINK} />
+        <circle cx="14" cy="51.6" r="1.4" fill={CREAM} strokeWidth="1" />
+      </>
+    ),
+  },
 };
 
 /** What a keepsake looks like, for screen readers. */

@@ -115,9 +115,11 @@ export function KeepsakeShelves({
                   {shelf.sub}
                 </span>
               </div>
-              <span className="num-sm text-paper-ink-muted">
-                {shelf.keptCount} of {shelf.items.length}
-              </span>
+              {!shelf.hidden && (
+                <span className="num-sm text-paper-ink-muted">
+                  {shelf.keptCount} of {shelf.items.length}
+                </span>
+              )}
             </div>
             <div
               className={`flex flex-wrap items-end gap-x-4 gap-y-1 px-3 ${SHELF_LIP}`}

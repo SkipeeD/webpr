@@ -29,7 +29,8 @@ export type KeepsakeKind =
   | "mug"
   | "chair"
   | "calendar"
-  | "blanket";
+  | "blanket"
+  | "key";
 
 /** One step of a keepsake that grows: the spyglass becomes a refractor, then a dome. */
 export type KeepsakeStep = {
@@ -57,6 +58,8 @@ export type Shelf = {
   id: string;
   title: string;
   sub: string;
+  /** Only shown to players who kept something on it: no outlines for everyone else. */
+  hidden?: boolean;
   keepsakes: Keepsake[];
 };
 
@@ -301,6 +304,21 @@ export const SHELVES: Shelf[] = [
       },
     ],
   },
+  {
+    id: "dev",
+    title: "Behind the dome",
+    sub: "for the people who built the observatory",
+    hidden: true,
+    keepsakes: [
+      {
+        id: "dev-key",
+        kind: "key",
+        name: "Observatory key",
+        line: "You were here before the doors opened.",
+        how: "Help build Redshift. Given by hand, never earned in play.",
+      },
+    ],
+  },
 ];
 
 /** What a player has done towards one keepsake. Replace with the API's generated type. */
@@ -420,7 +438,7 @@ export function shelvesFor(record: PlayerKeepsakes): ShelfView[] {
   return SHELVES.map(({ keepsakes, ...shelf }) => {
     const items = keepsakes.map((k) => toShelfItem(k, record[k.id]));
     return { ...shelf, items, keptCount: items.filter((i) => i.kept).length };
-  });
+  }).filter((shelf) => !shelf.hidden || shelf.keptCount > 0);
 }
 
 /** The keepsakes closest to being kept, closest first. */
