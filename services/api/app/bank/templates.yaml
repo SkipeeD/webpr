@@ -1,0 +1,471 @@
+# Prompt bank. Each template becomes one target on a day.
+#
+# id             stable key, used for the repeat cooldown (prompts.template_id). Never reuse one.
+# group          science (science and space) or general. A day has 4 science + 3 general.
+# category       finer label for analytics and the recap.
+# text           the prompt as players see it (sentence case).
+# min_sitelinks  drops obscure Wikidata items, so the valid set stays recognisable.
+# body           SPARQL that binds ?item to each valid answer. Labels, aliases and sitelinks are
+#                added around it by app/bank/wikidata.py.
+
+# ---------- Science and space ----------
+
+- id: moons-solar-system
+  group: science
+  category: space
+  text: Name a moon in the solar system
+  min_sitelinks: 8
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q2537 ; wdt:P397 ?parent .
+    ?parent wdt:P361 wd:Q544 .
+
+- id: chemical-elements
+  group: science
+  category: chemistry
+  text: Name a chemical element
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q11344 .
+
+- id: constellations
+  group: science
+  category: space
+  text: Name a constellation
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q8928 ; wdt:P361 wd:Q12791617 .
+
+- id: named-stars
+  group: science
+  category: space
+  text: Name a star (not the Sun)
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q523 .
+    FILTER(?item != wd:Q525)
+
+- id: galaxies
+  group: science
+  category: space
+  text: Name a galaxy
+  min_sitelinks: 12
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q318 .
+
+- id: space-probes
+  group: science
+  category: space
+  text: Name a space probe
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q26529 .
+
+- id: space-telescopes
+  group: science
+  category: space
+  text: Name a space telescope
+  min_sitelinks: 8
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q148578 .
+
+- id: astronauts
+  group: science
+  category: space
+  text: Name an astronaut or cosmonaut
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P106 wd:Q11631 .
+
+- id: comets
+  group: science
+  category: space
+  text: Name a comet
+  min_sitelinks: 10
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q3559 .
+
+- id: launch-vehicles
+  group: science
+  category: space
+  text: Name a rocket that has flown to space
+  min_sitelinks: 12
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q697175 .
+
+- id: exoplanets
+  group: science
+  category: space
+  text: Name a planet outside our solar system
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q44559 .
+
+- id: space-agencies
+  group: science
+  category: space
+  text: Name a space agency
+  min_sitelinks: 12
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q2133344 .
+
+- id: nobel-physics
+  group: science
+  category: science
+  text: Name a winner of the Nobel Prize in Physics
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P166 wd:Q38104 .
+
+- id: nobel-chemistry
+  group: science
+  category: science
+  text: Name a winner of the Nobel Prize in Chemistry
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P166 wd:Q44585 .
+
+- id: physicists
+  group: science
+  category: science
+  text: Name a physicist
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P106 wd:Q169470 ; wdt:P31 wd:Q5 .
+
+- id: mathematicians
+  group: science
+  category: science
+  text: Name a mathematician
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P106 wd:Q170790 ; wdt:P31 wd:Q5 .
+
+- id: chemists
+  group: science
+  category: science
+  text: Name a chemist
+  min_sitelinks: 50
+  body: |
+    ?item wdt:P106 wd:Q593644 ; wdt:P31 wd:Q5 .
+
+- id: dinosaurs
+  group: science
+  category: biology
+  text: Name a dinosaur
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P105 wd:Q34740 ; wdt:P171+ wd:Q430 .
+    FILTER NOT EXISTS { ?item wdt:P171+ wd:Q5113 }
+
+- id: diseases
+  group: science
+  category: medicine
+  text: Name a disease
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P31 wd:Q112193867 .
+
+- id: minerals
+  group: science
+  category: geology
+  text: Name a mineral
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31 wd:Q12089225 .
+
+- id: volcanoes
+  group: science
+  category: geology
+  text: Name a volcano
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q8072 .
+
+- id: programming-languages
+  group: science
+  category: technology
+  text: Name a programming language
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q9143 .
+
+- id: si-units
+  group: science
+  category: physics
+  text: Name an SI unit
+  min_sitelinks: 1
+  body: |
+    { ?item wdt:P31 wd:Q223662 } UNION { ?item wdt:P31 wd:Q208469 }
+
+- id: subatomic-particles
+  group: science
+  category: physics
+  text: Name a subatomic particle
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q43116 .
+
+- id: human-organs
+  group: science
+  category: biology
+  text: Name an organ of the human body
+  min_sitelinks: 50
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q712378 ; wdt:P361* wd:Q23852 .
+
+- id: bones
+  group: science
+  category: biology
+  text: Name a bone in the human body
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q265868 .
+
+- id: inventors
+  group: science
+  category: science
+  text: Name an inventor
+  min_sitelinks: 60
+  body: |
+    ?item wdt:P106 wd:Q205375 ; wdt:P31 wd:Q5 .
+
+- id: crewed-spacecraft
+  group: science
+  category: space
+  text: Name a crewed spacecraft
+  min_sitelinks: 10
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q1500289 .
+
+- id: big-cats-and-felids
+  group: science
+  category: biology
+  text: Name a member of the cat family
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P105 wd:Q7432 ; wdt:P171+ wd:Q25265 .
+
+- id: marine-mammals
+  group: science
+  category: biology
+  text: Name a species of whale or dolphin
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P105 wd:Q7432 ; wdt:P171+ wd:Q160 .
+
+- id: astronomers
+  group: science
+  category: space
+  text: Name an astronomer
+  min_sitelinks: 50
+  body: |
+    ?item wdt:P106 wd:Q11063 ; wdt:P31 wd:Q5 .
+
+- id: dwarf-planets-and-asteroids
+  group: science
+  category: space
+  text: Name an asteroid or dwarf planet
+  min_sitelinks: 20
+  body: |
+    { ?item wdt:P31/wdt:P279* wd:Q3863 } UNION { ?item wdt:P31/wdt:P279* wd:Q1022867 }
+
+# ---------- General ----------
+
+- id: countries-south-america
+  group: general
+  category: geography
+  text: Name a country in South America
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q6256 ; wdt:P30 wd:Q18 .
+
+- id: countries-africa
+  group: general
+  category: geography
+  text: Name a country in Africa
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q6256 ; wdt:P30 wd:Q15 .
+    FILTER NOT EXISTS { ?item wdt:P576 ?ended }
+
+- id: countries-asia
+  group: general
+  category: geography
+  text: Name a country in Asia
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q6256 ; wdt:P30 wd:Q48 .
+    FILTER NOT EXISTS { ?item wdt:P576 ?ended }
+
+- id: countries-europe
+  group: general
+  category: geography
+  text: Name a country in Europe
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q6256 ; wdt:P30 wd:Q46 .
+    FILTER NOT EXISTS { ?item wdt:P576 ?ended }
+
+- id: capitals-europe
+  group: general
+  category: geography
+  text: Name a European capital city
+  min_sitelinks: 1
+  body: |
+    ?country wdt:P31 wd:Q6256 ; wdt:P30 wd:Q46 ; wdt:P36 ?item .
+    FILTER NOT EXISTS { ?country wdt:P576 ?ended }
+
+- id: us-states
+  group: general
+  category: geography
+  text: Name a US state
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q35657 .
+
+- id: romanian-counties
+  group: general
+  category: geography
+  text: Name a county of Romania
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q1776764 .
+
+- id: rivers-europe
+  group: general
+  category: geography
+  text: Name a river in Europe
+  min_sitelinks: 60
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q4022 ; wdt:P30 wd:Q46 .
+
+- id: islands
+  group: general
+  category: geography
+  text: Name an island
+  min_sitelinks: 90
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q23442 .
+
+- id: currencies
+  group: general
+  category: economics
+  text: Name a currency in use today
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31 wd:Q8142 .
+    FILTER NOT EXISTS { ?item wdt:P582 ?ended }
+
+- id: musical-instruments
+  group: general
+  category: culture
+  text: Name a musical instrument
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q34379 .
+
+- id: dog-breeds
+  group: general
+  category: animals
+  text: Name a dog breed
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31 wd:Q39367 .
+
+- id: painters
+  group: general
+  category: culture
+  text: Name a famous painter
+  min_sitelinks: 80
+  body: |
+    ?item wdt:P106 wd:Q1028181 ; wdt:P31 wd:Q5 .
+
+- id: composers
+  group: general
+  category: culture
+  text: Name a classical composer
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P106 wd:Q36834 ; wdt:P31 wd:Q5 .
+    ?item wdt:P569 ?born . FILTER(YEAR(?born) < 1900)
+
+- id: sports
+  group: general
+  category: sport
+  text: Name an Olympic sport
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q212434 .
+
+- id: board-games
+  group: general
+  category: culture
+  text: Name a board game
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31 wd:Q131436 .
+
+- id: car-brands
+  group: general
+  category: culture
+  text: Name a car brand
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q786820 .
+
+- id: languages
+  group: general
+  category: culture
+  text: Name a language
+  min_sitelinks: 150
+  body: |
+    ?item wdt:P31 wd:Q1288568 .
+
+- id: cheeses
+  group: general
+  category: food
+  text: Name a type of cheese
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P279+ wd:Q10943 .
+
+- id: cocktails
+  group: general
+  category: food
+  text: Name a cocktail
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31 wd:Q134768 .
+
+- id: olympic-host-cities
+  group: general
+  category: sport
+  text: Name a city that has hosted the Summer Olympics
+  min_sitelinks: 1
+  body: |
+    ?games wdt:P31 wd:Q159821 ; wdt:P276 ?item .
+
+- id: mountains
+  group: general
+  category: geography
+  text: Name a mountain
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P31 wd:Q8502 .
+
+- id: shakespeare-plays
+  group: general
+  category: culture
+  text: Name a play by Shakespeare
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P50 wd:Q692 ; wdt:P31/wdt:P279* wd:Q25379 .
+
+- id: football-clubs
+  group: general
+  category: sport
+  text: Name a European football club
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P31 wd:Q476028 ; wdt:P17 ?country .
+    ?country wdt:P30 wd:Q46 .

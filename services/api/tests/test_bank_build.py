@@ -1,0 +1,53 @@
+import pytest
+
+from app.bank.build import build_answers
+from app.bank.wikidata import WikidataItem
+from app.normalise import normalise
+
+
+def item(qid: str, label: str, sitelinks: int, *alts: str) -> WikidataItem:
+    return WikidataItem(qid=qid, sitelinks=sitelinks, label=label, alt_labels=list(alts))
+
+
+def test_priors_sum_to_one_and_follow_fame() -> None:
+    answers = build_answers([item("Q3134", "Callisto", 50), item("Q3123", "Io", 100)])
+    assert [a.canonical for a in answers] == ["Io", "Callisto"]
+    assert sum(a.prior_p for a in answers) == pytest.approx(1.0)
+    # sitelinks^2: 100² vs 50², so Io is four times as likely.
+    assert answers[0].prior_p == pytest.approx(4 * answers[1].prior_p)
+
+
+def test_duplicate_labels_keep_the_better_known_item() -> None:
+    answers = build_answers([item("Q2", "Mercury", 10), item("Q1", "Mercury", 200)])
+    assert [(a.qid, a.sitelinks) for a in answers] == [("Q1", 200)]
+
+
+def test_shared_alias_is_dropped_but_own_names_are_kept() -> None:
+    answers = build_answers(
+        [
+            item("Q1", "Ganymede", 90, "Jupiter III", "Big Moon"),
+            item("Q2", "Titan", 90, "Saturn VI", "Big Moon"),
+        ]
+    )
+    by_name = {a.canonical: a.aliases for a in answers}
+    assert by_name["Ganymede"] == {"ganymede", "jupiter iii"}
+    assert by_name["Titan"] == {"titan", "saturn vi"}
+
+
+def test_one_letter_aliases_are_dropped() -> None:
+    (hydrogen,) = build_answers([item("Q556", "hydrogen", 200, "H")])
+    assert hydrogen.aliases == {"hydrogen"}
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("The Ring Nebula!", "ring nebula"),
+        ("Saint-Étienne", "saint etienne"),
+        ("  Io ", "io"),
+        ("The", "the"),
+        ("Alpha Centauri A", "alpha centauri a"),
+    ],
+)
+def test_normalise(raw: str, expected: str) -> None:
+    assert normalise(raw) == expected
