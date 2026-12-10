@@ -24,11 +24,15 @@ class WikidataItem:
 
 
 def build_query(body: str, min_sitelinks: int) -> str:
-    """Wrap a template's `body` (which binds ?item) with its label, aliases and sitelinks."""
+    """Wrap a template's `body` (which binds ?item) with its label, aliases and sitelinks.
+
+    The body is inlined, not put in a sub-query: Wikidata's query engine runs the outer patterns
+    first, so a sub-query made it read the sitelink count of every item and time out.
+    """
     return f"""
 SELECT ?item ?sitelinks ?label (GROUP_CONCAT(DISTINCT STR(?alt); SEPARATOR="|") AS ?alts)
 WHERE {{
-  {{ SELECT DISTINCT ?item WHERE {{ {body} }} }}
+  {body}
   ?item wikibase:sitelinks ?sitelinks .
   FILTER(?sitelinks >= {min_sitelinks})
   ?item rdfs:label ?label . FILTER(LANG(?label) = "{LANGUAGE}")

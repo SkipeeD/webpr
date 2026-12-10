@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "Keepsakes · Redshift" };
 export default async function Keepsakes() {
   const [me, mine] = await Promise.all([getMe(), getMyKeepsakes()]);
   const shelves = shelvesFor(recordFrom(mine ?? []));
-  const items = shelves.flatMap((s) => s.items);
+  // The dev shelf is a bonus for the team: it never counts towards the collection.
+  const items = shelves.filter((s) => !s.hidden).flatMap((s) => s.items);
   const kept = items.filter((i) => i.kept).length;
   const fresh = items.filter((i) => i.isNew).length;
 
