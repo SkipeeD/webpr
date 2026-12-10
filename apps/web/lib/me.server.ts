@@ -16,8 +16,14 @@ async function getAsPlayer<T>(path: string): Promise<T | null> {
       headers: { cookie: `${SESSION_COOKIE}=${session.value}` },
       cache: "no-store",
     });
-    return response.ok ? await response.json() : null;
-  } catch {
+    if (response.ok) return await response.json();
+    // 401 is an expired or ended session. Anything else is the API failing, and the page will
+    // look signed out although the player isn't: say so in the logs.
+    if (response.status !== 401)
+      console.error(`GET ${path} as player: ${response.status}`);
+    return null;
+  } catch (error) {
+    console.error(`GET ${path} as player: API unreachable`, error);
     return null;
   }
 }
