@@ -1,10 +1,14 @@
 """Fetch a template's valid-answer set from the Wikidata SPARQL endpoint."""
 
+import asyncio
 from dataclasses import dataclass, field
 
 import httpx
 
 ENDPOINT = "https://query.wikidata.org/sparql"
+# Wikidata's public service is shared and often busy: retry rate limits (429) and overload (5xx).
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+RETRY_WAITS_S = (5.0, 20.0)
 LANGUAGE = "en"
 
 
@@ -60,11 +64,19 @@ def parse_results(payload: dict) -> list[WikidataItem]:
 async def fetch_items(
     client: httpx.AsyncClient, body: str, min_sitelinks: int, contact: str
 ) -> list[WikidataItem]:
-    response = await client.post(
-        ENDPOINT,
-        data={"query": build_query(body, min_sitelinks)},
-        headers={"User-Agent": user_agent(contact), "Accept": "application/sparql-results+json"},
-        timeout=60,
-    )
+    for wait in (*RETRY_WAITS_S, None):
+        response = await client.post(
+            ENDPOINT,
+            data={"query": build_query(body, min_sitelinks)},
+            headers={
+                "User-Agent": user_agent(contact),
+                "Accept": "application/sparql-results+json",
+            },
+            timeout=60,
+        )
+        if response.status_code not in RETRY_STATUSES or wait is None:
+            break
+        retry_after = response.headers.get("Retry-After", "")
+        await asyncio.sleep(float(retry_after) if retry_after.isdigit() else wait)
     response.raise_for_status()
     return parse_results(response.json())

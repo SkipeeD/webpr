@@ -7,6 +7,7 @@ cookie, because serverless instances keep nothing in memory between requests.
 
 import hashlib
 import logging
+import os
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -33,6 +34,8 @@ SESSION_DAYS = 30
 # Cookie that carries the OAuth state (and PKCE verifier) to Google and back.
 OAUTH_COOKIE = "rs_oauth"
 OAUTH_COOKIE_SECONDS = 10 * 60
+
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 GOOGLE_METADATA = "https://accounts.google.com/.well-known/openid-configuration"
 
@@ -130,8 +133,19 @@ CurrentUser = Annotated[User | None, Depends(current_user)]
 
 
 def _require_google() -> None:
-    if not get_settings().google_configured:
+    settings = get_settings()
+    if not settings.google_configured:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in isn't set up.")
+    # Vercel sets VERCEL=1 in every deployment. There, the localhost default means
+    # API_PUBLIC_URL is missing, and Google would send players to their own machine.
+    if os.environ.get("VERCEL") and urlsplit(settings.public_url).hostname in LOCAL_HOSTS:
+        log.error(
+            "API_PUBLIC_URL is %s on Vercel: set it to the site's address", settings.public_url
+        )
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Google sign-in isn't set up: API_PUBLIC_URL is missing on this deployment.",
+        )
 
 
 def _site_host(request: Request) -> str:

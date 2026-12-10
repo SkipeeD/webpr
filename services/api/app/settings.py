@@ -1,6 +1,9 @@
 from functools import lru_cache
 from pathlib import Path
 
+from typing import Any
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +32,27 @@ class Settings(BaseSettings):
     session_secret: str | None = None
     # The site's address without a trailing slash. The Google callback URL is built from it.
     public_url: str = "http://localhost:3000"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unquote(cls, values: Any) -> Any:
+        """Strip spaces and one pair of surrounding quotes from every value.
+
+        A .env file drops the quotes itself, but a value pasted with them into Vercel's settings
+        keeps them, and `"postgresql://…"` is then no database URL at all.
+        """
+        if not isinstance(values, dict):
+            return values
+
+        def clean(v: Any) -> Any:
+            if not isinstance(v, str):
+                return v
+            v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                v = v[1:-1].strip()
+            return v
+
+        return {k: clean(v) for k, v in values.items()}
 
     @property
     def google_configured(self) -> bool:

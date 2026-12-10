@@ -11,7 +11,7 @@ DAY_MIX: dict[Group, int] = {"science": 4, "general": 3}
 # A variant ("Name a moon of Saturn") doesn't repeat within this many days.
 VARIANT_COOLDOWN = timedelta(days=30)
 # Variants of one template ("moon of Saturn", "moon of Jupiter") are at least this far apart.
-TEMPLATE_GAP = timedelta(days=7)
+TEMPLATE_GAP = timedelta(days=3)
 
 
 class NotEnoughPrompts(Exception):

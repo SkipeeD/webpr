@@ -31,8 +31,8 @@ def test_variant_waits_30_days(days_ago: int | None, eligible: bool) -> None:
     assert is_eligible(variant("moons:Q2"), DAY, used, {}) is eligible
 
 
-@pytest.mark.parametrize(("days_ago", "eligible"), [(6, False), (7, True)])
-def test_other_variants_of_a_template_wait_7_days(days_ago: int, eligible: bool) -> None:
+@pytest.mark.parametrize(("days_ago", "eligible"), [(2, False), (3, True)])
+def test_other_variants_of_a_template_wait_3_days(days_ago: int, eligible: bool) -> None:
     used = {"moons": date.fromordinal(DAY.toordinal() - days_ago)}
     assert is_eligible(variant("moons:Q3"), DAY, {}, used) is eligible
 
