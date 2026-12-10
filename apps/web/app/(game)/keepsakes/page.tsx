@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { KeepsakeShelves } from "@/components/keepsakes/KeepsakeShelves";
-import { nearlyThere, shelvesFor } from "@/lib/keepsakes";
-import { KEEPSAKES, SURVEY } from "@/lib/sample";
+import { nearlyThere, recordFrom, shelvesFor } from "@/lib/keepsakes";
+import { getMe, getMyKeepsakes } from "@/lib/me.server";
+import { SURVEY } from "@/lib/sample";
 
 export const metadata: Metadata = { title: "Keepsakes · Redshift" };
 
-export default function Keepsakes() {
-  const shelves = shelvesFor(KEEPSAKES);
+export default async function Keepsakes() {
+  const [me, mine] = await Promise.all([getMe(), getMyKeepsakes()]);
+  const shelves = shelvesFor(recordFrom(mine ?? []));
   const items = shelves.flatMap((s) => s.items);
   const kept = items.filter((i) => i.kept).length;
   const fresh = items.filter((i) => i.isNew).length;
@@ -35,6 +37,18 @@ export default function Keepsakes() {
               <p className="m-0 pt-2 font-serif text-xl">
                 Things you brought back from the dark.
               </p>
+              {!me ? (
+                <Link
+                  href="/login"
+                  className="num-sm mt-2 inline-block text-paper-accent underline underline-offset-4"
+                >
+                  Log in to keep them {"->"}
+                </Link>
+              ) : kept === 0 ? (
+                <p className="num-sm m-0 mt-2 text-paper-ink-muted">
+                  Nothing kept yet. Every outline below is still out there.
+                </p>
+              ) : null}
             </div>
             <div className="num-sm flex items-center gap-4">
               <span>

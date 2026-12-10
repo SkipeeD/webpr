@@ -12,9 +12,9 @@ import pytest
 from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app import auth
+from app import auth, keepsakes
 from app.db import make_engine
-from app.models import Base, Session, User
+from app.models import Base, Day, Keepsake, Session, User
 
 URL = os.environ.get("API_TEST_DATABASE_URL")
 pytestmark = [
@@ -74,3 +74,22 @@ async def test_sessions_find_their_player_until_they_expire_or_end(db: AsyncSess
     await auth.end_session(db, token)
     await db.commit()
     assert (await db.get(Session, auth.hash_token(token))) is None
+
+
+async def test_keepsakes_are_listed_with_their_survey_number(db: AsyncSession) -> None:
+    user = User(kind="account")
+    day = Day(date=datetime(2026, 11, 30, tzinfo=UTC).date(), number=141)
+    db.add_all([user, day])
+    await db.flush()
+    assert await keepsakes.kept_by(db, user.id) == []
+
+    db.add_all(
+        [
+            Keepsake(user_id=user.id, keepsake_id="shared", day_id=day.id),
+            Keepsake(user_id=user.id, keepsake_id="strip-three", seen_at=datetime.now(UTC)),
+        ]
+    )
+    await db.flush()
+    rows = {k.keepsake_id: k for k in await keepsakes.kept_by(db, user.id)}
+    assert rows["shared"].survey == 141 and rows["shared"].is_new
+    assert rows["strip-three"].survey is None and not rows["strip-three"].is_new

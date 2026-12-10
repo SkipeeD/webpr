@@ -2,16 +2,17 @@ import "server-only";
 import { cookies } from "next/headers";
 import { apiUrl } from "./api.server";
 import { SESSION_COOKIE, type Me } from "./auth";
+import type { KeptKeepsake } from "./keepsakes";
 
 /**
- * The signed-in player, for Server Components. Forwards the session cookie to the API. Null when
- * nobody is signed in, or when the API can't be reached: a page should still render signed out.
+ * GET from the API as the signed-in player, forwarding their session cookie. Null when nobody is
+ * signed in, or when the API can't be reached: a page should still render, signed out.
  */
-export async function getMe(): Promise<Me | null> {
+async function getAsPlayer<T>(path: string): Promise<T | null> {
   const session = (await cookies()).get(SESSION_COOKIE);
   if (!session) return null;
   try {
-    const response = await fetch(apiUrl("/api/me"), {
+    const response = await fetch(apiUrl(path), {
       headers: { cookie: `${SESSION_COOKIE}=${session.value}` },
       cache: "no-store",
     });
@@ -20,3 +21,10 @@ export async function getMe(): Promise<Me | null> {
     return null;
   }
 }
+
+/** The signed-in player, for Server Components. */
+export const getMe = () => getAsPlayer<Me>("/api/me");
+
+/** What the signed-in player has kept. */
+export const getMyKeepsakes = () =>
+  getAsPlayer<KeptKeepsake[]>("/api/me/keepsakes");

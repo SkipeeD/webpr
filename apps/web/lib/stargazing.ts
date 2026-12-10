@@ -54,13 +54,22 @@ export type SeatedPlayer = { player: RoomPlayer; seat: Seat };
  * Everyone sees themselves at the bottom, and the others in the order the turns will go, clockwise
  * round the sky. The room's order is the same for all players; only the viewpoint differs.
  */
-export function seatsFor(players: RoomPlayer[], myId: string | null): SeatedPlayer[] {
+export function seatsFor(
+  players: RoomPlayer[],
+  myId: string | null,
+): SeatedPlayer[] {
   const n = players.length;
   const slots = LAYOUT[Math.min(Math.max(n, 1), 6)];
-  const mine = Math.max(0, players.findIndex((p) => p.id === myId));
+  const mine = Math.max(
+    0,
+    players.findIndex((p) => p.id === myId),
+  );
   return players.map((player, i) => {
     const slot = SLOTS[slots[(i - mine + n) % n]];
-    return { player, seat: { name: player.name, you: player.id === myId, ...slot } };
+    return {
+      player,
+      seat: { name: player.name, you: player.id === myId, ...slot },
+    };
   });
 }
 
@@ -86,10 +95,17 @@ export function stargazingView(
   const starOf = (p: RoomPlayer): StarState => {
     const mine = named(p.id);
     const last = mine.at(-1)?.text;
-    if (phase === "lobby") return { ...CLOUD, label: "joined", text: "ready", tone: "done" };
+    if (phase === "lobby")
+      return { ...CLOUD, label: "joined", text: "ready", tone: "done" };
     if (phase === "round") {
       if (p.id === current?.id) {
-        return { ...CLOUD, label: "typing…", text: room.typing, typing: true, tone: "live" };
+        return {
+          ...CLOUD,
+          label: "typing…",
+          text: room.typing,
+          typing: true,
+          tone: "live",
+        };
       }
       return {
         ...CLOUD,
@@ -120,7 +136,10 @@ export function stargazingView(
     };
   };
 
-  const seated = seatsFor(players, myId).map((s) => ({ ...s, star: starOf(s.player) }));
+  const seated = seatsFor(players, myId).map((s) => ({
+    ...s,
+    star: starOf(s.player),
+  }));
   const loser = players.find((p) => p.id === loserId)?.name;
   const here = `Stargazing ${code}`;
 
@@ -141,7 +160,10 @@ export function stargazingView(
   }
   return {
     overline: `${here} — round over`,
-    title: phase === "merger" ? ["", "The sky", "settles"] : ["", loser ?? "Someone", "ran out of time"],
+    title:
+      phase === "merger"
+        ? ["", "The sky", "settles"]
+        : ["", loser ?? "Someone", "ran out of time"],
     sub: `${answers.length} named`,
     seated,
   };
