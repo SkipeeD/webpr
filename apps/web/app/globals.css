@@ -1186,3 +1186,12 @@ body::after {
     transform: translateY(-6px);
   }
 }
+
+/* A list that scrolls without a visible bar (the chart of answers on the recap). It still
+   scrolls with the wheel, touch and keyboard. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

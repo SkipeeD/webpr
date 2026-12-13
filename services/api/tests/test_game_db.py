@@ -311,7 +311,10 @@ async def test_the_chart_opens_only_after_the_survey(
     assert chart["total"] == 4
     assert [a["answer"] for a in chart["answers"]][:2] == ["Europa", "Ganymede"]
     callisto = next(a for a in chart["answers"] if a["answer"] == "Callisto")
-    assert callisto["yours"] is True and callisto["points"] > 10
+    assert callisto["yours"] is True
+    # The tier on the chart is the one the player was given, not a recount including them.
+    first = (await client.get("/api/days/today")).json()["run"]["results"][0]
+    assert (callisto["tier"], callisto["points"]) == (first["tier"], first["points"])
 
 
 async def test_finishing_the_survey_keeps_keepsakes(

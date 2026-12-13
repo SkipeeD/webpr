@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { GameScreen } from "@/components/GameScreen";
 import { FinalFrame } from "@/components/scenes/DeepSky";
 import { SkyBackdrop } from "@/components/scenes/SkyBackdrop";
@@ -171,6 +171,9 @@ export function RecapView({
               <Button surface="paper" onClick={() => void copy()}>
                 {copied ? "Copied" : "Copy result"}
               </Button>
+              <ButtonLink href="/" surface="paper" variant="secondary">
+                Back to the observatory
+              </ButtonLink>
             </div>
             <p className="num-sm m-0 text-paper-ink-muted">
               next survey in{" "}
@@ -210,7 +213,7 @@ function ChartPanel({
       <p className="label m-0 pb-2 text-paper-label">
         {chart.prompt} · {chart.total} answers on the chart
       </p>
-      <ol className="m-0 max-h-80 list-none overflow-y-auto p-0 pr-2">
+      <ol className="no-scrollbar m-0 max-h-80 list-none overflow-y-auto p-0 pb-6 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
         {chart.answers.map((a) => (
           <li
             key={a.answer}
