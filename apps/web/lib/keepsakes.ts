@@ -1,5 +1,5 @@
 // Keepsakes (achievements), from the "Keepsakes · achievements" design. The catalogue is static
-// content; what each player has kept comes from their record (sample data until the API has it).
+// content; what each player has kept comes from their record (`GET /api/me/keepsakes`).
 
 export type KeepsakeKind =
   | "spyglass"
@@ -394,6 +394,17 @@ export type ShelfView = Omit<Shelf, "keepsakes"> & {
   items: ShelfItem[];
   keptCount: number;
 };
+
+/** The name and line of a keepsake at a step, for "Kept tonight". Null for an unknown id. */
+export function keepsakeAt(id: string, step = 0) {
+  for (const shelf of SHELVES)
+    for (const k of shelf.keepsakes)
+      if (k.id === id) {
+        const shown = k.steps?.[Math.min(step, k.steps.length - 1)];
+        return { name: shown?.name ?? k.name, line: shown?.line ?? k.line };
+      }
+  return null;
+}
 
 /** Whole percent of the way there, 0 to 100. */
 export function percent(value: number, goal: number) {

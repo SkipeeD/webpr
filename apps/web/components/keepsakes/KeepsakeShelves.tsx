@@ -129,6 +129,10 @@ export function KeepsakeShelves({
           </section>
         ))}
       </div>
+
+      {/* A page opens below its slot and may hang past the last shelf. Without room for it the
+          paper ends early and the sky shows through, so the page grows while one is open. */}
+      {open !== null && <div aria-hidden="true" className="h-80 flex-none" />}
     </>
   );
 }

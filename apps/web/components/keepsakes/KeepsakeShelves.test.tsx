@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { nearlyThere, shelvesFor } from "@/lib/keepsakes";
-import { KEEPSAKES } from "@/lib/sample";
+import { KEEPSAKES } from "@/lib/keepsakes.fixture";
 import { KeepsakeShelves } from "./KeepsakeShelves";
 
 afterEach(cleanup);
@@ -37,7 +37,8 @@ describe("KeepsakeShelves", () => {
     expect(screen.getByRole("region", { name: "Thermos" })).toBeTruthy();
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("region")).toBeNull();
+    // The shelves are named sections, so they're regions too: ask for the page itself.
+    expect(screen.queryByRole("region", { name: "Thermos" })).toBeNull();
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Thermos, kept" }),
     );

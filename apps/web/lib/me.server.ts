@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { apiUrl } from "./api.server";
 import { SESSION_COOKIE, type Me } from "./auth";
 import type { KeptKeepsake } from "./keepsakes";
+import type { Today } from "./survey";
 
 /**
  * GET from the API as the signed-in player, forwarding their session cookie. Null when nobody is
@@ -34,3 +35,24 @@ export const getMe = () => getAsPlayer<Me>("/api/me");
 /** What the signed-in player has kept. */
 export const getMyKeepsakes = () =>
   getAsPlayer<KeptKeepsake[]>("/api/me/keepsakes");
+
+/**
+ * Tonight's survey: its number and date, and the player's progress when they have a session.
+ * Null when there's no survey tonight or the API can't be reached.
+ */
+export async function getToday(): Promise<Today | null> {
+  const session = (await cookies()).get(SESSION_COOKIE);
+  try {
+    const response = await fetch(apiUrl("/api/days/today"), {
+      headers: session ? { cookie: `${SESSION_COOKIE}=${session.value}` } : {},
+      cache: "no-store",
+    });
+    if (response.ok) return await response.json();
+    if (response.status !== 404)
+      console.error(`GET /api/days/today: ${response.status}`);
+    return null;
+  } catch (error) {
+    console.error("GET /api/days/today: API unreachable", error);
+    return null;
+  }
+}

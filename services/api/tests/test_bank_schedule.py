@@ -27,12 +27,18 @@ def variant(variant_id: str, group: str = "science") -> Variant:
     ("days_ago", "eligible"), [(29, False), (30, True), (None, True)]
 )
 def test_variant_waits_30_days(days_ago: int | None, eligible: bool) -> None:
-    used = {} if days_ago is None else {"moons:Q2": date.fromordinal(DAY.toordinal() - days_ago)}
+    used = (
+        {}
+        if days_ago is None
+        else {"moons:Q2": date.fromordinal(DAY.toordinal() - days_ago)}
+    )
     assert is_eligible(variant("moons:Q2"), DAY, used, {}) is eligible
 
 
 @pytest.mark.parametrize(("days_ago", "eligible"), [(2, False), (3, True)])
-def test_other_variants_of_a_template_wait_3_days(days_ago: int, eligible: bool) -> None:
+def test_other_variants_of_a_template_wait_3_days(
+    days_ago: int, eligible: bool
+) -> None:
     used = {"moons": date.fromordinal(DAY.toordinal() - days_ago)}
     assert is_eligible(variant("moons:Q3"), DAY, {}, used) is eligible
 
@@ -71,7 +77,10 @@ def test_fill_in_the_blank_template_expands(tmp_path: Path) -> None:
 """
     )
     jupiter, saturn = load_bank(bank_file)
-    assert (jupiter.variant_id, jupiter.text) == ("moons-of:Q319", "Name a moon of Jupiter")
+    assert (jupiter.variant_id, jupiter.text) == (
+        "moons-of:Q319",
+        "Name a moon of Jupiter",
+    )
     assert "wd:Q193" in saturn.body and saturn.base_id == "moons-of"
 
 

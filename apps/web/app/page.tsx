@@ -5,9 +5,9 @@ import { LogOutButton } from "@/components/auth/LogOutButton";
 import { HomeStage } from "@/components/HomeStage";
 import { LogbookCard } from "@/components/LogbookCard";
 import { ObservatoryScene } from "@/components/scenes/ObservatoryScene";
-import { LY_PER_POINT } from "@/lib/format";
-import { getMe } from "@/lib/me.server";
-import { SURVEY } from "@/lib/sample";
+import { formatLy, TARGETS_PER_SURVEY } from "@/lib/format";
+import { getMe, getToday } from "@/lib/me.server";
+import { formatSurveyDate } from "@/lib/survey";
 
 const NAV = [
   { href: "/stargazing", label: "Stargazing Online" },
@@ -18,8 +18,8 @@ const NAV = [
 ];
 
 export default async function Home() {
-  const me = await getMe();
-  const farthest = ((SURVEY.farthestPoints * LY_PER_POINT) / 1e9).toFixed(1);
+  const [me, today] = await Promise.all([getMe(), getToday()]);
+  const run = today?.run;
 
   return (
     <GameScreen>
@@ -31,7 +31,9 @@ export default async function Home() {
 
         <div className="home-hud absolute top-8 right-4 left-4 flex flex-col gap-4 md:top-[clamp(16px,6vh,48px)] md:right-auto md:left-16 md:max-w-[calc(100%-128px)]">
           <Overline>
-            The nightly sky survey — No. {SURVEY.number} — {SURVEY.dateLabel}
+            The nightly sky survey
+            {today &&
+              ` — No. ${today.number} — ${formatSurveyDate(today.date)}`}
           </Overline>
           <h1 className="display-xl wordmark-shadow m-0">Redshift</h1>
           <p className="lede m-0 max-w-115 font-serif">
@@ -67,15 +69,16 @@ export default async function Home() {
             <p className="hand-md m-0 break-words">{me.display_name}</p>
           )}
           <p className="m-0">
-            <span className="hand-md">{SURVEY.nightsObserved}</span> nights
-            observed
-          </p>
-          <p className="m-0">
-            <span className="hand-md">{SURVEY.cloudyNights}</span> cloudy night
-            saved
-          </p>
-          <p className="m-0">
-            farthest: <span className="hand-md">{farthest} bn ly</span>
+            tonight:{" "}
+            <span className="hand-md">
+              {!today
+                ? "no survey yet"
+                : run?.finished
+                  ? formatLy(run.points)
+                  : run && run.position > 0
+                    ? `target ${run.position} of ${TARGETS_PER_SURVEY}`
+                    : "not started"}
+            </span>
           </p>
           {me ? (
             <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4">

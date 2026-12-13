@@ -1,6 +1,5 @@
 from functools import lru_cache
 from pathlib import Path
-
 from typing import Any
 
 from pydantic import model_validator
@@ -24,6 +23,9 @@ class Settings(BaseSettings):
     database_url_direct: str | None = None
     # Email or URL for Wikimedia's robot policy, sent in the Wikidata User-Agent.
     wikimedia_contact: str | None = None
+    # Language model for the nightly priors job. Without a key, priors stay Wikidata-only.
+    llm_key: str | None = None
+    llm_model: str = "gemini-3.1-flash-lite"
 
     # Google sign-in. Without the client ID and secret the sign-in endpoints answer 503.
     google_client_id: str | None = None
@@ -56,7 +58,9 @@ class Settings(BaseSettings):
 
     @property
     def google_configured(self) -> bool:
-        return bool(self.google_client_id and self.google_client_secret and self.session_secret)
+        return bool(
+            self.google_client_id and self.google_client_secret and self.session_secret
+        )
 
     @property
     def secure_cookies(self) -> bool:

@@ -16,12 +16,15 @@ import {
   REVEAL as TIMING,
   REVEAL_MS,
 } from "@/lib/motion";
-import { PROMPTS, REVEAL, SURVEY, type SampleResult } from "@/lib/sample";
+import type { Prompt } from "@/lib/survey";
+import { formatShare, type SurveyResult } from "@/lib/survey";
 import { TIERS } from "@/lib/tiers";
 
 type Props = {
+  number: number;
   target: number;
-  result: SampleResult;
+  prompt: Prompt;
+  result: SurveyResult;
   /** Survey points including this answer. */
   total: number;
   onNext: () => void;
@@ -42,7 +45,15 @@ const TIMING_VARS = {
  * Over the eyepiece sky: what the answer was worth and how much deeper it took the survey. The reveal
  * plays once; the first key skips to its end, the next one moves on.
  */
-export function RevealView({ target, result, total, onNext, onSkip }: Props) {
+export function RevealView({
+  number,
+  target,
+  prompt,
+  result,
+  total,
+  onNext,
+  onSkip,
+}: Props) {
   const totalBn = ((total * LY_PER_POINT) / 1e9).toFixed(1);
   const last = target === TARGETS_PER_SURVEY;
   const tier = result.tier ? TIERS[result.tier] : null;
@@ -85,10 +96,10 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
       >
         <div>
           <Overline>
-            No. {SURVEY.number} — target {target} of {TARGETS_PER_SURVEY}
+            No. {number} — target {target} of {TARGETS_PER_SURVEY}
           </Overline>
           <div className="mt-1.5">
-            <PromptHeading prompt={PROMPTS[target - 1]} as="p" size="title" />
+            <PromptHeading prompt={prompt} as="p" size="title" />
           </div>
         </div>
 
@@ -127,7 +138,11 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
                   </strong>{" "}
                   deeper — now {totalBn} bn
                 </p>
-                <p className="m-0">only {REVEAL.share} of observers saw it</p>
+                {result.share != null && (
+                  <p className="m-0">
+                    only {formatShare(result.share)} of observers saw it
+                  </p>
+                )}
               </>
             ) : (
               <p className="m-0">
@@ -135,7 +150,14 @@ export function RevealView({ target, result, total, onNext, onSkip }: Props) {
                 charts.
               </p>
             )}
-            <p className="m-0">most wrote: {REVEAL.mostCommon}</p>
+            {result.mostCommon && result.mostCommon.length > 0 && (
+              <p className="m-0">
+                most wrote:{" "}
+                {result.mostCommon
+                  .map((c) => `${c.answer} ${formatShare(c.share)}`)
+                  .join(" · ")}
+              </p>
+            )}
           </div>
         </LogbookCard>
 

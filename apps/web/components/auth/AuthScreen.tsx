@@ -17,7 +17,6 @@ import * as account from "@/lib/auth";
 import * as auth from "@/lib/auth.mock";
 import { passwordStars, textStars } from "@/lib/constellation";
 import { AUTH, isSkipKey, prefersReducedMotion } from "@/lib/motion";
-import { SURVEY } from "@/lib/sample";
 import { ConstellationSky, type Phase } from "./ConstellationSky";
 
 export type AuthMode = "login" | "register";
@@ -354,9 +353,7 @@ export function AuthScreen({ initialMode }: { initialMode: AuthMode }) {
                 </dd>
                 <dt className="text-paper-label">your star</dt>
                 <dd className="m-0">
-                  {starting
-                    ? "stellar nebula · 1 M☉"
-                    : `main sequence · ${SURVEY.nightsObserved} nights observed`}
+                  {starting ? "stellar nebula · 1 M☉" : "main sequence"}
                 </dd>
               </dl>
               <ButtonLink href="/" surface="paper" size="lg" autoFocus>

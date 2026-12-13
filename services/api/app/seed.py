@@ -72,15 +72,25 @@ async def build_day(
     in the same run don't query them again."""
     rng = random.Random(day.isoformat())
     built: list[BuiltPrompt] = []
-    for group, needed in DAY_MIX.items():
+    # A group that comes up short passes its missing slots to the next group, so a thin bank
+    # gives a day with a different mix instead of no day at all. Science goes first.
+    carried = 0
+    for group, quota in DAY_MIX.items():
+        needed = quota + carried
         got = 0
-        for variant in candidates(bank, group, day, last_variant, last_template, failed, rng):
+        for variant in candidates(
+            bank, group, day, last_variant, last_template, failed, rng
+        ):
             if got == needed:
                 break
             try:
-                items = await fetch_items(client, variant.body, variant.min_sitelinks, contact)
+                items = await fetch_items(
+                    client, variant.body, variant.min_sitelinks, contact
+                )
             except httpx.HTTPError as error:
-                print(f"    skip {variant.variant_id}: Wikidata error ({type(error).__name__})")
+                print(
+                    f"    skip {variant.variant_id}: Wikidata error ({type(error).__name__})"
+                )
                 failed.add(variant.variant_id)
                 continue
             finally:
@@ -92,14 +102,25 @@ async def build_day(
                 continue
             built.append(BuiltPrompt(variant, answers))
             got += 1
-        if got < needed:
-            raise NotEnoughPrompts(f"{day}: only {got} of {needed} {group} prompts could be built")
+        carried = needed - got
+        if carried:
+            print(
+                f"    WARNING: only {got} of {needed} {group} prompts; the bank needs more {group}"
+            )
+    if carried:
+        raise NotEnoughPrompts(
+            f"{day}: {carried} prompt(s) short even after falling back"
+        )
     rng.shuffle(built)
     return built
 
 
 async def save_day(
-    session: AsyncSession, day: date, number: int, prompts: list[BuiltPrompt], approve: bool
+    session: AsyncSession,
+    day: date,
+    number: int,
+    prompts: list[BuiltPrompt],
+    approve: bool,
 ) -> None:
     row = Day(date=day, number=number, status="scheduled" if approve else "draft")
     session.add(row)
@@ -151,7 +172,9 @@ def describe(day: date, number: int, prompts: list[BuiltPrompt]) -> None:
 async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> None:
     settings = get_settings()
     if not settings.wikimedia_contact:
-        raise SystemExit("Set API_WIKIMEDIA_CONTACT in services/api/.env (Wikimedia robot policy).")
+        raise SystemExit(
+            "Set API_WIKIMEDIA_CONTACT in services/api/.env (Wikimedia robot policy)."
+        )
     bank = load_bank()
     engine = make_engine(settings.database_url)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
@@ -160,7 +183,10 @@ async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> N
         last_variant, last_template, existing, number = await load_history(session)
     if start is None:
         tomorrow = datetime.now(UTC).date() + timedelta(days=1)
-        start = max(max(existing, default=tomorrow - timedelta(days=1)) + timedelta(days=1), tomorrow)
+        start = max(
+            max(existing, default=tomorrow - timedelta(days=1)) + timedelta(days=1),
+            tomorrow,
+        )
 
     failed: set[str] = set()
     async with httpx.AsyncClient() as client:
@@ -171,7 +197,13 @@ async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> N
                 continue
             print(f"\nBuilding {day}…")
             prompts = await build_day(
-                client, bank, day, last_variant, last_template, settings.wikimedia_contact, failed
+                client,
+                bank,
+                day,
+                last_variant,
+                last_template,
+                settings.wikimedia_contact,
+                failed,
             )
             number += 1
             describe(day, number, prompts)
@@ -188,10 +220,16 @@ async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> N
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--start", type=date.fromisoformat, help="first date, YYYY-MM-DD")
+    parser.add_argument(
+        "--start", type=date.fromisoformat, help="first date, YYYY-MM-DD"
+    )
     parser.add_argument("--days", type=int, default=7)
-    parser.add_argument("--approve", action="store_true", help="schedule the days, ready to play")
-    parser.add_argument("--dry-run", action="store_true", help="print the days, write nothing")
+    parser.add_argument(
+        "--approve", action="store_true", help="schedule the days, ready to play"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="print the days, write nothing"
+    )
     return parser.parse_args()
 
 

@@ -1,5 +1,6 @@
 """Database engine and sessions for a serverless API behind Neon's PgBouncer (see ADR 0002)."""
 
+import os
 from collections.abc import AsyncIterator
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -32,7 +33,9 @@ def to_asyncpg(url: str) -> tuple[str, dict[str, Any]]:
     scheme = parts.scheme.split("+", 1)[0]
     if scheme == "postgres":
         scheme = "postgresql"
-    clean = urlunsplit((f"{scheme}+asyncpg", parts.netloc, parts.path, urlencode(kept), ""))
+    clean = urlunsplit(
+        (f"{scheme}+asyncpg", parts.netloc, parts.path, urlencode(kept), "")
+    )
 
     connect_args: dict[str, Any] = {
         # PgBouncer in transaction mode can't keep asyncpg's prepared statements.
@@ -43,10 +46,22 @@ def to_asyncpg(url: str) -> tuple[str, dict[str, Any]]:
     return clean, connect_args
 
 
-def make_engine(url: str) -> AsyncEngine:
+def make_engine(url: str, *, pooled: bool = False) -> AsyncEngine:
+    """NullPool by default: serverless instances freeze between requests, so pooling happens in
+    PgBouncer. `pooled` keeps a few connections open, for a long-running process (local dev):
+    opening a TLS connection to Neon from far away costs a few hundred ms per request.
+    """
     clean, connect_args = to_asyncpg(url)
-    # NullPool: serverless instances freeze between requests, so pooling happens in PgBouncer.
-    return create_async_engine(clean, connect_args=connect_args, poolclass=NullPool)
+    if not pooled:
+        return create_async_engine(clean, connect_args=connect_args, poolclass=NullPool)
+    return create_async_engine(
+        clean,
+        connect_args=connect_args,
+        pool_size=5,
+        # Neon closes idle connections when its compute suspends: check before reuse.
+        pool_pre_ping=True,
+        pool_recycle=240,
+    )
 
 
 _engine: AsyncEngine | None = None
@@ -56,7 +71,10 @@ _sessions: async_sessionmaker[AsyncSession] | None = None
 def get_engine() -> AsyncEngine:
     global _engine
     if _engine is None:
-        _engine = make_engine(get_settings().database_url)
+        # Vercel sets VERCEL=1 in every deployment; anywhere else is a long-running server.
+        _engine = make_engine(
+            get_settings().database_url, pooled=not os.environ.get("VERCEL")
+        )
     return _engine
 
 

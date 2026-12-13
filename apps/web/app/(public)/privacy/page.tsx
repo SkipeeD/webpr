@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: "Privacy · Redshift" };
 // TODO before publishing: fill in who runs Redshift and where to reach them. Google's consent
 // screen links here, and the GDPR requires both.
 const CONTROLLER = "Dunca Daniel, Mihailescu Bogdan, Dragu Orlando";
-const CONTACT_EMAIL = "daniel.dunca05@e-uvt.ro, orlando.dragu05@e-uvt.ro, bogdan.mihailescu04@e-uvt.ro";
+const CONTACT_EMAIL =
+  "daniel.dunca05@e-uvt.ro, orlando.dragu05@e-uvt.ro, bogdan.mihailescu04@e-uvt.ro";
 const UPDATED = "10 December 2026";
 
 /** The privacy policy. Keep it true to what the API actually stores: change both together. */

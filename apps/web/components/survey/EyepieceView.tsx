@@ -6,7 +6,8 @@ import { DeepSky } from "@/components/scenes/DeepSky";
 import { ObservatoryScene } from "@/components/scenes/ObservatoryScene";
 import { useInBrowser } from "@/lib/browser";
 import { DIVE, eyepieceRadius, GLIDE, LEAVE_MS } from "@/lib/motion";
-import type { SampleResult } from "@/lib/sample";
+import type { Prompt } from "@/lib/survey";
+import type { SurveyResult } from "@/lib/survey";
 import { RevealView } from "./RevealView";
 import { TargetHud, type TargetProps } from "./TargetView";
 
@@ -16,11 +17,15 @@ type Props =
       target: TargetProps;
       /** The first answer is in: the camera is on its way into the eyepiece. */
       diving?: boolean;
+      /** Tonight's survey is still loading: the scene plays, the card isn't shown yet. */
+      waiting?: boolean;
     }
   | {
       kind: "reveal";
+      number: number;
       target: number;
-      result: SampleResult;
+      prompt: Prompt;
+      result: SurveyResult;
       total: number;
       onNext: () => void;
     };
@@ -77,7 +82,9 @@ export function EyepieceView(props: Props) {
 
   const hud =
     props.kind === "target"
-      ? props.target
+      ? props.waiting
+        ? null
+        : props.target
       : leaving && gone !== leaving.target
         ? leaving
         : null;
@@ -130,7 +137,9 @@ export function EyepieceView(props: Props) {
       {props.kind === "reveal" && (
         <RevealView
           key={`reveal-${props.target}`}
+          number={props.number}
           target={props.target}
+          prompt={props.prompt}
           result={props.result}
           total={props.total}
           onNext={props.onNext}

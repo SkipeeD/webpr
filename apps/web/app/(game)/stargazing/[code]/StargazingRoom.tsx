@@ -48,7 +48,11 @@ export function StargazingRoom({ code }: { code: string }) {
 
   // Before there is anything to draw: a name to ask for, a connection to wait for.
   if (!room.configured) {
-    return <Notice code={code}>The room server isn’t set up (NEXT_PUBLIC_ROOMS_URL).</Notice>;
+    return (
+      <Notice code={code}>
+        The room server isn’t set up (NEXT_PUBLIC_ROOMS_URL).
+      </Notice>
+    );
   }
   if (!name) {
     return (
@@ -60,7 +64,9 @@ export function StargazingRoom({ code }: { code: string }) {
   if (!snapshot) {
     return (
       <Notice code={code}>
-        {room.status === "closed" ? "Reconnecting to the sky…" : "Joining the sky…"}
+        {room.status === "closed"
+          ? "Reconnecting to the sky…"
+          : "Joining the sky…"}
       </Notice>
     );
   }
@@ -107,7 +113,11 @@ export function StargazingRoom({ code }: { code: string }) {
                 >
                   Begin observing →
                 </Button>
-                <Button surface="paper" variant="secondary" onClick={copyInvite}>
+                <Button
+                  surface="paper"
+                  variant="secondary"
+                  onClick={copyInvite}
+                >
                   {copied ? "Link copied" : "Copy invite"}
                 </Button>
               </div>
@@ -153,10 +163,14 @@ export function StargazingRoom({ code }: { code: string }) {
           <div className="relative z-10 px-4 pb-10 md:absolute md:bottom-7 md:left-1/2 md:w-190 md:-translate-x-1/2 md:p-0">
             <div className="num-sm shadow-paper flex flex-wrap justify-between gap-x-6 gap-y-2 border border-sky-1 bg-paper px-6 py-3.5 text-paper-ink">
               <span>
-                <strong className="font-medium text-paper-accent">Out of time</strong> ·{" "}
-                {loser?.name ?? "someone"}
+                <strong className="font-medium text-paper-accent">
+                  Out of time
+                </strong>{" "}
+                · {loser?.name ?? "someone"}
               </span>
-              <span>{answers.map((a) => a.text).join(" · ") || "no answers"}</span>
+              <span>
+                {answers.map((a) => a.text).join(" · ") || "no answers"}
+              </span>
             </div>
           </div>
         )}
@@ -169,13 +183,22 @@ export function StargazingRoom({ code }: { code: string }) {
             >
               <p className="label m-0 text-paper-label">Final sky · {code}</p>
               <p className="m-0 font-serif text-[32px] leading-9">
-                {answers.length} named · <em>{loser?.name ?? "someone"}</em> ran out
+                {answers.length} named · <em>{loser?.name ?? "someone"}</em> ran
+                out
               </p>
               <div className="flex flex-wrap gap-2.5 pt-1">
-                <Button surface="paper" onClick={room.restart} disabled={!room.me}>
+                <Button
+                  surface="paper"
+                  onClick={room.restart}
+                  disabled={!room.me}
+                >
                   Play again
                 </Button>
-                <ButtonLink href="/stargazing" surface="paper" variant="secondary">
+                <ButtonLink
+                  href="/stargazing"
+                  surface="paper"
+                  variant="secondary"
+                >
                   Leave
                 </ButtonLink>
               </div>
@@ -248,7 +271,13 @@ function NameCard({ onPick }: { onPick: (name: string) => void }) {
 }
 
 /** The empty sky, with one card or line on it. */
-function Notice({ code, children }: { code: string; children: React.ReactNode }) {
+function Notice({
+  code,
+  children,
+}: {
+  code: string;
+  children: React.ReactNode;
+}) {
   return (
     <StargazingScreen
       phaseKey="notice"

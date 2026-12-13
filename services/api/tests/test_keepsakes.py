@@ -26,7 +26,9 @@ def test_keepsakes_need_a_session(client: TestClient) -> None:
     assert client.get("/api/me/keepsakes").status_code == 401
 
 
-def test_a_new_account_has_kept_nothing(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_new_account_has_kept_nothing(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     user = User(id=uuid.uuid4(), kind="account")
     app.dependency_overrides[auth.current_user] = lambda: user
     asked: list[uuid.UUID] = []
@@ -40,8 +42,12 @@ def test_a_new_account_has_kept_nothing(client: TestClient, monkeypatch: pytest.
     assert asked == [user.id]
 
 
-def test_kept_keepsakes_are_listed(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    app.dependency_overrides[auth.current_user] = lambda: User(id=uuid.uuid4(), kind="account")
+def test_kept_keepsakes_are_listed(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.dependency_overrides[auth.current_user] = lambda: User(
+        id=uuid.uuid4(), kind="account"
+    )
     kept = keepsakes.KeptKeepsake(
         keepsake_id="shared",
         step=0,
@@ -55,4 +61,8 @@ def test_kept_keepsakes_are_listed(client: TestClient, monkeypatch: pytest.Monke
 
     monkeypatch.setattr(keepsakes, "kept_by", kept_by)
     (row,) = client.get("/api/me/keepsakes").json()
-    assert row["keepsake_id"] == "shared" and row["survey"] == 141 and row["is_new"] is True
+    assert (
+        row["keepsake_id"] == "shared"
+        and row["survey"] == 141
+        and row["is_new"] is True
+    )

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "./Button";
 import { LogbookCard } from "./LogbookCard";
 import { TimerRing } from "./TimerRing";
@@ -17,6 +17,8 @@ type Props = {
   onSubmit: (text: string) => void;
   /** Called on every change, for showing what you type to the other players. */
   onChange?: (text: string) => void;
+  /** After an answer that didn't land: why, and at most one answer they were going for. */
+  notice?: { text: string; suggestion?: string | null };
 };
 
 /** The logbook card where the player writes one answer. Enter submits; Esc does nothing. */
@@ -29,8 +31,18 @@ export function AnswerInput({
   disabled,
   onSubmit,
   onChange,
+  notice,
 }: Props) {
   const [text, setText] = useState(initialValue);
+  const input = useRef<HTMLInputElement>(null);
+
+  // After an answer that didn't land, the field is ready again: focused, with the old answer
+  // selected so typing replaces it.
+  useEffect(() => {
+    if (!notice) return;
+    input.current?.focus();
+    input.current?.select();
+  }, [notice]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -60,7 +72,11 @@ export function AnswerInput({
         autoCapitalize="off"
         spellCheck={false}
         maxLength={60}
-        disabled={disabled}
+        // Read-only, not disabled, while an answer is on its way: a disabled field loses focus,
+        // and the player would have to click back into it to try again.
+        ref={input}
+        readOnly={disabled}
+        aria-busy={disabled || undefined}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
@@ -69,6 +85,27 @@ export function AnswerInput({
         placeholder="write your answer"
         className="hand-lg h-16 w-full border-0 bg-transparent p-0 text-paper-ink caret-paper-accent placeholder:text-paper-ink/45 focus-visible:outline-none"
       />
+      {notice && (
+        <p role="status" className="num-sm m-0 text-paper-ink-muted">
+          {notice.text}
+          {notice.suggestion && (
+            <>
+              {" "}
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  setText(notice.suggestion!);
+                  onSubmit(notice.suggestion!);
+                }}
+                className="cursor-pointer border-0 bg-transparent p-0 font-medium text-paper-accent underline underline-offset-2"
+              >
+                Did you mean {notice.suggestion}?
+              </button>
+            </>
+          )}
+        </p>
+      )}
       <div className="flex items-center justify-between gap-3 pt-1.5">
         <span className="num-xs text-paper-ink-muted">{status}</span>
         <Button type="submit" surface="paper" disabled={disabled}>
