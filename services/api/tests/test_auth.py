@@ -51,7 +51,9 @@ def db() -> Iterator[FakeDb]:
 
 @pytest.fixture
 def client(db: FakeDb, monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    monkeypatch.setattr(auth.google(), "_server_metadata", dict(METADATA), raising=False)
+    monkeypatch.setattr(
+        auth.google(), "_server_metadata", dict(METADATA), raising=False
+    )
     monkeypatch.setattr(auth.google(), "server_metadata", dict(METADATA), raising=False)
 
     async def no_user(db: Any, token: str | None) -> None:
@@ -86,16 +88,21 @@ def test_start_sends_the_player_to_google(client: TestClient) -> None:
 def test_start_moves_to_the_public_address_first(client: TestClient) -> None:
     # A Vercel deployment URL: the state cookie set here would never come back from Google.
     response = client.get(
-        "/api/auth/google/start", headers={"x-forwarded-host": "redshift-abc123.vercel.app"}
+        "/api/auth/google/start",
+        headers={"x-forwarded-host": "redshift-abc123.vercel.app"},
     )
     assert response.status_code == 307
-    assert response.headers["location"] == "http://localhost:3000/api/auth/google/start?moved=1"
+    assert (
+        response.headers["location"]
+        == "http://localhost:3000/api/auth/google/start?moved=1"
+    )
     assert "set-cookie" not in response.headers
 
 
 def test_start_moves_only_once(client: TestClient) -> None:
     response = client.get(
-        "/api/auth/google/start?moved=1", headers={"x-forwarded-host": "internal.example"}
+        "/api/auth/google/start?moved=1",
+        headers={"x-forwarded-host": "internal.example"},
     )
     assert urlsplit(response.headers["location"]).netloc == "accounts.google.com"
 
@@ -129,7 +136,9 @@ def test_a_callback_without_our_state_is_refused(client: TestClient) -> None:
     assert auth.SESSION_COOKIE not in response.headers.get("set-cookie", "")
 
 
-def _google_says(monkeypatch: pytest.MonkeyPatch, userinfo: dict[str, Any] | Exception) -> None:
+def _google_says(
+    monkeypatch: pytest.MonkeyPatch, userinfo: dict[str, Any] | Exception
+) -> None:
     async def authorize_access_token(request: Any) -> dict[str, Any]:
         if isinstance(userinfo, Exception):
             raise userinfo
@@ -139,7 +148,9 @@ def _google_says(monkeypatch: pytest.MonkeyPatch, userinfo: dict[str, Any] | Exc
 
 
 def _account(name: str | None) -> User:
-    return User(id=uuid.uuid4(), kind="account", display_name=name, email="mira@example.com")
+    return User(
+        id=uuid.uuid4(), kind="account", display_name=name, email="mira@example.com"
+    )
 
 
 @pytest.mark.parametrize(
@@ -153,7 +164,9 @@ def test_signing_in_sets_the_session_and_asks_new_players_for_a_name(
     name: str | None,
     target: str,
 ) -> None:
-    _google_says(monkeypatch, {"sub": "g-1", "email": "mira@example.com", "email_verified": True})
+    _google_says(
+        monkeypatch, {"sub": "g-1", "email": "mira@example.com", "email_verified": True}
+    )
     user = _account(name)
 
     async def google_user(db: Any, **kwargs: Any) -> User:
@@ -181,7 +194,9 @@ def test_signing_in_sets_the_session_and_asks_new_players_for_a_name(
 def test_an_unverified_google_email_is_refused(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _google_says(monkeypatch, {"sub": "g-1", "email": "x@example.com", "email_verified": False})
+    _google_says(
+        monkeypatch, {"sub": "g-1", "email": "x@example.com", "email_verified": False}
+    )
     response = client.get("/api/auth/google/callback?code=x&state=y")
     assert response.headers["location"] == auth.AFTER_FAILURE
 

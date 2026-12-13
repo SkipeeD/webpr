@@ -1,17 +1,76 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { GameScreen } from "@/components/GameScreen";
 import { FinalFrame } from "@/components/scenes/DeepSky";
 import { SkyBackdrop } from "@/components/scenes/SkyBackdrop";
 import { TierStamp } from "@/components/TierStamp";
+import Link from "next/link";
 import { formatPoints, LY_PER_POINT } from "@/lib/format";
-import { RESULTS, SURVEY } from "@/lib/sample";
+import { keepsakeAt } from "@/lib/keepsakes";
+import {
+  formatShare,
+  shareText,
+  surveyApi,
+  untilNextSurvey,
+  type Chart,
+  type KeptKeepsakeStep,
+  type SurveyApi,
+  type SurveyResult,
+} from "@/lib/survey";
 import { TIERS } from "@/lib/tiers";
 
 /** Tonight's log: where the survey reached and every answer. End of the survey, and /recap. */
-export function RecapView() {
-  const points = RESULTS.reduce((sum, r) => sum + r.points, 0);
+export function RecapView({
+  number,
+  results,
+  kept = [],
+  api = surveyApi,
+}: {
+  number: number;
+  results: SurveyResult[];
+  /** Keepsakes kept tonight, shown under the answers. */
+  kept?: KeptKeepsakeStep[];
+  api?: Pick<SurveyApi, "chart" | "shared">;
+}) {
+  const [keptTonight, setKeptTonight] = useState(kept);
+  // Click an answer to see the whole chart for that target. Loaded once per target.
+  const [openAt, setOpenAt] = useState<number | null>(null);
+  const [charts, setCharts] = useState<Record<number, Chart | "failed">>({});
+  async function toggle(position: number) {
+    setOpenAt((at) => (at === position ? null : position));
+    if (charts[position] && charts[position] !== "failed") return;
+    try {
+      const chart = await api.chart(position);
+      setCharts((c) => ({ ...c, [position]: chart }));
+    } catch {
+      setCharts((c) => ({ ...c, [position]: "failed" }));
+    }
+  }
+  // The countdown to the next survey, ticking once a second. Empty until mounted, so the
+  // server and the first browser render agree.
+  const [countdown, setCountdown] = useState("");
+  useEffect(() => {
+    const tick = () => setCountdown(untilNextSurvey(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    await navigator.clipboard.writeText(shareText(number, results));
+    setCopied(true);
+    // Sharing keeps a keepsake. Never in the way of the copy itself.
+    try {
+      const more = await api.shared();
+      if (more.length) setKeptTonight((k) => [...k, ...more]);
+    } catch {}
+  }
+
+  const points = results.reduce((sum, r) => sum + r.points, 0);
   const bn = ((points * LY_PER_POINT) / 1e9).toFixed(1);
-  const redshifts = RESULTS.filter((r) => r.tier === "redshift").length;
+  const redshifts = results.filter((r) => r.tier === "redshift").length;
 
   return (
     <GameScreen scroll>
@@ -21,7 +80,7 @@ export function RecapView() {
           <div className="flex min-w-0 flex-[999_1_440px] flex-col gap-4">
             <header>
               <p className="label m-0 text-paper-label">
-                Survey No. {SURVEY.number} — complete
+                Survey No. {number} — complete
               </p>
               <p className="lede m-0 mt-2 font-serif">Your telescope reached</p>
               <h1 className="display-lg m-0">
@@ -30,37 +89,77 @@ export function RecapView() {
               </h1>
               <p className="num-sm m-0 mt-1.5 text-paper-ink-muted">
                 {points} points ·{" "}
-                {redshifts === 1 ? "one redshift" : `${redshifts} redshifts`} ·{" "}
-                {SURVEY.nightsObserved + 1} nights observed
+                {redshifts === 1 ? "one redshift" : `${redshifts} redshifts`}
               </p>
             </header>
 
             <ol className="m-0 list-none border-t-2 border-paper-ink p-0">
-              {RESULTS.map((r, i) => (
-                <li
-                  key={i}
-                  className="grid min-h-11 grid-cols-[28px_minmax(0,1fr)_auto_52px] items-center gap-3 border-b border-paper-label/30"
-                >
-                  <span className="num-sm text-paper-ink-muted">{i + 1}</span>
-                  <span
-                    className={`hand-md truncate ${r.tier ? "text-paper-ink" : "text-paper-ink-faint line-through"}`}
+              {results.map((r, i) => (
+                <li key={i} className="border-b border-paper-label/30">
+                  <button
+                    type="button"
+                    aria-expanded={openAt === i + 1}
+                    aria-controls={`chart-${i + 1}`}
+                    onClick={() => void toggle(i + 1)}
+                    className="grid min-h-11 w-full cursor-pointer grid-cols-[28px_minmax(0,1fr)_auto_52px] items-center gap-3 border-0 bg-transparent p-0 text-left text-inherit hover:bg-paper-label/10"
                   >
-                    {r.answer}
-                  </span>
-                  <span
-                    className="recap-stamp justify-self-start"
-                    style={{ animationDelay: `${240 + i * 50}ms` }}
-                  >
-                    <TierStamp tier={r.tier} />
-                  </span>
-                  <span
-                    className={`num-md text-right ${r.tier ? TIERS[r.tier].paper : "text-paper-ink-faint"}`}
-                  >
-                    {formatPoints(r.points)}
-                  </span>
+                    <span className="num-sm text-paper-ink-muted">{i + 1}</span>
+                    <span
+                      className={`hand-md truncate ${r.tier ? "text-paper-ink" : "text-paper-ink-faint line-through"}`}
+                    >
+                      {r.answer}
+                    </span>
+                    <span
+                      className="recap-stamp justify-self-start"
+                      style={{ animationDelay: `${240 + i * 50}ms` }}
+                    >
+                      <TierStamp tier={r.tier} />
+                    </span>
+                    <span
+                      className={`num-md text-right ${r.tier ? TIERS[r.tier].paper : "text-paper-ink-faint"}`}
+                    >
+                      {formatPoints(r.points)}
+                    </span>
+                  </button>
+                  {openAt === i + 1 && (
+                    <ChartPanel id={`chart-${i + 1}`} chart={charts[i + 1]} />
+                  )}
                 </li>
               ))}
             </ol>
+
+            {keptTonight.length > 0 && (
+              <section aria-labelledby="kept-tonight" className="recap-in">
+                <h2
+                  id="kept-tonight"
+                  className="label m-0 pb-1.5 text-paper-label"
+                >
+                  Kept tonight
+                </h2>
+                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                  {keptTonight.map(({ keepsake_id, step }) => {
+                    const k = keepsakeAt(keepsake_id, step);
+                    return (
+                      k && (
+                        <li key={keepsake_id} className="num-sm">
+                          <span className="hand-md">{k.name}</span>
+                          <span className="text-paper-ink-muted">
+                            {" "}
+                            · {k.line}
+                          </span>
+                        </li>
+                      )
+                    );
+                  })}
+                </ul>
+                <Link
+                  href="/keepsakes"
+                  className="num-sm mt-1.5 inline-block text-paper-accent underline underline-offset-4"
+                >
+                  Your keepsakes {"->"}
+                </Link>
+              </section>
+            )}
           </div>
 
           <div className="flex flex-[1_1_280px] flex-col items-center gap-4">
@@ -69,18 +168,71 @@ export function RecapView() {
               final frame · {bn} bn ly
             </p>
             <div className="flex w-full flex-col gap-2.5">
-              <Button surface="paper">Copy result</Button>
-              <Button surface="paper" variant="secondary">
-                Save the page
+              <Button surface="paper" onClick={() => void copy()}>
+                {copied ? "Copied" : "Copy result"}
               </Button>
             </div>
             <p className="num-sm m-0 text-paper-ink-muted">
               next survey in{" "}
-              <strong className="font-medium text-paper-ink">06:42:10</strong>
+              <strong className="font-medium text-paper-ink">
+                {countdown}
+              </strong>
             </p>
           </div>
         </article>
       </div>
     </GameScreen>
+  );
+}
+
+/** The whole chart for one target: every answer, its share and what it's worth tonight. */
+function ChartPanel({
+  id,
+  chart,
+}: {
+  id: string;
+  chart: Chart | "failed" | undefined;
+}) {
+  if (chart === undefined)
+    return (
+      <p id={id} className="num-sm m-0 py-3 pl-10 text-paper-ink-muted">
+        Reading the chart…
+      </p>
+    );
+  if (chart === "failed")
+    return (
+      <p id={id} className="num-sm m-0 py-3 pl-10 text-paper-ink-muted">
+        The chart didn&apos;t load. Try again.
+      </p>
+    );
+  return (
+    <div id={id} className="pb-4 pl-10">
+      <p className="label m-0 pb-2 text-paper-label">
+        {chart.prompt} · {chart.total} answers on the chart
+      </p>
+      <ol className="m-0 max-h-80 list-none overflow-y-auto p-0 pr-2">
+        {chart.answers.map((a) => (
+          <li
+            key={a.answer}
+            className={`num-sm grid grid-cols-[minmax(0,1fr)_auto_auto_40px] items-baseline gap-3 py-0.5 ${a.yours ? "font-medium" : ""}`}
+          >
+            <span className="truncate">
+              {a.answer}
+              {a.yours && <span className="text-paper-accent"> ← yours</span>}
+            </span>
+            <span className="text-paper-ink-muted">{formatShare(a.share)}</span>
+            <span className={TIERS[a.tier].paper.split(" ")[0]}>
+              {TIERS[a.tier].name}
+            </span>
+            <span className="text-right">{formatPoints(a.points)}</span>
+          </li>
+        ))}
+      </ol>
+      {chart.total > chart.answers.length && (
+        <p className="num-xs m-0 pt-2 text-paper-ink-muted">
+          and {chart.total - chart.answers.length} rarer ones
+        </p>
+      )}
+    </div>
   );
 }

@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
+import pytest_asyncio
 from sqlalchemy import text, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -23,7 +24,7 @@ pytestmark = [
 ]
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def db() -> AsyncIterator[AsyncSession]:
     assert URL
     engine = make_engine(URL)
@@ -57,7 +58,9 @@ async def test_a_guest_who_signs_in_keeps_their_progress(db: AsyncSession) -> No
     assert user.id == guest.id and user.kind == "account"
 
 
-async def test_sessions_find_their_player_until_they_expire_or_end(db: AsyncSession) -> None:
+async def test_sessions_find_their_player_until_they_expire_or_end(
+    db: AsyncSession,
+) -> None:
     user = User(kind="account")
     db.add(user)
     await db.flush()
@@ -86,7 +89,9 @@ async def test_keepsakes_are_listed_with_their_survey_number(db: AsyncSession) -
     db.add_all(
         [
             Keepsake(user_id=user.id, keepsake_id="shared", day_id=day.id),
-            Keepsake(user_id=user.id, keepsake_id="strip-three", seen_at=datetime.now(UTC)),
+            Keepsake(
+                user_id=user.id, keepsake_id="strip-three", seen_at=datetime.now(UTC)
+            ),
         ]
     )
     await db.flush()

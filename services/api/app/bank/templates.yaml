@@ -34,8 +34,10 @@
   category: chemistry
   text: Name a chemical element
   min_sitelinks: 40
+  # ?extra adds aliases kept even at one letter: the symbol (Fe, O).
   body: |
     ?item wdt:P31 wd:Q11344 .
+    OPTIONAL { ?item wdt:P246 ?extra . }
 
 - id: constellations
   group: science
@@ -216,15 +218,6 @@
   body: |
     ?item wdt:P106 wd:Q901 ; wdt:P31 wd:Q5 .
 
-- id: vitamins
-  group: science
-  category: biology
-  text: Name a vitamin
-  min_sitelinks: 30
-  min_answers: 10
-  body: |
-    { ?item wdt:P31 wd:Q34956 } UNION { ?item wdt:P279 wd:Q34956 }
-
 # ---------- General ----------
 
 - id: countries-in
@@ -345,7 +338,6 @@
     - {name: Steven Spielberg, qid: Q8877}
     - {name: Alfred Hitchcock, qid: Q7374}
     - {name: Stanley Kubrick, qid: Q2001}
-    - {name: Christopher Nolan, qid: Q25191}
   body: |
     ?item wdt:P57 wd:{qid} ; wdt:P31 wd:Q11424 .
 

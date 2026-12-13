@@ -25,6 +25,8 @@ class WikidataItem:
     label: str
     # English alternative names from skos:altLabel ("Jupiter II" for Europa).
     alt_labels: list[str] = field(default_factory=list)
+    # Short forms the template binds to ?extra (element symbols: "Fe"), kept even at 1 letter.
+    extra_aliases: list[str] = field(default_factory=list)
 
 
 def build_query(body: str, min_sitelinks: int) -> str:
@@ -35,6 +37,7 @@ def build_query(body: str, min_sitelinks: int) -> str:
     """
     return f"""
 SELECT ?item ?sitelinks ?label (GROUP_CONCAT(DISTINCT STR(?alt); SEPARATOR="|") AS ?alts)
+       (GROUP_CONCAT(DISTINCT STR(?extra); SEPARATOR="|") AS ?extras)
 WHERE {{
   {body}
   ?item wikibase:sitelinks ?sitelinks .
@@ -50,12 +53,14 @@ def parse_results(payload: dict) -> list[WikidataItem]:
     items: list[WikidataItem] = []
     for row in payload["results"]["bindings"]:
         alts = [a for a in row.get("alts", {}).get("value", "").split("|") if a]
+        extras = [a for a in row.get("extras", {}).get("value", "").split("|") if a]
         items.append(
             WikidataItem(
                 qid=row["item"]["value"].rsplit("/", 1)[-1],
                 sitelinks=int(row["sitelinks"]["value"]),
                 label=row["label"]["value"],
                 alt_labels=alts,
+                extra_aliases=extras,
             )
         )
     return items

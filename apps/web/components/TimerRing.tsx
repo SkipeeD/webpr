@@ -12,8 +12,8 @@ type Props = {
 /**
  * The target countdown, printed on the logbook card. It drains linearly and is measured against a
  * deadline, so it's still right after the tab has been hidden. It only shows the time: deciding
- * that time is up is the server's job (see docs/design-system/components/TimerRing). Preview:
- * the deadline is counted from when the target appears; live play passes the server's.
+ * that time is up is the server's job (see docs/design-system/components/TimerRing).
+ * `secondsLeft` is the server's remaining time for the target (`/api/runs/today/next`).
  */
 export function TimerRing({ secondsLeft, total = 25 }: Props) {
   const ring = useRef<HTMLSpanElement>(null);

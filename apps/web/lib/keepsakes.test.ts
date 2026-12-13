@@ -8,7 +8,7 @@ import {
   toShelfItem,
   type Keepsake,
 } from "./keepsakes";
-import { KEEPSAKES } from "./sample";
+import { KEEPSAKES } from "./keepsakes.fixture";
 
 const steps: Keepsake = SHELVES[0].keepsakes[0];
 

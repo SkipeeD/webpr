@@ -11,9 +11,9 @@ import os
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlsplit
 from functools import lru_cache
 from typing import Annotated, Any
+from urllib.parse import urlsplit
 
 from authlib.integrations.starlette_client import (  # type: ignore[import-untyped]  # no stubs
     OAuth,
@@ -60,7 +60,10 @@ def google() -> Any:
         client_id=settings.google_client_id,
         client_secret=settings.google_client_secret,
         server_metadata_url=GOOGLE_METADATA,
-        client_kwargs={"scope": "openid email profile", "code_challenge_method": "S256"},
+        client_kwargs={
+            "scope": "openid email profile",
+            "code_challenge_method": "S256",
+        },
     )
     return oauth.google
 
@@ -83,7 +86,10 @@ async def user_for_token(db: AsyncSession, token: str | None) -> User | None:
     row = await db.execute(
         select(User)
         .join(Session, Session.user_id == User.id)
-        .where(Session.token_hash == hash_token(token), Session.expires_at > datetime.now(UTC))
+        .where(
+            Session.token_hash == hash_token(token),
+            Session.expires_at > datetime.now(UTC),
+        )
     )
     return row.scalar_one_or_none()
 
@@ -93,14 +99,18 @@ async def end_session(db: AsyncSession, token: str | None) -> None:
         await db.execute(delete(Session).where(Session.token_hash == hash_token(token)))
 
 
-async def google_user(db: AsyncSession, *, sub: str, email: str, current: User | None) -> User:
+async def google_user(
+    db: AsyncSession, *, sub: str, email: str, current: User | None
+) -> User:
     """The player behind a Google account.
 
     Someone who signed in before is found by Google's ID. A guest signing in for the first time
     becomes the account, so their nights, streak and keepsakes come along. Otherwise a new
     account is created.
     """
-    found = (await db.execute(select(User).where(User.google_sub == sub))).scalar_one_or_none()
+    found = (
+        await db.execute(select(User).where(User.google_sub == sub))
+    ).scalar_one_or_none()
     if found is not None:
         found.email = email
         return found
@@ -135,12 +145,18 @@ CurrentUser = Annotated[User | None, Depends(current_user)]
 def _require_google() -> None:
     settings = get_settings()
     if not settings.google_configured:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in isn't set up.")
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in isn't set up."
+        )
     # Vercel sets VERCEL=1 in every deployment. There, the localhost default means
     # API_PUBLIC_URL is missing, and Google would send players to their own machine.
-    if os.environ.get("VERCEL") and urlsplit(settings.public_url).hostname in LOCAL_HOSTS:
+    if (
+        os.environ.get("VERCEL")
+        and urlsplit(settings.public_url).hostname in LOCAL_HOSTS
+    ):
         log.error(
-            "API_PUBLIC_URL is %s on Vercel: set it to the site's address", settings.public_url
+            "API_PUBLIC_URL is %s on Vercel: set it to the site's address",
+            settings.public_url,
         )
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -159,9 +175,13 @@ async def google_start(request: Request) -> Response:
     # The OAuth state cookie belongs to the address that set it, and Google always returns to
     # public_url. Starting anywhere else (a Vercel deployment URL, 127.0.0.1) would lose the
     # state on the way back, so start again at the right address. Once only: no loops.
-    if _site_host(request) != urlsplit(public_url).netloc and "moved" not in request.query_params:
+    if (
+        _site_host(request) != urlsplit(public_url).netloc
+        and "moved" not in request.query_params
+    ):
         return RedirectResponse(
-            f"{public_url}/api/auth/google/start?moved=1", status.HTTP_307_TEMPORARY_REDIRECT
+            f"{public_url}/api/auth/google/start?moved=1",
+            status.HTTP_307_TEMPORARY_REDIRECT,
         )
     redirect_uri = f"{public_url}/api/auth/google/callback"
     response: Response = await google().authorize_redirect(
@@ -174,7 +194,9 @@ async def google_start(request: Request) -> Response:
 async def google_callback(request: Request, db: Db, me: CurrentUser) -> Response:
     # The player cancelled at Google, or Google refused.
     if "error" in request.query_params:
-        log.warning("Google sign-in: Google returned error=%s", request.query_params["error"])
+        log.warning(
+            "Google sign-in: Google returned error=%s", request.query_params["error"]
+        )
         return RedirectResponse(AFTER_FAILURE, status.HTTP_303_SEE_OTHER)
     try:
         token = await google().authorize_access_token(request)
@@ -232,7 +254,9 @@ class MeUpdate(BaseModel):
 
 
 def _me(user: User) -> Me:
-    return Me(id=user.id, kind=user.kind, display_name=user.display_name, email=user.email)
+    return Me(
+        id=user.id, kind=user.kind, display_name=user.display_name, email=user.email
+    )
 
 
 def _signed_in(me: User | None) -> User:

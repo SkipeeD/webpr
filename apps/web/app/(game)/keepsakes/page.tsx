@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { KeepsakeShelves } from "@/components/keepsakes/KeepsakeShelves";
 import { nearlyThere, recordFrom, shelvesFor } from "@/lib/keepsakes";
-import { getMe, getMyKeepsakes } from "@/lib/me.server";
-import { SURVEY } from "@/lib/sample";
+import { getMe, getMyKeepsakes, getToday } from "@/lib/me.server";
 
 export const metadata: Metadata = { title: "Keepsakes · Redshift" };
 
 export default async function Keepsakes() {
-  const [me, mine] = await Promise.all([getMe(), getMyKeepsakes()]);
+  const [me, mine, today] = await Promise.all([
+    getMe(),
+    getMyKeepsakes(),
+    getToday(),
+  ]);
   const shelves = shelvesFor(recordFrom(mine ?? []));
   // The dev shelf is a bonus for the team: it never counts towards the collection.
   const items = shelves.filter((s) => !s.hidden).flatMap((s) => s.items);
@@ -27,7 +30,7 @@ export default async function Keepsakes() {
               ← Tonight&apos;s survey
             </Link>
             <span className="label text-paper-ink-muted">
-              The nightly sky survey — No. {SURVEY.number}
+              The nightly sky survey{today && ` — No. ${today.number}`}
             </span>
           </div>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b-3 border-double border-paper-ink pb-3">

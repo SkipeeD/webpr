@@ -1,4 +1,4 @@
-import type { Prompt } from "@/lib/sample";
+import type { Prompt } from "@/lib/survey";
 
 type Props = {
   prompt: Prompt;

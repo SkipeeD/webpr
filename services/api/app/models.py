@@ -67,14 +67,17 @@ class User(Base):
     # time. `google_sub` is Google's permanent ID for the account, and the one we look up by.
     email: Mapped[str | None] = mapped_column(Text)
     google_sub: Mapped[str | None] = mapped_column(Text, unique=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Day(Base):
     __tablename__ = "days"
     __table_args__ = (
         CheckConstraint(
-            _in("status", ("draft", "building", "scheduled", "live", "settled")), name="status"
+            _in("status", ("draft", "building", "scheduled", "live", "settled")),
+            name="status",
         ),
     )
 
@@ -82,7 +85,9 @@ class Day(Base):
     date: Mapped[date] = mapped_column(Date, unique=True)
     number: Mapped[int] = mapped_column(Integer, unique=True)
     status: Mapped[str] = mapped_column(Text, server_default="draft")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Prompt(Base):
@@ -91,7 +96,9 @@ class Prompt(Base):
         UniqueConstraint("day_id", "position", name="uq_prompts_day_id_position"),
         CheckConstraint("position BETWEEN 1 AND 7", name="position"),
         CheckConstraint(_in("source", ("template", "llm", "editor")), name="source"),
-        CheckConstraint(_in("status", ("draft", "approved", "rejected")), name="status"),
+        CheckConstraint(
+            _in("status", ("draft", "approved", "rejected")), name="status"
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
@@ -110,7 +117,9 @@ class Answer(Base):
 
     __tablename__ = "answers"
     __table_args__ = (
-        UniqueConstraint("prompt_id", "canonical", name="uq_answers_prompt_id_canonical"),
+        UniqueConstraint(
+            "prompt_id", "canonical", name="uq_answers_prompt_id_canonical"
+        ),
         CheckConstraint("prior_p >= 0 AND prior_p <= 1", name="prior_p"),
     )
 
@@ -137,17 +146,23 @@ class Run(Base):
     """A player's progress through one day. Replaces the planned Redis `run:{user}:{date}` hash."""
 
     __tablename__ = "runs"
-    __table_args__ = (CheckConstraint("current_position BETWEEN 0 AND 7", name="current_position"),)
+    __table_args__ = (
+        CheckConstraint("current_position BETWEEN 0 AND 7", name="current_position"),
+    )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-    day_id: Mapped[int] = mapped_column(ForeignKey("days.id", ondelete="CASCADE"), primary_key=True)
+    day_id: Mapped[int] = mapped_column(
+        ForeignKey("days.id", ondelete="CASCADE"), primary_key=True
+    )
     # 0 before the first target is revealed; 1–7 is the target currently open or last answered.
     current_position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     # Server-clock deadline of the open target. NULL when no target is open.
     deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -155,7 +170,9 @@ class Submission(Base):
     __tablename__ = "submissions"
     __table_args__ = (
         # One scored answer per target: the anti-cheat rule in 2-scoring.md.
-        UniqueConstraint("user_id", "prompt_id", name="uq_submissions_user_id_prompt_id"),
+        UniqueConstraint(
+            "user_id", "prompt_id", name="uq_submissions_user_id_prompt_id"
+        ),
         CheckConstraint(_in("status", ("accepted", "miss", "pending")), name="status"),
         CheckConstraint(f"tier IS NULL OR {_in('tier', TIERS)}", name="tier"),
         CheckConstraint("points >= 0 AND points <= 100", name="points"),
@@ -163,16 +180,22 @@ class Submission(Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE")
+    )
     prompt_id: Mapped[int] = mapped_column(ForeignKey("prompts.id", ondelete="CASCADE"))
     raw_text: Mapped[str] = mapped_column(Text)
-    answer_id: Mapped[int | None] = mapped_column(ForeignKey("answers.id", ondelete="SET NULL"))
+    answer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("answers.id", ondelete="SET NULL")
+    )
     status: Mapped[str] = mapped_column(Text)
     tier: Mapped[str | None] = mapped_column(Text)
     points: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     p_at_submit: Mapped[float | None] = mapped_column(Double)
     ms_taken: Mapped[int | None] = mapped_column(Integer)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class AnswerCount(Base):
@@ -196,7 +219,9 @@ class AnswerCount(Base):
 
 class Streak(Base):
     __tablename__ = "streaks"
-    __table_args__ = (CheckConstraint("cloudy_nights BETWEEN 0 AND 2", name="cloudy_nights"),)
+    __table_args__ = (
+        CheckConstraint("cloudy_nights BETWEEN 0 AND 2", name="cloudy_nights"),
+    )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
@@ -204,7 +229,9 @@ class Streak(Base):
     current: Mapped[int] = mapped_column(Integer, server_default="0")
     best: Mapped[int] = mapped_column(Integer, server_default="0")
     cloudy_nights: Mapped[int] = mapped_column(SmallInteger, server_default="0")
-    last_day_id: Mapped[int | None] = mapped_column(ForeignKey("days.id", ondelete="SET NULL"))
+    last_day_id: Mapped[int | None] = mapped_column(
+        ForeignKey("days.id", ondelete="SET NULL")
+    )
 
 
 class Keepsake(Base):
@@ -226,9 +253,13 @@ class Keepsake(Base):
     # For a keepsake that grows (spyglass → refractor → dome): the last step reached, from 0.
     step: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     # When the current step was reached.
-    kept_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    kept_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     # The daily survey it was kept on, for "Kept · Survey No. 118". NULL when kept in multiplayer.
-    day_id: Mapped[int | None] = mapped_column(ForeignKey("days.id", ondelete="SET NULL"))
+    day_id: Mapped[int | None] = mapped_column(
+        ForeignKey("days.id", ondelete="SET NULL")
+    )
     # When the player first saw it on the shelf. NULL means it still wears the "new" tag.
     seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -244,5 +275,7 @@ class Session(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

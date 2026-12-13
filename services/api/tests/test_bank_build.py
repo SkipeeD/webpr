@@ -1,12 +1,14 @@
 import pytest
 
-from app.bank.build import build_answers
+from app.bank.build import build_answers, display_name
 from app.bank.wikidata import WikidataItem
 from app.normalise import normalise
 
 
 def item(qid: str, label: str, sitelinks: int, *alts: str) -> WikidataItem:
-    return WikidataItem(qid=qid, sitelinks=sitelinks, label=label, alt_labels=list(alts))
+    return WikidataItem(
+        qid=qid, sitelinks=sitelinks, label=label, alt_labels=list(alts)
+    )
 
 
 def test_priors_sum_to_one_and_follow_fame() -> None:
@@ -51,3 +53,37 @@ def test_one_letter_aliases_are_dropped() -> None:
 )
 def test_normalise(raw: str, expected: str) -> None:
     assert normalise(raw) == expected
+
+
+def test_extra_aliases_keep_one_letter_symbols():
+    from app.bank.wikidata import WikidataItem
+
+    (oxygen,) = build_answers(
+        [WikidataItem(qid="Q629", sitelinks=200, label="oxygen", extra_aliases=["O"])]
+    )
+    assert oxygen.aliases == {"oxygen", "o"}
+
+
+@pytest.mark.parametrize(
+    ("label", "shown"),
+    [
+        ("Audi AG", "Audi"),
+        ("Ford Motor Company", "Ford"),
+        ("Suzuki Motor Corporation", "Suzuki"),
+        ("AB Volvo", "Volvo"),
+        # "Group" is part of real names ("Daisetsuzan Volcanic Group"): kept.
+        ("Mercedes-Benz Group", "Mercedes-Benz Group"),
+        ("Tata Motors Limited", "Tata Motors"),
+        ("Toyota", "Toyota"),
+        ("Group", "Group"),
+    ],
+)
+def test_display_name_drops_legal_forms(label, shown):
+    assert display_name(label) == shown
+
+
+def test_company_keeps_its_full_name_as_alias():
+    from app.bank.wikidata import WikidataItem
+
+    (audi,) = build_answers([WikidataItem(qid="Q23317", sitelinks=90, label="Audi AG")])
+    assert audi.canonical == "Audi" and audi.aliases == {"audi", "audi ag"}
