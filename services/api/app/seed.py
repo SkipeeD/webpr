@@ -4,6 +4,7 @@
     python -m app.seed --days 7                    # create draft days (need approval)
     python -m app.seed --days 7 --approve          # create days ready to play
     python -m app.seed --start 2027-01-15 --days 3 # start from a given date
+    python -m app.seed --days 7 --no-llm           # Wikidata priors only, no Gemini
 
 Without --start, it continues after the last day in the database, or from tomorrow (UTC).
 Dates that already exist are skipped, so running it twice is safe. The nightly cron will call
@@ -26,6 +27,7 @@ from app.bank.templates import Variant, load_bank
 from app.bank.wikidata import fetch_items
 from app.db import make_engine
 from app.models import Answer, AnswerAlias, Day, Prompt
+from app.priors import sample_day
 from app.settings import get_settings
 
 # Pause between Wikidata queries, to stay polite to a shared public service.
@@ -145,6 +147,7 @@ async def save_day(
                         "prompt_id": prompt.id,
                         "canonical": a.canonical,
                         "prior_p": a.prior_p,
+                        "wiki_p": a.prior_p,
                         "wikidata_qid": a.qid,
                     }
                     for a in built.answers
@@ -169,7 +172,9 @@ def describe(day: date, number: int, prompts: list[BuiltPrompt]) -> None:
         )
 
 
-async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> None:
+async def main(
+    start: date | None, days: int, approve: bool, dry_run: bool, llm: bool = True
+) -> None:
     settings = get_settings()
     if not settings.wikimedia_contact:
         raise SystemExit(
@@ -215,6 +220,15 @@ async def main(start: date | None, days: int, approve: bool, dry_run: bool) -> N
             async with sessions() as session, session.begin():
                 await save_day(session, day, number, prompts, approve)
             print("  saved" + (" (scheduled)" if approve else " (draft)"))
+            if llm and settings.llm_key:
+                # Gemini's simulated players sharpen the Wikidata priors. A failure here leaves
+                # the Wikidata priors, which still work; rerun with `python -m app.priors`.
+                print("  sampling priors with simulated players…")
+                async with sessions() as session:
+                    row = (
+                        await session.execute(select(Day).where(Day.date == day))
+                    ).scalar_one()
+                    await sample_day(session, client, settings, row, write=True)
     await engine.dispose()
 
 
@@ -224,6 +238,11 @@ def parse_args() -> argparse.Namespace:
         "--start", type=date.fromisoformat, help="first date, YYYY-MM-DD"
     )
     parser.add_argument("--days", type=int, default=7)
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="skip the Gemini priors (they can be added later with python -m app.priors)",
+    )
     parser.add_argument(
         "--approve", action="store_true", help="schedule the days, ready to play"
     )
@@ -235,4 +254,6 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     args = parse_args()
-    asyncio.run(main(args.start, args.days, args.approve, args.dry_run))
+    asyncio.run(
+        main(args.start, args.days, args.approve, args.dry_run, not args.no_llm)
+    )

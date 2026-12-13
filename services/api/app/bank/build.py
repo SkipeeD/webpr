@@ -10,11 +10,17 @@ from dataclasses import dataclass, field
 from app.bank.wikidata import WikidataItem
 from app.normalise import normalise
 
-# p ∝ sitelinks^ALPHA. Sitelinks (how many Wikipedias have an article) track how well known
+# p ∝ sitelinks^α. Sitelinks (how many Wikipedias have an article) track how well known
 # something is; the exponent sharpens that, so famous answers take most of the share, the way
 # real players' answers do. A first stand-in for the full prior in 2-scoring.md (LLM respondents
 # + pageviews + regression), to be tuned with the simulator.
-ALPHA = 2.0
+#
+# One α for every prompt was too flat on long lists: with 395 astronauts, Neil Armstrong got
+# 7%, so even the most obvious answer scored Interstellar. Real crowds pile onto the obvious
+# answer, so α is chosen per prompt to give the best-known answer TOP_SHARE, within bounds.
+ALPHA_MIN = 2.0
+ALPHA_MAX = 8.0
+TOP_SHARE = 0.30
 # Aliases shorter than this are dropped: one letter ("H", "U") matches too much by accident.
 MIN_ALIAS_LENGTH = 2
 
@@ -90,8 +96,33 @@ def build_answers(items: list[WikidataItem]) -> list[BuiltAnswer]:
         }
 
     answers = list(by_key.values())
-    weights = [math.pow(a.sitelinks, ALPHA) for a in answers]
-    total = sum(weights)
-    for answer, weight in zip(answers, weights, strict=True):
-        answer.prior_p = weight / total if total else 0.0
+    for answer, p in zip(answers, priors([a.sitelinks for a in answers]), strict=True):
+        answer.prior_p = p
     return sorted(answers, key=lambda a: -a.prior_p)
+
+
+def shares(sitelinks: list[int], alpha: float) -> list[float]:
+    top = max(sitelinks, default=0)
+    if top <= 0:
+        return [0.0] * len(sitelinks)
+    # Scaled by the largest first, so a high α can't overflow.
+    weights = [math.pow(s / top, alpha) if s > 0 else 0.0 for s in sitelinks]
+    total = sum(weights)
+    return [w / total for w in weights]
+
+
+def priors(sitelinks: list[int]) -> list[float]:
+    """Shares ∝ sitelinks^α, with α between ALPHA_MIN and ALPHA_MAX chosen so the best-known
+    answer gets TOP_SHARE. Short lists already reach it at ALPHA_MIN and keep that."""
+    low, high = ALPHA_MIN, ALPHA_MAX
+    if max(shares(sitelinks, low), default=0) >= TOP_SHARE:
+        return shares(sitelinks, low)
+    if max(shares(sitelinks, high), default=0) <= TOP_SHARE:
+        return shares(sitelinks, high)
+    for _ in range(40):
+        mid = (low + high) / 2
+        if max(shares(sitelinks, mid)) < TOP_SHARE:
+            low = mid
+        else:
+            high = mid
+    return shares(sitelinks, high)

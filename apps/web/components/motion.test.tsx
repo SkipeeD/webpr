@@ -319,6 +319,13 @@ describe("An answer that didn't land", () => {
       screen.getByRole("button", { name: "Did you mean Enceladus?" }),
     );
     await flush();
+    // The suggestion only fills the field; nothing is sent until the player locks it in.
+    const field = screen.getByRole<HTMLInputElement>("textbox");
+    expect(field.value).toBe("Enceladus");
+    expect(document.activeElement).toBe(field);
+    expect(screen.getByText(/didn't land/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /look/i }));
+    await flush();
     expect(screen.queryByText(/didn't land/i)).toBeNull();
   });
 });
@@ -331,6 +338,10 @@ describe("RecapView", () => {
     expect(screen.getByText("Ymir")).toBeTruthy();
     expect(screen.getByText(/← yours/)).toBeTruthy();
     expect(screen.getByText(/3 answers on the chart/)).toBeTruthy();
+    // Filter to the rare ones.
+    fireEvent.click(screen.getByRole("button", { name: /^Redshift 1$/ }));
+    expect(screen.getByText("Ymir")).toBeTruthy();
+    expect(screen.queryByText("Titan")).toBeNull();
   });
 });
 

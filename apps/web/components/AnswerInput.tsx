@@ -94,9 +94,12 @@ export function AnswerInput({
               <button
                 type="button"
                 disabled={disabled}
+                // Fills the field and nothing more: the player sees the answer, then locks it in
+                // with Enter or "Look".
                 onClick={() => {
                   setText(notice.suggestion!);
-                  onSubmit(notice.suggestion!);
+                  onChange?.(notice.suggestion!);
+                  input.current?.focus();
                 }}
                 className="cursor-pointer border-0 bg-transparent p-0 font-medium text-paper-accent underline underline-offset-2"
               >

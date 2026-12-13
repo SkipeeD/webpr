@@ -1,6 +1,6 @@
 import pytest
 
-from app.bank.build import build_answers, display_name
+from app.bank.build import TOP_SHARE, build_answers, display_name, priors
 from app.bank.wikidata import WikidataItem
 from app.normalise import normalise
 
@@ -17,6 +17,20 @@ def test_priors_sum_to_one_and_follow_fame() -> None:
     assert sum(a.prior_p for a in answers) == pytest.approx(1.0)
     # sitelinks^2: 100² vs 50², so Io is four times as likely.
     assert answers[0].prior_p == pytest.approx(4 * answers[1].prior_p)
+
+
+def test_a_long_list_still_gives_the_obvious_answer_a_crowd_share() -> None:
+    # 395 astronauts: with sitelinks² alone Armstrong had 7%, too little to ever score Orbit.
+    links = [130, 120, 90] + [40] * 392
+    got = priors(links)
+    assert sum(got) == pytest.approx(1.0)
+    assert got[0] == pytest.approx(TOP_SHARE, abs=0.005)
+    assert got[0] > got[1] > got[2] > got[3]
+
+
+def test_the_sharpening_is_capped() -> None:
+    # A flat list can't be made peaked: every answer as well known as the next.
+    assert priors([50] * 40) == pytest.approx([1 / 40] * 40)
 
 
 def test_duplicate_labels_keep_the_better_known_item() -> None:

@@ -19,7 +19,7 @@ import {
   type SurveyApi,
   type SurveyResult,
 } from "@/lib/survey";
-import { TIERS } from "@/lib/tiers";
+import { TIERS, type TierId } from "@/lib/tiers";
 
 /** Tonight's log: where the survey reached and every answer. End of the survey, and /recap. */
 export function RecapView({
@@ -188,7 +188,8 @@ export function RecapView({
   );
 }
 
-/** The whole chart for one target: every answer, its share and what it's worth tonight. */
+/** The whole chart for one target: every answer, its share and what it's worth tonight.
+ *  Filter by tier to find the rare ones without scrolling past the common ones. */
 function ChartPanel({
   id,
   chart,
@@ -196,6 +197,7 @@ function ChartPanel({
   id: string;
   chart: Chart | "failed" | undefined;
 }) {
+  const [only, setOnly] = useState<TierId | null>(null);
   if (chart === undefined)
     return (
       <p id={id} className="num-sm m-0 py-3 pl-10 text-paper-ink-muted">
@@ -208,13 +210,47 @@ function ChartPanel({
         The chart didn&apos;t load. Try again.
       </p>
     );
+  const counts = new Map<TierId, number>();
+  for (const a of chart.answers)
+    counts.set(a.tier, (counts.get(a.tier) ?? 0) + 1);
+  const tiers = (Object.keys(TIERS) as TierId[]).filter((t) => counts.has(t));
+  const shown = only
+    ? chart.answers.filter((a) => a.tier === only)
+    : chart.answers;
+  const chip =
+    "num-xs cursor-pointer border border-paper-ink/30 bg-transparent px-2 py-0.5 text-paper-ink aria-pressed:border-paper-ink aria-pressed:bg-paper-ink aria-pressed:text-paper";
   return (
     <div id={id} className="pb-4 pl-10">
       <p className="label m-0 pb-2 text-paper-label">
         {chart.prompt} · {chart.total} answers on the chart
       </p>
+      <div
+        role="group"
+        aria-label="Show answers by tier"
+        className="flex flex-wrap gap-1.5 pb-2.5"
+      >
+        <button
+          type="button"
+          aria-pressed={only === null}
+          onClick={() => setOnly(null)}
+          className={chip}
+        >
+          All {chart.answers.length}
+        </button>
+        {tiers.map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={only === t}
+            onClick={() => setOnly(t)}
+            className={chip}
+          >
+            {TIERS[t].name} {counts.get(t)}
+          </button>
+        ))}
+      </div>
       <ol className="no-scrollbar m-0 max-h-80 list-none overflow-y-auto p-0 pb-6 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]">
-        {chart.answers.map((a) => (
+        {shown.map((a) => (
           <li
             key={a.answer}
             className={`num-sm grid grid-cols-[minmax(0,1fr)_auto_auto_40px] items-baseline gap-3 py-0.5 ${a.yours ? "font-medium" : ""}`}
@@ -231,11 +267,6 @@ function ChartPanel({
           </li>
         ))}
       </ol>
-      {chart.total > chart.answers.length && (
-        <p className="num-xs m-0 pt-2 text-paper-ink-muted">
-          and {chart.total - chart.answers.length} rarer ones
-        </p>
-      )}
     </div>
   );
 }
