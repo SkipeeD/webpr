@@ -556,23 +556,42 @@ async def read_chart(position: int, db: Db, me: auth.CurrentUser) -> ChartOut:
             .where(Answer.prompt_id == prompt.id)
         )
     ).all()
-    mine = await db.scalar(
-        select(Submission.answer_id).where(
-            Submission.user_id == me.id, Submission.prompt_id == prompt.id
+    mine = (
+        await db.execute(
+            select(
+                Submission.answer_id,
+                Submission.tier,
+                Submission.points,
+                Submission.p_at_submit,
+            ).where(Submission.user_id == me.id, Submission.prompt_id == prompt.id)
         )
-    )
-    total = sum(count or 0 for *_, count in rows)
+    ).one_or_none()
+    mine_id = mine.answer_id if mine else None
+    # Everyone else's answers, as the player's own was scored: leave theirs out, or with few
+    # players it inflates its own share (one answer of one is 100%).
+    counts = {answer_id: count or 0 for answer_id, _, _, count in rows}
+    if mine_id in counts and counts[mine_id] > 0:
+        counts[mine_id] -= 1
+    total = sum(counts.values())
     chart = []
-    for answer_id, name, prior, count in rows:
-        share = p_hat(count or 0, total, prior)
+    for answer_id, name, prior, _ in rows:
+        share = p_hat(counts[answer_id], total, prior)
+        if mine and mine.tier and answer_id == mine_id:
+            # What they were given when they answered, which never changes afterwards.
+            chart.append(
+                ChartAnswer(
+                    answer=name,
+                    share=mine.p_at_submit if mine.p_at_submit is not None else share,
+                    tier=mine.tier,
+                    points=mine.points,
+                    yours=True,
+                )
+            )
+            continue
         tier = tier_for(share)
         chart.append(
             ChartAnswer(
-                answer=name,
-                share=share,
-                tier=tier,
-                points=POINTS[tier],
-                yours=answer_id == mine,
+                answer=name, share=share, tier=tier, points=POINTS[tier], yours=False
             )
         )
     chart.sort(key=lambda a: a.share, reverse=True)
