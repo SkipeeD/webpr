@@ -46,3 +46,20 @@ def test_parse_answers(reply, answers):
 def test_parse_answers_without_json():
     with pytest.raises(LlmError):
         parse_answers("Sorry, I can't help with that.")
+
+
+def test_old_priors_are_rebuilt_from_sitelinks_squared() -> None:
+    from app.bank.build import priors as sharpen
+    from app.priors import wiki_prior
+
+    links = [130, 120, 90] + [40] * 50
+    old = [s * s for s in links]
+    rows = [(i, p / sum(old), None) for i, p in enumerate(old)]
+    got = wiki_prior(rows)
+    assert list(got.values()) == pytest.approx(sharpen(links))
+
+
+def test_stored_wikidata_priors_are_used_as_they_are() -> None:
+    from app.priors import wiki_prior
+
+    assert wiki_prior([(1, 0.9, 0.6), (2, 0.1, 0.4)]) == {1: 0.6, 2: 0.4}

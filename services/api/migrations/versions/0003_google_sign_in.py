@@ -10,7 +10,6 @@ See User and Session in app/models.py.
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-
 from alembic import op
 
 revision: str = "0003"
@@ -30,10 +29,15 @@ def upgrade() -> None:
         "sessions",
         sa.Column("token_hash", sa.LargeBinary(), nullable=False),
         sa.Column("user_id", sa.UUID(), nullable=False),
-        sa.Column("created_at", TIMESTAMPTZ, server_default=sa.func.now(), nullable=False),
+        sa.Column(
+            "created_at", TIMESTAMPTZ, server_default=sa.func.now(), nullable=False
+        ),
         sa.Column("expires_at", TIMESTAMPTZ, nullable=False),
         sa.ForeignKeyConstraint(
-            ["user_id"], ["users.id"], name=op.f("fk_sessions_user_id_users"), ondelete="CASCADE"
+            ["user_id"],
+            ["users.id"],
+            name=op.f("fk_sessions_user_id_users"),
+            ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("token_hash", name=op.f("pk_sessions")),
     )

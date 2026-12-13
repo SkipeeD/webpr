@@ -7,9 +7,9 @@ Offline: alembic upgrade head --sql    (prints the SQL, needs no database)
 import asyncio
 from logging.config import fileConfig
 
+from alembic import context
 from sqlalchemy.engine import Connection
 
-from alembic import context
 from app.db import make_engine
 from app.models import Base
 from app.settings import get_settings

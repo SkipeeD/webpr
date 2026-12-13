@@ -24,6 +24,8 @@ from app.bank.wikidata import fetch_items, user_agent
 from app.settings import get_settings
 
 QUERY_PAUSE_S = 1.0
+# Wikidata's query service allows 5 parallel queries per client; stay under it.
+PARALLEL = 4
 ENTITIES = "https://www.wikidata.org/w/api.php"
 
 
@@ -107,18 +109,25 @@ async def main(only: set[str] | None, results_path: Path | None) -> None:
 
     async with httpx.AsyncClient() as client:
         await param_labels(client, contact)
-        for v in bank:
-            if only and v.base_id not in only:
-                continue
-            if v.variant_id in results and not only:
-                continue
-            results[v.variant_id] = await check(v, client, contact)
-            r = results[v.variant_id]
+        todo = [
+            v
+            for v in bank
+            if (not only or v.base_id in only) and (only or v.variant_id not in results)
+        ]
+        print(f"Checking {len(todo)} variants, {PARALLEL} at a time…", flush=True)
+        slots = asyncio.Semaphore(PARALLEL)
+
+        async def one(v: Variant) -> None:
+            async with slots:
+                r = await check(v, client, contact)
+                await asyncio.sleep(QUERY_PAUSE_S)
+            results[v.variant_id] = r
             mark = "ok  " if r["ok"] else "FAIL"
-            print(f"  {mark} {r['count']:4}  {v.text}  ({r['note']})")
+            print(f"  {mark} {r['count']:4}  {v.text}  ({r['note']})", flush=True)
             if results_path:
                 results_path.write_text(json.dumps(results, indent=1))
-            await asyncio.sleep(QUERY_PAUSE_S)
+
+        await asyncio.gather(*(one(v) for v in todo))
 
     groups = {v.base_id: v.group for v in bank}
     passing: dict[str, int] = defaultdict(int)

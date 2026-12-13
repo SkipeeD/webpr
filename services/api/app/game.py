@@ -529,7 +529,8 @@ class ChartOut(BaseModel):
     total: int = Field(description="Valid answers in all; `answers` holds the top ones")
 
 
-CHART_LIMIT = 60
+# Enough for every answer to any prompt in the bank; the recap filters them by tier.
+CHART_LIMIT = 1000
 
 
 @router.get("/runs/today/chart/{position}")

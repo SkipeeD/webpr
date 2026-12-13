@@ -151,6 +151,10 @@
     - {name: Iceland, qid: Q189}
     - {name: the United States, qid: Q30}
     - {name: Chile, qid: Q298}
+    - {name: Mexico, qid: Q96}
+    - {name: Russia, qid: Q159}
+    - {name: the Philippines, qid: Q928}
+    - {name: New Zealand, qid: Q664}
   body: |
     ?item wdt:P17 wd:{qid} ; wdt:P31/wdt:P279* wd:Q8072 .
 
@@ -190,6 +194,11 @@
     - {name: primate, qid: Q7380}
     - {name: penguin, qid: Q9147}
     - {name: wild dog or wolf, qid: Q25324}
+    - {name: owl, qid: Q25222}
+    - {name: hawk or eagle, qid: Q25510}
+    - {name: turtle or tortoise, qid: Q223044}
+    - {name: parrot, qid: Q31431}
+    - {name: crocodile or alligator, qid: Q25363}
   body: |
     ?item wdt:P105 wd:Q7432 ; wdt:P171+ wd:{qid} .
 
@@ -218,6 +227,286 @@
   body: |
     ?item wdt:P106 wd:Q901 ; wdt:P31 wd:Q5 .
 
+- id: mountains-in
+  group: science
+  category: geology
+  text: Name a mountain in {name}
+  min_sitelinks: 8
+  params:
+    - {name: Switzerland, qid: Q39}
+    - {name: Austria, qid: Q40}
+    - {name: Italy, qid: Q38}
+    - {name: France, qid: Q142}
+    - {name: Nepal, qid: Q837}
+    - {name: the United States, qid: Q30}
+    - {name: Canada, qid: Q16}
+    - {name: Romania, qid: Q218}
+    - {name: Japan, qid: Q17}
+    - {name: New Zealand, qid: Q664}
+  body: |
+    ?item wdt:P31 wd:Q8502 ; wdt:P17 wd:{qid} .
+
+- id: mountain-ranges-in
+  group: science
+  category: geology
+  text: Name a mountain range in {name}
+  min_sitelinks: 10
+  params:
+    - {name: Europe, qid: Q46}
+    - {name: Asia, qid: Q48}
+    - {name: Africa, qid: Q15}
+    - {name: North America, qid: Q49}
+    - {name: South America, qid: Q18}
+  body: |
+    ?item wdt:P31 wd:Q46831 ; wdt:P30 wd:{qid} .
+
+- id: stars-in
+  group: science
+  category: space
+  text: Name a star in the constellation {name}
+  min_sitelinks: 8
+  params:
+    - {name: Orion, qid: Q8860}
+    - {name: Ursa Major, qid: Q8918}
+    - {name: Cassiopeia, qid: Q10464}
+    - {name: Scorpius, qid: Q8865}
+    - {name: Cygnus, qid: Q8921}
+    - {name: Centaurus, qid: Q8844}
+    - {name: Taurus, qid: Q10570}
+    - {name: Leo, qid: Q8853}
+    - {name: Sagittarius, qid: Q8866}
+    - {name: Gemini, qid: Q8923}
+  body: |
+    ?item wdt:P59 wd:{qid} .
+    FILTER (?item != wd:Q321)  # the Milky Way, which Wikidata places in several
+
+- id: astronauts-from
+  group: science
+  category: space
+  text: Name an astronaut or cosmonaut from {name}
+  min_sitelinks: 10
+  min_answers: 10
+  params:
+    - {name: the United States, qid: Q30}
+    - {name: the Soviet Union, qid: Q15180}
+    - {name: Russia, qid: Q159}
+    - {name: China, qid: Q148}
+    - {name: Japan, qid: Q17}
+    - {name: Canada, qid: Q16}
+    - {name: France, qid: Q142}
+    - {name: Germany, qid: Q183}
+  body: |
+    ?item wdt:P106 wd:Q11631 ; wdt:P27 wd:{qid} ; wdt:P31 wd:Q5 .
+
+- id: missions-by
+  group: science
+  category: space
+  text: Name a space mission run by {name}
+  min_sitelinks: 10
+  params:
+    - {name: NASA, qid: Q23548}
+  body: |
+    ?item wdt:P137 wd:{qid} ; wdt:P31/wdt:P279* wd:Q2133344 .
+
+- id: winners-of
+  group: science
+  category: science
+  text: Name a winner of the {name}
+  min_sitelinks: 1
+  params:
+    - {name: Fields Medal, qid: Q28835}
+    - {name: Turing Award, qid: Q185667}
+  body: |
+    ?item wdt:P166 wd:{qid} ; wdt:P31 wd:Q5 .
+
+- id: endemic-to
+  group: science
+  category: biology
+  text: Name a species found only in {name}
+  min_sitelinks: 15
+  params:
+    - {name: Australia, qid: Q408}
+    - {name: Madagascar, qid: Q1019}
+    - {name: New Zealand, qid: Q664}
+  body: |
+    ?item wdt:P183 wd:{qid} ; wdt:P105 wd:Q7432 .
+
+- id: units-of
+  group: science
+  category: physics
+  text: Name a unit of {name}
+  min_sitelinks: 5
+  params:
+    - {name: length, qid: Q1978718}
+    - {name: mass, qid: Q3647172}
+    - {name: time, qid: Q1790144}
+    - {name: energy, qid: Q2916980}
+  body: |
+    ?item wdt:P31 wd:{qid} .
+
+- id: nebulae
+  group: science
+  category: space
+  text: Name a nebula
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q42372 .
+
+- id: asteroids
+  group: science
+  category: space
+  text: Name an asteroid
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q3863 .
+
+- id: lunar-craters
+  group: science
+  category: space
+  text: Name a crater on the Moon
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31 wd:Q1348589 .
+
+- id: observatories
+  group: science
+  category: space
+  text: Name an astronomical observatory
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q62832 .
+
+- id: satellites
+  group: science
+  category: space
+  text: Name an artificial satellite
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q26540 .
+
+- id: hurricanes
+  group: science
+  category: weather
+  text: Name a hurricane, typhoon or cyclone
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q8092 .
+
+- id: earthquakes
+  group: science
+  category: geology
+  text: Name an earthquake
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q7944 .
+
+- id: deserts
+  group: science
+  category: geology
+  text: Name a desert
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q8514 .
+
+- id: seas
+  group: science
+  category: geology
+  text: Name a sea
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31 wd:Q165 .
+
+- id: alloys
+  group: science
+  category: chemistry
+  text: Name an alloy
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q37756 .
+
+- id: theorems
+  group: science
+  category: mathematics
+  text: Name a mathematical theorem
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P31 wd:Q65943 .
+
+- id: operating-systems
+  group: science
+  category: technology
+  text: Name an operating system
+  min_sitelinks: 25
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q9135 .
+
+- id: web-browsers
+  group: science
+  category: technology
+  text: Name a web browser
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q6368 .
+
+- id: medical-specialties
+  group: science
+  category: medicine
+  text: Name a medical specialty
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31 wd:Q930752 .
+
+- id: national-parks-in
+  group: science
+  category: nature
+  text: Name a national park in {name}
+  min_sitelinks: 10
+  params:
+    - {name: the United States, qid: Q30}
+    - {name: Canada, qid: Q16}
+    - {name: Australia, qid: Q408}
+    - {name: Kenya, qid: Q114}
+    - {name: Tanzania, qid: Q924}
+    - {name: Argentina, qid: Q414}
+    - {name: Italy, qid: Q38}
+    - {name: Spain, qid: Q29}
+    - {name: New Zealand, qid: Q664}
+  body: |
+    ?item wdt:P31 wd:Q46169 ; wdt:P17 wd:{qid} .
+
+- id: waterfalls
+  group: science
+  category: geology
+  text: Name a waterfall
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31 wd:Q34038 .
+
+- id: caves
+  group: science
+  category: geology
+  text: Name a cave
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31 wd:Q35509 .
+
+- id: tectonic-plates
+  group: science
+  category: geology
+  text: Name a tectonic plate
+  min_sitelinks: 10
+  body: |
+    ?item wdt:P31 wd:Q215680 .
+
+- id: arteries
+  group: science
+  category: biology
+  text: Name an artery
+  min_sitelinks: 15
+  body: |
+    { ?item wdt:P31 wd:Q9655 } UNION { ?item wdt:P279 wd:Q9655 }
+
+
 # ---------- General ----------
 
 - id: countries-in
@@ -230,6 +519,7 @@
     - {name: Africa, qid: Q15}
     - {name: Asia, qid: Q48}
     - {name: Europe, qid: Q46}
+    - {name: North America, qid: Q49}
   body: |
     ?item wdt:P31 wd:Q6256 ; wdt:P30 wd:{qid} .
     FILTER NOT EXISTS { ?item wdt:P576 ?ended }
@@ -338,6 +628,10 @@
     - {name: Steven Spielberg, qid: Q8877}
     - {name: Alfred Hitchcock, qid: Q7374}
     - {name: Stanley Kubrick, qid: Q2001}
+    - {name: Tim Burton, qid: Q56008}
+    - {name: Ridley Scott, qid: Q56005}
+    - {name: Woody Allen, qid: Q25089}
+    - {name: Francis Ford Coppola, qid: Q56094}
   body: |
     ?item wdt:P57 wd:{qid} ; wdt:P31 wd:Q11424 .
 
@@ -396,3 +690,288 @@
   min_sitelinks: 15
   body: |
     ?item wdt:P50 wd:Q692 ; wdt:P7937 wd:Q25379 .
+
+- id: rivers-in
+  group: general
+  category: geography
+  text: Name a river in {name}
+  min_sitelinks: 15
+  params:
+    - {name: Germany, qid: Q183}
+    - {name: France, qid: Q142}
+    - {name: Russia, qid: Q159}
+    - {name: the United States, qid: Q30}
+    - {name: China, qid: Q148}
+    - {name: India, qid: Q668}
+    - {name: Brazil, qid: Q155}
+    - {name: Romania, qid: Q218}
+    - {name: the United Kingdom, qid: Q145}
+    - {name: Italy, qid: Q38}
+  body: |
+    ?item wdt:P31 wd:Q4022 ; wdt:P17 wd:{qid} .
+
+- id: lakes-in
+  group: general
+  category: geography
+  text: Name a lake in {name}
+  min_sitelinks: 10
+  params:
+    - {name: Canada, qid: Q16}
+    - {name: the United States, qid: Q30}
+    - {name: Finland, qid: Q33}
+    - {name: Switzerland, qid: Q39}
+    - {name: Italy, qid: Q38}
+    - {name: Russia, qid: Q159}
+    - {name: Sweden, qid: Q34}
+  body: |
+    ?item wdt:P31 wd:Q23397 ; wdt:P17 wd:{qid} .
+
+- id: islands-of
+  group: general
+  category: geography
+  text: Name an island of {name}
+  min_sitelinks: 15
+  params:
+    - {name: Greece, qid: Q41}
+    - {name: Italy, qid: Q38}
+    - {name: Japan, qid: Q17}
+    - {name: Indonesia, qid: Q252}
+    - {name: the Philippines, qid: Q928}
+    - {name: the United Kingdom, qid: Q145}
+    - {name: Croatia, qid: Q224}
+    - {name: Canada, qid: Q16}
+    - {name: Spain, qid: Q29}
+    - {name: Denmark, qid: Q35}
+  body: |
+    ?item wdt:P31 wd:Q23442 ; wdt:P17 wd:{qid} .
+
+- id: capitals-in
+  group: general
+  category: geography
+  text: Name a capital city in {name}
+  min_sitelinks: 1
+  params:
+    - {name: Asia, qid: Q48}
+    - {name: Africa, qid: Q15}
+    - {name: South America, qid: Q18}
+    - {name: North America, qid: Q49}
+  body: |
+    ?country wdt:P31 wd:Q6256 ; wdt:P30 wd:{qid} ; wdt:P36 ?item .
+    FILTER NOT EXISTS { ?country wdt:P576 ?ended }
+
+- id: heritage-sites-in
+  group: general
+  category: geography
+  text: Name a UNESCO World Heritage Site in {name}
+  min_sitelinks: 15
+  params:
+    - {name: Italy, qid: Q38}
+    - {name: Spain, qid: Q29}
+    - {name: France, qid: Q142}
+    - {name: Germany, qid: Q183}
+    - {name: China, qid: Q148}
+    - {name: India, qid: Q668}
+    - {name: Mexico, qid: Q96}
+    - {name: the United Kingdom, qid: Q145}
+    - {name: Russia, qid: Q159}
+    - {name: Japan, qid: Q17}
+  body: |
+    ?item wdt:P1435 wd:Q9259 ; wdt:P17 wd:{qid} .
+
+- id: football-clubs-from
+  group: general
+  category: sport
+  text: Name a football club from {name}
+  min_sitelinks: 20
+  params:
+    - {name: the United Kingdom, qid: Q145}
+    - {name: Spain, qid: Q29}
+    - {name: Italy, qid: Q38}
+    - {name: Germany, qid: Q183}
+    - {name: France, qid: Q142}
+    - {name: Brazil, qid: Q155}
+    - {name: the Netherlands, qid: Q55}
+    - {name: Portugal, qid: Q45}
+    - {name: Argentina, qid: Q414}
+    - {name: Romania, qid: Q218}
+  body: |
+    ?item wdt:P31 wd:Q476028 ; wdt:P17 wd:{qid} .
+
+- id: songs-by
+  group: general
+  category: music
+  text: Name a song by {name}
+  min_sitelinks: 8
+  params:
+    - {name: Queen, qid: Q15862}
+    - {name: Michael Jackson, qid: Q2831}
+    - {name: Madonna, qid: Q1744}
+    - {name: Elvis Presley, qid: Q303}
+    - {name: Taylor Swift, qid: Q26876}
+    - {name: The Rolling Stones, qid: Q11036}
+    - {name: Beyoncé, qid: Q36153}
+    - {name: Elton John, qid: Q2808}
+  body: |
+    VALUES ?kind { wd:Q7366 wd:Q134556 }
+    ?item wdt:P175 wd:{qid} ; wdt:P31 ?kind .
+
+- id: books-by
+  group: general
+  category: literature
+  text: Name a book by {name}
+  min_sitelinks: 8
+  params:
+    - {name: Stephen King, qid: Q39829}
+    - {name: Agatha Christie, qid: Q35064}
+    - {name: Charles Dickens, qid: Q5686}
+    - {name: Jules Verne, qid: Q33977}
+    - {name: Terry Pratchett, qid: Q46248}
+    - {name: Leo Tolstoy, qid: Q7243}
+    - {name: Mark Twain, qid: Q7245}
+    - {name: Fyodor Dostoevsky, qid: Q991}
+  body: |
+    ?item wdt:P50 wd:{qid} ; wdt:P31 wd:Q7725634 .
+
+- id: characters-from
+  group: general
+  category: culture
+  text: Name a character from {name}
+  min_sitelinks: 5
+  params:
+    - {name: The Simpsons, qid: Q886}
+    - {name: Harry Potter, qid: Q8337}
+    - {name: Star Wars, qid: Q462}
+    - {name: Game of Thrones, qid: Q23572}
+    - {name: The Lord of the Rings, qid: Q15228}
+    - {name: Pokémon, qid: Q864}
+    - {name: the Marvel Cinematic Universe, qid: Q642878}
+  body: |
+    { ?item wdt:P1441 wd:{qid} } UNION { ?item wdt:P1080 wd:{qid} }
+    ?item wdt:P31/wdt:P279* wd:Q95074 .
+
+- id: office-holders
+  group: general
+  category: history
+  text: Name a {name}
+  min_sitelinks: 1
+  params:
+    - {name: US president, qid: Q11696}
+    - {name: British prime minister, qid: Q14211}
+    - {name: Roman emperor, qid: Q842606}
+    - {name: pope, qid: Q19546}
+    - {name: President of France, qid: Q191954}
+    - {name: Canadian prime minister, qid: Q839078}
+  body: |
+    ?item wdt:P39 wd:{qid} ; wdt:P31 wd:Q5 .
+
+- id: dishes-of
+  group: general
+  category: food
+  text: Name a dish from {name}
+  min_sitelinks: 10
+  params:
+    - {name: Italian cuisine, qid: Q192786}
+    - {name: French cuisine, qid: Q6661}
+    - {name: Japanese cuisine, qid: Q234138}
+    - {name: Mexican cuisine, qid: Q207965}
+    - {name: Indian cuisine, qid: Q192087}
+    - {name: Chinese cuisine, qid: Q10876842}
+    - {name: Spanish cuisine, qid: Q622512}
+    - {name: Turkish cuisine, qid: Q654493}
+    - {name: Thai cuisine, qid: Q841984}
+  body: |
+    ?item wdt:P2012 wd:{qid} .
+
+- id: films-from-studio
+  group: general
+  category: film
+  text: Name a film made by {name}
+  min_sitelinks: 10
+  params:
+    - {name: Pixar, qid: Q127552}
+    - {name: Walt Disney Animation Studios, qid: Q1047410}
+    - {name: DreamWorks Animation, qid: Q500088}
+  body: |
+    VALUES ?kind { wd:Q11424 wd:Q202866 }
+    ?item wdt:P272 wd:{qid} ; wdt:P31 ?kind .
+
+- id: greek-gods
+  group: general
+  category: culture
+  text: Name a Greek god or goddess
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q22989102 .
+
+- id: cat-breeds
+  group: general
+  category: animals
+  text: Name a cat breed
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31 wd:Q43577 .
+
+- id: horse-breeds
+  group: general
+  category: animals
+  text: Name a horse breed
+  min_sitelinks: 20
+  body: |
+    ?item wdt:P31 wd:Q1160573 .
+
+- id: video-games
+  group: general
+  category: culture
+  text: Name a video game
+  min_sitelinks: 70
+  body: |
+    ?item wdt:P31 wd:Q7889 .
+
+- id: airlines
+  group: general
+  category: travel
+  text: Name an airline
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31 wd:Q46970 .
+
+- id: music-genres
+  group: general
+  category: music
+  text: Name a music genre
+  min_sitelinks: 60
+  body: |
+    ?item wdt:P31 wd:Q188451 .
+
+- id: fruits
+  group: general
+  category: food
+  text: Name a fruit
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P279 wd:Q3314483 .
+
+- id: vegetables
+  group: general
+  category: food
+  text: Name a vegetable
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P279 wd:Q11004 .
+
+- id: spices
+  group: general
+  category: food
+  text: Name a herb or spice
+  min_sitelinks: 40
+  body: |
+    VALUES ?kind { wd:Q42527 wd:Q207123 }
+    ?item wdt:P31|wdt:P279 ?kind .
+
+- id: card-games
+  group: general
+  category: games
+  text: Name a card game
+  min_sitelinks: 15
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q142714 .

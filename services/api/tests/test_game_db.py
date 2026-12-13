@@ -342,3 +342,44 @@ async def test_finishing_the_survey_keeps_keepsakes(
         {"keepsake_id": "shared", "step": 0}
     ]
     assert (await client.post("/api/runs/today/shared")).json() == []
+
+
+async def test_priors_blend_simulated_players_and_rerun_from_wikidata(
+    maker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sqlalchemy import select
+
+    from app import priors
+    from app.settings import get_settings
+
+    await seed_today(maker)
+    calls: list[str] = []
+
+    async def fake_simulate(client: Any, settings: Any, text: str) -> Any:
+        calls.append(text)
+        return ["Callisto"] * 150 + ["Europa"] * 50, {"fake"}
+
+    monkeypatch.setattr(priors, "simulate", fake_simulate)
+    async with maker() as db:
+        day = (await db.execute(select(Day))).scalar_one()
+        await priors.sample_day(db, None, get_settings(), day, write=True, position=1)
+        await priors.sample_day(db, None, get_settings(), day, write=True, position=1)
+        prompt = (
+            await db.execute(select(Prompt).where(Prompt.position == 1))
+        ).scalar_one()
+        rows = {
+            a.canonical: a
+            for a in (
+                await db.execute(select(Answer).where(Answer.prompt_id == prompt.id))
+            )
+            .scalars()
+            .all()
+        }
+    assert prompt.priors_sampled == 200
+    callisto = rows["Callisto"]
+    # Blended from the Wikidata prior, which is kept: (150 + 20·w) / (200 + 20).
+    assert callisto.wiki_p is not None
+    assert callisto.prior_p == pytest.approx((150 + 20 * callisto.wiki_p) / 220)
+    # Run twice, blended once: the second run started again from wiki_p.
+    assert len(calls) == 2
+    assert sum(a.prior_p for a in rows.values()) == pytest.approx(1.0)

@@ -10,7 +10,6 @@ See the Keepsake model in app/models.py.
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-
 from alembic import op
 
 revision: str = "0002"
@@ -32,10 +31,16 @@ def upgrade() -> None:
         sa.Column("seen_at", TIMESTAMPTZ, nullable=True),
         sa.CheckConstraint("step >= 0", name=op.f("ck_keepsakes_step")),
         sa.ForeignKeyConstraint(
-            ["day_id"], ["days.id"], name=op.f("fk_keepsakes_day_id_days"), ondelete="SET NULL"
+            ["day_id"],
+            ["days.id"],
+            name=op.f("fk_keepsakes_day_id_days"),
+            ondelete="SET NULL",
         ),
         sa.ForeignKeyConstraint(
-            ["user_id"], ["users.id"], name=op.f("fk_keepsakes_user_id_users"), ondelete="CASCADE"
+            ["user_id"],
+            ["users.id"],
+            name=op.f("fk_keepsakes_user_id_users"),
+            ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("user_id", "keepsake_id", name=op.f("pk_keepsakes")),
     )

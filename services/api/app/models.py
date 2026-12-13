@@ -108,6 +108,8 @@ class Prompt(Base):
     category: Mapped[str] = mapped_column(Text)
     # Which template in the prompt bank produced it, for the repeat cooldown.
     template_id: Mapped[str | None] = mapped_column(Text, index=True)
+    # Simulated answers blended into its answers' priors; 0 until the priors step has run.
+    priors_sampled: Mapped[int] = mapped_column(Integer, server_default="0")
     source: Mapped[str] = mapped_column(Text, server_default="template")
     status: Mapped[str] = mapped_column(Text, server_default="draft")
 
@@ -121,12 +123,19 @@ class Answer(Base):
             "prompt_id", "canonical", name="uq_answers_prompt_id_canonical"
         ),
         CheckConstraint("prior_p >= 0 AND prior_p <= 1", name="prior_p"),
+        CheckConstraint(
+            "wiki_p IS NULL OR (wiki_p >= 0 AND wiki_p <= 1)", name="wiki_p"
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     prompt_id: Mapped[int] = mapped_column(ForeignKey("prompts.id", ondelete="CASCADE"))
     canonical: Mapped[str] = mapped_column(Text)
+    # What scoring uses: the Wikidata prior blended with simulated players (app/priors.py).
     prior_p: Mapped[float] = mapped_column(Double, server_default="0")
+    # The Wikidata prior alone, kept so the blend can be redone. NULL on answers built before
+    # migration 0004, where prior_p is still that prior.
+    wiki_p: Mapped[float | None] = mapped_column(Double)
     wikidata_qid: Mapped[str | None] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
 
