@@ -145,7 +145,8 @@ async def test_answer_scores_and_locks(
     clock.t += timedelta(seconds=5)
     r = await client.post(
         "/api/runs/today/answer",
-        json={"prompt_id": target["prompt_id"], "text": "Calisto"},
+        # Final, so the misspelling counts without being asked about.
+        json={"prompt_id": target["prompt_id"], "text": "Calisto", "final": True},
     )
     body = r.json()
     assert {k: body[k] for k in ("status", "tier", "points", "answer", "reason")} == {
@@ -246,6 +247,21 @@ async def test_an_answer_that_does_not_land_can_be_retried(
     clock.t += timedelta(seconds=3)
     second = await answer(client, target["prompt_id"], "Europa")
     assert (second["status"], second["tier"]) == ("accepted", "orbit")
+
+
+async def test_a_misspelt_answer_is_asked_about_first(
+    client: httpx.AsyncClient, maker: Any, clock: Clock
+) -> None:
+    await seed_today(maker)
+    target = (await client.post("/api/runs/today/next")).json()
+    asked = await answer(client, target["prompt_id"], "Calisto")
+    assert (asked["status"], asked["reason"], asked["suggestion"]) == (
+        "retry",
+        "unsure",
+        "Callisto",
+    )
+    sent = await answer(client, target["prompt_id"], asked["suggestion"])
+    assert (sent["status"], sent["answer"]) == ("accepted", "Callisto")
 
 
 async def test_a_near_miss_gets_one_suggestion(

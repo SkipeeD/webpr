@@ -48,7 +48,7 @@ export type Scored = {
   points: number;
   distance_ly: number;
   answer: string | null;
-  reason: "matched" | "late" | "empty" | "unknown" | "ambiguous";
+  reason: "matched" | "late" | "empty" | "unknown" | "ambiguous" | "unsure";
   share: number | null;
   most_common: { answer: string; share: number }[];
   suggestion: string | null;
@@ -195,7 +195,9 @@ export function retryNotice(scored: Scored): {
   const text =
     scored.reason === "ambiguous"
       ? "Too close to call between two answers. Be more precise."
-      : "Didn't land. Try another.";
+      : scored.reason === "unsure"
+        ? "Not quite written like that."
+        : "Didn't land. Try another.";
   return { text, suggestion: scored.suggestion };
 }
 

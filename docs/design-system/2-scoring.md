@@ -7,7 +7,7 @@ The rules the server enforces. The scoring math lives in `packages/common-py/sco
 - One survey per Romanian day (`Europe/Bucharest`), the same 7 targets for everyone, released at 00:00 Romanian time (22:00 UTC in winter, 21:00 UTC in summer).
 - One scored run per player per day. Guests can play. Signing in keeps the streak across devices.
 - Each target shows only when the player asks for it (`/runs/today/next`), and its timer starts on the server at that moment: **25 seconds**, plus 750ms grace for network delay.
-- One scored answer per target. An answer that matches nothing doesn't count yet: the player sees "Didn't land" (maybe with one "Did you mean …?": the unique answer they started to type, or one just past the typo limit with the same first letter) and can try again until the timer ends. When time runs out, whatever is typed is sent as the final answer; empty, unmatched or late is a miss.
+- One scored answer per target. An answer that matches nothing doesn't count yet: the player sees "Didn't land" (maybe with one "Did you mean …?": the unique answer they started to type, or one just past the typo limit with the same first letter) and can try again until the timer ends. A match that had to be worked out (a typo, a surname or part of a name) does the same: "Did you mean …?" with that answer, and it counts once the player sends it. The final answer counts it without asking. When time runs out, whatever is typed is sent as the final answer; empty, unmatched or late is a miss.
 
 ## Tiers and points (Krillion-style fixed values)
 

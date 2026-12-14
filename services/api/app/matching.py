@@ -39,6 +39,12 @@ class Match:
     kind: MatchKind
     key: str
 
+    @property
+    def guessed(self) -> bool:
+        """The answer was worked out from a slip or a part of the name, so the player is asked
+        before it counts."""
+        return self.kind in ("word", "part", "typo", "word-typo")
+
 
 def max_typos(length: int) -> int:
     """≤1 edit for 4–7 characters, ≤2 for 8+, none under 4."""

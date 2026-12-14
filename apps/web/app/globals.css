@@ -1085,6 +1085,82 @@ body::after {
   }
 }
 
+/* ---------- Stargazing: each life stage keeps moving (design: "Star options") ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .star-idle {
+    will-change: transform;
+  }
+  .star-idle-nebula {
+    animation: star-drift 14s ease-in-out infinite;
+  }
+  .star-idle-redGiant {
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+  .star-idle-supergiant {
+    animation: breathe 3.4s ease-in-out infinite;
+  }
+  .star-idle-critical,
+  .star-idle-supernova {
+    animation: star-pulse 900ms ease-in-out infinite;
+  }
+  .star-idle-scorched {
+    animation: star-shudder 1.8s ease-in-out infinite;
+  }
+  .star-idle-planetary {
+    animation: star-spin 40s linear infinite;
+  }
+  .star-idle-whiteDwarf {
+    animation: star-twinkle 3s ease-in-out infinite;
+  }
+  .star-idle-neutron {
+    animation: star-spin 6s linear infinite;
+  }
+  .star-idle-blackHole {
+    animation: star-sway 7s ease-in-out infinite;
+  }
+  /* The explosion that carries a star into its next stage. */
+  .body-burst {
+    animation: ignite 900ms var(--ease-entrance) both;
+  }
+}
+@keyframes star-drift {
+  50% {
+    transform: rotate(14deg) scale(1.08);
+  }
+}
+@keyframes star-pulse {
+  50% {
+    transform: scale(1.1);
+  }
+}
+@keyframes star-shudder {
+  25% {
+    transform: translate(-3%, 2%) rotate(-4deg);
+  }
+  60% {
+    transform: translate(2%, -2%) rotate(3deg);
+  }
+}
+@keyframes star-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes star-twinkle {
+  50% {
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+}
+@keyframes star-sway {
+  30% {
+    transform: rotate(-9deg) scale(1.05);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+
 @keyframes body-in {
   from {
     opacity: 0;

@@ -75,6 +75,18 @@ describe("stargazingView", () => {
     expect(view.seated[0].star).toMatchObject({ typing: true, text: "Tit" });
   });
 
+  it("says how rare an answer is as soon as it is in", () => {
+    const snapshot = room({
+      turn: 1,
+      answers: [{ playerId: "ann", text: "Titan", tier: "nebula", points: 65 }],
+    });
+    expect(starOf(snapshot, "ann")).toMatchObject({
+      label: "rare · 65",
+      labelTier: "nebula",
+      dots: ["nebula"],
+    });
+  });
+
   it("gives a dot per turn at the reveal, hollow for a missed one", () => {
     const snapshot = room({
       phase: "reveal",
@@ -109,7 +121,7 @@ describe("stargazingView", () => {
       "bo",
     ]);
     expect(starOf(room({ players }), "bo")).toMatchObject({
-      label: "watching",
+      nameOnly: true,
       kind: "whiteDwarf",
     });
   });
