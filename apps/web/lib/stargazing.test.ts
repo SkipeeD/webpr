@@ -11,6 +11,9 @@ const room = (over: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   players: people(3),
   turn: 0,
   answers: [],
+  question: "Name a moon of Saturn",
+  round: 0,
+  rounds: 6,
   typing: "",
   loserId: null,
   endsAt: 1,
@@ -64,9 +67,9 @@ describe("stargazingView", () => {
 
   it("shows each player's latest answer", () => {
     const answers = [
-      { playerId: "ann", text: "Femur" },
-      { playerId: "bo", text: "Skull" },
-      { playerId: "ann", text: "Tibia" },
+      { playerId: "ann", text: "Femur", answerId: 5 },
+      { playerId: "bo", text: "Skull", answerId: 5 },
+      { playerId: "ann", text: "Tibia", answerId: 5 },
     ];
     const view = stargazingView(room({ turn: 2, answers }), "ann", "K7Q2");
     const star = (id: string) =>

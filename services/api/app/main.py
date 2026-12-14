@@ -3,7 +3,7 @@ import secrets
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
-from app import auth, cron, game, keepsakes
+from app import auth, cron, game, keepsakes, rooms
 from app.settings import get_settings
 
 settings = get_settings()
@@ -25,6 +25,7 @@ app.include_router(auth.router)
 app.include_router(keepsakes.router)
 app.include_router(game.router)
 app.include_router(cron.router)
+app.include_router(rooms.router)
 
 
 @app.get("/api/health")

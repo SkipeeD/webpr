@@ -17,6 +17,8 @@ const REFUSED: Record<RejectReason, string> = {
   "not-your-turn": "Not your turn yet",
   empty: "Write something first",
   taken: "Already said. Try another",
+  unknown: "Not on our charts. Try another",
+  unavailable: "Couldn't reach the sky. Try again",
 };
 
 /**
@@ -101,7 +103,9 @@ export function StargazingRoom({ code }: { code: string }) {
                 {code}
               </p>
               <p className="num-xs m-0 leading-9 text-paper-ink-muted">
-                {players.length < 2
+                {room.rejected
+                  ? REFUSED[room.rejected]
+                  : players.length < 2
                   ? "waiting for someone to join"
                   : `${players.length} here · anyone can begin`}
               </p>
