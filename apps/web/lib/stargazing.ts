@@ -82,6 +82,13 @@ export type StargazingView = {
 
 const CLOUD = { kind: "nebula", mass: 1, size: 150 } as const;
 
+/** A question as a headline, its last two words in the accent. */
+function accented(question: string): [string, string] {
+  const words = question.split(" ");
+  const cut = Math.max(1, words.length - 2);
+  return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+}
+
 /** What the sky shows for one moment of the room, from this player's point of view. */
 export function stargazingView(
   room: RoomSnapshot,
@@ -153,8 +160,8 @@ export function stargazingView(
   if (phase === "round") {
     return {
       overline: `${here} — ${answers.length} named`,
-      title: ["Name a bone in the", "human body"],
-      sub: "go round the sky · no repeats",
+      title: accented(room.question ?? ""),
+      sub: `round ${room.round + 1} of ${room.rounds} · no repeats`,
       seated,
     };
   }
