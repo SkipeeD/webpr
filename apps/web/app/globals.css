@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* A window big enough for the stargazing's circle of seats. Also used in plain CSS below. */
+@custom-variant sky-wide (@media (min-width: 80rem) and (min-height: 54rem));
+
 @theme inline {
   --color-sky-0: var(--sky-000);
   --color-sky-1: var(--sky-100);
@@ -236,19 +239,60 @@ body::after {
 }
 
 /* ---------- Multiplayer ---------- */
-/* Players sit in a 2-column grid on phones and in their seats on desktop. */
+/* The circle of seats needs a big window (the `sky-wide` variant). Anything smaller lists the
+   players in rows under the headline, with the action card docked at the bottom. */
 .player-field {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px 16px;
-  padding: 32px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px 2%;
+  padding: 16px 8px 20px;
+}
+/* Three to a row on the narrowest phone, so six players take two rows. */
+.player-star {
+  width: clamp(5.5rem, 31%, 9rem);
 }
 /* Fixed box; the body inside scales to its mass (a transform, never a layout change). */
 .player-body {
-  width: min(var(--box), 38vw);
+  width: min(var(--box), 22vw, 13dvh);
+  min-width: 56px;
   aspect-ratio: 1;
 }
-@media (min-width: 48rem) {
+@media (max-height: 44rem) {
+  .player-body {
+    width: min(var(--box), 18vw, 10dvh);
+    min-width: 44px;
+  }
+  .player-meta {
+    display: none;
+  }
+}
+.sky-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+}
+/* A phone on its side: the card goes beside the players, or it would cover them. */
+@media (orientation: landscape) and (max-height: 35rem) and (min-width: 36rem) {
+  .sky-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    grid-template-rows: auto 1fr;
+  }
+  .sky-screen > header {
+    grid-column: 1 / -1;
+  }
+  .sky-screen .player-field {
+    grid-column: 1;
+  }
+  .sky-screen .sky-dock {
+    grid-column: 2;
+    align-self: end;
+  }
+}
+@media (min-width: 80rem) and (min-height: 54rem) {
   .player-field {
     position: absolute;
     inset: 0;
@@ -262,8 +306,14 @@ body::after {
     top: var(--y);
     transform: translate(-50%, -50%);
   }
+  .player-star {
+    width: max-content;
+  }
   .player-body {
-    width: var(--box);
+    width: min(var(--box), 16cqh);
+  }
+  .sky-dock {
+    position: static;
   }
 }
 
@@ -708,8 +758,8 @@ body::after {
   .body-in {
     animation: body-in 450ms var(--ease-entrance) both;
   }
-  /* The loser spirals into the winning black hole (desktop, where seats are fixed). */
-  @media (min-width: 48rem) {
+  /* The loser spirals into the winning black hole (large windows, where seats are fixed). */
+  @media (min-width: 80rem) and (min-height: 54rem) {
     .player-star.swallowed {
       animation: swallow var(--swallow-ms) var(--ease-move) var(--swallow-delay)
         forwards;

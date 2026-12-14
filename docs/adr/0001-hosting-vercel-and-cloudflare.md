@@ -23,7 +23,7 @@ We are three people with no ops budget, and we want free hosting, no servers to 
   - authenticate with a shared secret in a request header (`API_CRON_SECRET`);
   - are idempotent, with their progress stored in the database, so retries and double calls are harmless;
   - do one bounded step per call and return well within the cron-job.org request timeout and the Vercel function limit. Long work, such as building priors for a day, is split across several calls.
-- **Days are prepared ahead.** The nightly job keeps at least 7 days scheduled in advance, so one failed run never leaves a day without prompts. A second job at 23:00 UTC checks that tomorrow has 7 approved prompts and returns a non-2xx status otherwise, which makes cron-job.org email us.
+- **Days are prepared ahead.** The nightly job keeps at least 7 days scheduled in advance, so one failed run never leaves a day without prompts. A second job at 23:00 Romanian time checks that tomorrow has 7 approved prompts and returns a non-2xx status otherwise, which makes cron-job.org email us.
 - `infra/compose.dev.yml` stays for local development: it gives us Postgres with pgvector, matching production (see ADR 0002).
 
 ## Alternatives
@@ -37,5 +37,5 @@ We are three people with no ops budget, and we want free hosting, no servers to 
 - No long-running background work. Anything slow, such as Wikidata queries, pageviews or LLM calls, must be broken into resumable steps that are triggered by cron.
 - The `worker/` service and the `arq` dependency have no role in production. Settlement and prior building become cron endpoints in `services/api`.
 - Room logic lives in TypeScript (`apps/rooms`), not Python. Shared rules, such as tiers and scoring for multiplayer rounds, must come from the API or be kept in sync deliberately.
-- Cold starts on Vercel and on the database (ADR 0002) add latency to the first request after a quiet period. A cron ping shortly before 00:00 UTC warms both up.
+- Cold starts on Vercel and on the database (ADR 0002) add latency to the first request after a quiet period. A cron ping shortly before 00:00 Romanian time warms both up.
 - `1-engineering.md` must be updated to match: the decisions table, repository layout, real-time, background jobs, infrastructure and CI/CD sections.

@@ -11,6 +11,9 @@
 #                added around it by app/bank/wikidata.py. People need `wdt:P31 wd:Q5` (human),
 #                or fictional characters get in.
 #
+# Occupations use p:P106/ps:P106, not wdt:P106: wdt: returns only the preferred-rank statements,
+# which hid Alan Turing from the mathematicians.
+#
 # Keep bodies cheap: `wdt:P279*` over a big class, or `wdt:P171+` over a taxon tree, times out.
 # Check a new template with a dry run before relying on it:  python -m app.seed --dry-run --days 1
 
@@ -77,7 +80,7 @@
   text: Name an astronaut or cosmonaut
   min_sitelinks: 25
   body: |
-    ?item wdt:P106 wd:Q11631 ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q11631 ; wdt:P31 wd:Q5 .
 
 - id: comets
   group: science
@@ -101,7 +104,7 @@
   text: Name an astronomer
   min_sitelinks: 50
   body: |
-    ?item wdt:P106 wd:Q11063 ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q11063 ; wdt:P31 wd:Q5 .
 
 - id: nobel
   group: science
@@ -121,7 +124,7 @@
   text: Name a mathematician
   min_sitelinks: 70
   body: |
-    ?item wdt:P106 wd:Q170790 ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q170790 ; wdt:P31 wd:Q5 .
 
 - id: diseases
   group: science
@@ -225,7 +228,7 @@
   text: Name a famous scientist
   min_sitelinks: 80
   body: |
-    ?item wdt:P106 wd:Q901 ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q901 ; wdt:P31 wd:Q5 .
 
 - id: mountains-in
   group: science
@@ -296,7 +299,7 @@
     - {name: France, qid: Q142}
     - {name: Germany, qid: Q183}
   body: |
-    ?item wdt:P106 wd:Q11631 ; wdt:P27 wd:{qid} ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q11631 ; wdt:P27 wd:{qid} ; wdt:P31 wd:Q5 .
 
 - id: missions-by
   group: science
@@ -599,7 +602,7 @@
   text: Name a famous painter
   min_sitelinks: 80
   body: |
-    ?item wdt:P106 wd:Q1028181 ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q1028181 ; wdt:P31 wd:Q5 .
 
 - id: composers
   group: general
@@ -607,7 +610,7 @@
   text: Name a classical composer
   min_sitelinks: 70
   body: |
-    ?item wdt:P106 wd:Q36834 ; wdt:P31 wd:Q5 .
+    ?item p:P106/ps:P106 wd:Q36834 ; wdt:P31 wd:Q5 .
     ?item wdt:P569 ?born . FILTER(YEAR(?born) < 1900)
 
 - id: nobel-literature

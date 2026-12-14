@@ -55,14 +55,14 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
 
   return (
     <li
-      className={`player-star flex flex-col items-center gap-1.5 transition-opacity duration-300 ${star.dim ? "opacity-70" : ""} ${eatenBy ? "swallowed" : ""}`}
+      className={`player-star flex min-w-0 flex-col items-center gap-1.5 transition-opacity duration-300 ${star.dim ? "opacity-70" : ""} ${eatenBy ? "swallowed" : ""}`}
       style={vars}
       aria-label={
         eatenBy ? `${seat.name}, swallowed by ${eatenBy.name}` : undefined
       }
     >
       <div
-        className={`flex min-w-24 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-3.5 pt-1.5 pb-1 text-paper-ink ${shadow}`}
+        className={`sky-wide:min-w-24 flex max-w-full min-w-20 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-2 md:px-3.5 pt-1.5 pb-1 text-paper-ink ${shadow}`}
         style={{ transform: `rotate(${seat.tilt}deg)` }}
       >
         <span
@@ -74,7 +74,7 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
         <span
           // One key while typing, so the note doesn't fade again on every keystroke.
           key={star.typing ? "typing" : (star.text ?? "")}
-          className="hand-md swap-in whitespace-nowrap"
+          className="hand-md swap-in max-w-full truncate"
         >
           {star.text || (star.typing ? "" : "·")}
           {star.typing && <span className="caret" aria-hidden="true" />}
@@ -97,11 +97,11 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
       </div>
 
       <span
-        className={`text-base leading-5 font-bold ${seat.you ? "text-accent" : "text-ink"}`}
+        className={`max-w-full truncate text-sm leading-5 font-bold md:text-base ${seat.you ? "text-accent" : "text-ink"}`}
       >
         {seat.name}
       </span>
-      <span key={meta} className={`num-xs swap-in text-center ${META[tone]}`}>
+      <span key={meta} className={`player-meta num-xs swap-in text-center ${META[tone]}`}>
         {meta}
       </span>
     </li>

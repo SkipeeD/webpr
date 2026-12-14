@@ -33,7 +33,7 @@ export function StargazingScreen({
 }: Props) {
   const [before, accent, after] = title;
   return (
-    <main className="relative min-h-dvh overflow-hidden bg-sky-0 text-ink md:h-dvh md:min-h-[760px]">
+    <main className="sky-screen sky-wide:block sky-wide:h-dvh sky-wide:overflow-hidden relative flex min-h-dvh flex-col overflow-x-clip bg-sky-0 text-ink">
       <StarrySky glow={glow} />
       {rings && (
         <ShockRings key={`rings-${phaseKey}`} kind={rings} at={ringsAt} />
@@ -42,7 +42,7 @@ export function StargazingScreen({
       <header
         key={`headline-${phaseKey}`}
         aria-live="polite"
-        className="swap-in relative z-10 mx-auto flex w-190 max-w-[calc(100%-32px)] flex-col gap-1.5 pt-7 text-center"
+        className="swap-in relative z-10 mx-auto flex w-190 max-w-[calc(100%-32px)] flex-col gap-1.5 pt-5 text-center md:pt-7"
       >
         <Overline>{overline}</Overline>
         <h1 className="display-md m-0">

@@ -11,7 +11,7 @@ The API runs as Vercel serverless functions (ADR 0001). The data model in `1-eng
 - vector search with pgvector, for answer embeddings;
 - live answer counts, a daily leaderboard and per-run deadlines, which were planned for Redis.
 
-The database must be free while we build and test, must work with short-lived serverless connections, and must handle a traffic spike at 00:00 UTC followed by long quiet periods. We already use SQLAlchemy 2 (async) with asyncpg and Alembic, and local development runs `pgvector/pgvector:pg16`.
+The database must be free while we build and test, must work with short-lived serverless connections, and must handle a traffic spike at 00:00 Romanian time followed by long quiet periods. We already use SQLAlchemy 2 (async) with asyncpg and Alembic, and local development runs `pgvector/pgvector:pg16`.
 
 ## Decision
 
@@ -36,7 +36,7 @@ The database must be free while we build and test, must work with short-lived se
 | `room:{code}` and pub/sub | Cloudflare Durable Objects (ADR 0001) |
 | `rl:…` rate limits | none at first. Add when needed. |
 
-We will add **Upstash Redis** (serverless, has a free tier) when one of these becomes true: rate limiting is needed, leaderboard queries get slow, or counter updates cause lock contention at 00:00 UTC.
+We will add **Upstash Redis** (serverless, has a free tier) when one of these becomes true: rate limiting is needed, leaderboard queries get slow, or counter updates cause lock contention at 00:00 Romanian time.
 
 ## Alternatives
 
@@ -49,7 +49,7 @@ We will add **Upstash Redis** (serverless, has a free tier) when one of these be
 ## Consequences
 
 - The free tier has limited storage (about 0.5 GB per project at the time of writing) and limited monthly compute time. That is plenty for game data. Embeddings are the largest table, so store one per answer, never per submission. Check usage monthly, and check the current limits on Neon's pricing page before relying on them.
-- Neon scales to zero when idle. The first query afterwards takes a few hundred ms extra, so a cron ping to `/api/health` (which touches the database) at 23:58 UTC warms it up before the daily rush.
+- Neon scales to zero when idle. The first query afterwards takes a few hundred ms extra, so a cron ping to `/api/health` (which touches the database) at 23:58 Romanian time warms it up before the daily rush.
 - Scoring reads live counts from Postgres. Under heavy concurrent answering on one prompt, the row updates on `answer_counts` can contend. If that shows up in load tests (`tools/sim`), it is the first trigger for adding Redis.
 - `services/api/requirements.txt` drops `arq`, `redis` and `hiredis` until Redis comes back.
 - `services/api/.env.example` lists `API_DATABASE_URL` and `API_DATABASE_URL_DIRECT` (and `API_CRON_SECRET` once the cron endpoints exist).

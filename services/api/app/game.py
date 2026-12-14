@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import auth
 from app.awards import KeptOut, award_night, keep
+from app.days import survey_date
 from app.db import get_session
 from app.matching import match, suggest
 from app.models import (
@@ -49,7 +50,7 @@ def now() -> datetime:
 
 
 def today() -> date:
-    return now().date()
+    return survey_date(now())
 
 
 # ---- Responses ----------------------------------------------------------------------------

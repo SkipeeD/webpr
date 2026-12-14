@@ -11,13 +11,26 @@ from rapidfuzz.distance import DamerauLevenshtein
 
 from app.normalise import normalise
 
-MatchKind = Literal["exact", "word", "typo", "ambiguous", "none", "empty"]
+MatchKind = Literal[
+    "exact",
+    "spacing",
+    "word",
+    "part",
+    "typo",
+    "word-typo",
+    "ambiguous",
+    "none",
+    "empty",
+]
 
 # A whole word of one answer counts as that answer ("Einstein"), from this length up.
 MIN_WORD = 4
 # Suggestions ("did you mean …?") reach one edit further than automatic typo matching, and
 # complete a unique start of an answer from this length up.
 MIN_PREFIX = 4
+# A misspelt surname ("Shakespear") counts from this length up. Shorter words are too often one
+# letter apart while being different names.
+MIN_TYPO_WORD = 6
 
 
 @dataclass(frozen=True)
@@ -46,11 +59,27 @@ def match(typed: str, aliases: Mapping[str, int]) -> Match:
     if exact is not None:
         return Match(exact, "exact", key)
 
+    # The same letters, spaced differently: "spiderman" for "Spider-Man".
+    squashed = key.replace(" ", "")
+    owners = {i for alias, i in aliases.items() if alias.replace(" ", "") == squashed}
+    if len(owners) == 1:
+        return Match(next(iter(owners)), "spacing", key)
+
     # A surname or other single word that belongs to exactly one answer: "Einstein".
     if len(key) >= MIN_WORD and " " not in key:
         owners = {i for alias, i in aliases.items() if key in alias.split()}
         if len(owners) == 1:
             return Match(next(iter(owners)), "word", key)
+
+    # Several words from the start or the end of exactly one answer: "da Vinci", "van Gogh".
+    if len(key) >= MIN_WORD and any(len(w) >= MIN_WORD for w in key.split()[1:]):
+        owners = {
+            i
+            for alias, i in aliases.items()
+            if alias.startswith(f"{key} ") or alias.endswith(f" {key}")
+        }
+        if len(owners) == 1:
+            return Match(next(iter(owners)), "part", key)
 
     limit = max_typos(len(key))
     if limit == 0:
@@ -69,6 +98,21 @@ def match(typed: str, aliases: Mapping[str, int]) -> Match:
     if len(best) > 1:
         # Austria / Australia: two valid answers in range, so never guess.
         return Match(None, "ambiguous", key)
+
+    # One slip in one word of a name: "Shakespear", "Einstien".
+    if len(key) >= MIN_TYPO_WORD and " " not in key:
+        owners = {
+            i
+            for alias, i in aliases.items()
+            for word in alias.split()
+            if len(word) >= MIN_TYPO_WORD
+            and word[0] == key[0]
+            and DamerauLevenshtein.distance(key, word, score_cutoff=1) <= 1
+        }
+        if len(owners) == 1:
+            return Match(next(iter(owners)), "word-typo", key)
+        if owners:
+            return Match(None, "ambiguous", key)
     return Match(None, "none", key)
 
 
@@ -86,11 +130,14 @@ def suggest(typed: str, aliases: Mapping[str, int]) -> int | None:
         return next(iter(starts))
     if starts:
         return None
+    # One edit looser than matching, so hold it to the same first letter: without that "thales"
+    # is offered "rhazes", another person altogether.
     limit = max_typos(len(key)) + 1
     near = {
         i
         for alias, i in aliases.items()
-        if abs(len(alias) - len(key)) <= limit
+        if alias[:1] == key[:1]
+        and abs(len(alias) - len(key)) <= limit
         and DamerauLevenshtein.distance(key, alias, score_cutoff=limit) <= limit
     }
     return next(iter(near)) if len(near) == 1 else None

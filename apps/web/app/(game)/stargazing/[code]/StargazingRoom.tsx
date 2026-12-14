@@ -89,15 +89,15 @@ export function StargazingRoom({ code }: { code: string }) {
         </ul>
       }
     >
-      <div key={`card-${phase}`} className="swap-in">
+      <div key={`card-${phase}`} className="sky-dock swap-in">
         {phase === "lobby" && (
-          <div className="relative z-10 px-4 pb-10 md:absolute md:bottom-9 md:left-10 md:p-0">
+          <div className="sky-wide:absolute sky-wide:bottom-9 sky-wide:left-10 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
             <LogbookCard
               tilt={-1.5}
-              className="flex w-85 max-w-full flex-col gap-1.5 px-6 pt-5 pb-5 [--rule:36px]"
+              className="flex w-85 max-w-full flex-col gap-1 px-5 pt-4 pb-4 [--rule:36px] md:gap-1.5 md:px-6 md:pt-5 md:pb-5"
             >
               <p className="label m-0 text-paper-label">Stargazing code</p>
-              <p className="m-0 font-serif text-[56px] leading-[56px] tracking-[0.08em]">
+              <p className="m-0 font-serif text-[40px] leading-10 tracking-[0.08em] md:text-[56px] md:leading-[56px]">
                 {code}
               </p>
               <p className="num-xs m-0 leading-9 text-paper-ink-muted">
@@ -126,7 +126,7 @@ export function StargazingRoom({ code }: { code: string }) {
         )}
 
         {phase === "round" && (
-          <div className="relative z-10 flex justify-end px-4 pb-10 md:absolute md:right-10 md:bottom-9 md:p-0">
+          <div className="sky-wide:absolute sky-wide:right-10 sky-wide:bottom-9 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
             {room.myTurn ? (
               // Keyed by the answer count: a new turn starts with an empty box and a fresh clock,
               // while a refused answer keeps what was typed.
@@ -160,8 +160,8 @@ export function StargazingRoom({ code }: { code: string }) {
         )}
 
         {phase === "reveal" && (
-          <div className="relative z-10 px-4 pb-10 md:absolute md:bottom-7 md:left-1/2 md:w-190 md:-translate-x-1/2 md:p-0">
-            <div className="num-sm shadow-paper flex flex-wrap justify-between gap-x-6 gap-y-2 border border-sky-1 bg-paper px-6 py-3.5 text-paper-ink">
+          <div className="sky-wide:absolute sky-wide:bottom-7 sky-wide:left-1/2 sky-wide:w-190 sky-wide:-translate-x-1/2 sky-wide:p-0 relative z-10 mx-auto w-full max-w-190 px-3 pb-3">
+            <div className="num-sm shadow-paper flex flex-wrap justify-between gap-x-6 gap-y-2 border border-sky-1 bg-paper max-h-[28dvh] overflow-y-auto px-4 py-3 text-paper-ink md:px-6 md:py-3.5">
               <span>
                 <strong className="font-medium text-paper-accent">
                   Out of time
@@ -176,7 +176,7 @@ export function StargazingRoom({ code }: { code: string }) {
         )}
 
         {phase === "merger" && (
-          <div className="relative z-10 px-4 pb-10 md:absolute md:right-10 md:bottom-9 md:p-0">
+          <div className="sky-wide:absolute sky-wide:right-10 sky-wide:bottom-9 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
             <LogbookCard
               tilt={1.5}
               className="flex w-85 max-w-full flex-col gap-2 px-6 pt-5 pb-5"
@@ -285,7 +285,7 @@ function Notice({
       title={["Every star begins as", "a cloud"]}
       field={null}
     >
-      <div className="relative z-10 flex justify-center px-4 pb-10 text-ink md:absolute md:bottom-9 md:left-1/2 md:-translate-x-1/2 md:p-0">
+      <div className="sky-dock sky-wide:absolute sky-wide:bottom-9 sky-wide:left-1/2 sky-wide:-translate-x-1/2 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-6 text-ink">
         {children}
       </div>
     </StargazingScreen>

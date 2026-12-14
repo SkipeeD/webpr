@@ -355,7 +355,7 @@ async def test_priors_blend_simulated_players_and_rerun_from_wikidata(
     await seed_today(maker)
     calls: list[str] = []
 
-    async def fake_simulate(client: Any, settings: Any, text: str) -> Any:
+    async def fake_simulate(client: Any, settings: Any, text: str, pause_s=0) -> Any:
         calls.append(text)
         return ["Callisto"] * 150 + ["Europa"] * 50, {"fake"}
 

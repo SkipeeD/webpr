@@ -31,7 +31,7 @@ export type StarState = {
 /** Places around the sky in clockwise order, starting with the viewer at the bottom. */
 const SLOTS = [
   { x: 50, y: 58, tilt: -1.5 },
-  { x: 26, y: 80, tilt: 1 },
+  { x: 35, y: 80, tilt: 1 },
   { x: 16, y: 50, tilt: 1 },
   { x: 31, y: 34, tilt: -1 },
   { x: 69, y: 34, tilt: 1.5 },

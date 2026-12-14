@@ -54,7 +54,7 @@ WebSocket messages follow the same rule: Pydantic on the server, a matching Zod 
 - Code merged, CI green, deployed to prod.
 - UI matches this design system (tokens, components, copy vocabulary), works with keyboard only, and respects reduced motion.
 - New config documented in `.env.example`. New decisions documented as an ADR.
-- Metrics or logs exist for anything that can fail at 00:00 UTC.
+- Metrics or logs exist for anything that can fail at 00:00 Romanian time.
 
 ## Decisions (ADRs)
 

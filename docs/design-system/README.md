@@ -16,7 +16,7 @@ Rule zero: **never hard-code a colour, size or font.** Use the tokens (CSS varia
 
 ## The game in one paragraph
 
-Every day at 00:00 UTC, all players get the same **seven prompts** ("Name a country in South America"). Each prompt has a **25-second** server-side timer and accepts one typed answer. Every accepted answer falls into one of six **rarity tiers**. Each tier is worth fixed points, and each point adds 20 million light-years to the player's survey. A perfect day reaches 14 billion light-years, roughly the edge of the observable universe. Full rules: *Game & scoring rules*.
+Every day at 00:00 Romanian time, all players get the same **seven prompts** ("Name a country in South America"). Each prompt has a **25-second** server-side timer and accepts one typed answer. Every accepted answer falls into one of six **rarity tiers**. Each tier is worth fixed points, and each point adds 20 million light-years to the player's survey. A perfect day reaches 14 billion light-years, roughly the edge of the observable universe. Full rules: *Game & scoring rules*.
 
 ## The tier scale
 

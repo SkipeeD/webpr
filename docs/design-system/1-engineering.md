@@ -166,9 +166,9 @@ browser ──POST /runs/today/answer──▶ api
 
 1. **T-7 days:** editors schedule the day in admin. The prior builder computes `prior_p` for every valid answer.
 2. **T-1 hour:** lock check. Fail loudly if a day has fewer than 7 approved prompts.
-3. **00:00 UTC:** day goes `live`.
+3. **00:00 Europe/Bucharest:** day goes `live`.
 4. **Through the day:** counts accumulate in Redis. Moderation resolves pending answers.
-5. **00:05 UTC next day:** settlement. Copy counts to Postgres, finalise streaks, write the difficulty report, set status `settled`.
+5. **00:05 Europe/Bucharest next day:** settlement. Copy counts to Postgres, finalise streaks, write the difficulty report, set status `settled`.
 
 ## Infrastructure
 
