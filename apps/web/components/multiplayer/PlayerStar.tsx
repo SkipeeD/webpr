@@ -85,7 +85,8 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
     >
       <div
         // Kept in place when empty, so this star stays level with the others.
-        className={`sky-wide:min-w-24 sky-wide:max-w-52 flex max-w-full min-w-20 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-2 pt-1.5 pb-1 text-center text-paper-ink md:px-3.5 ${shadow} ${star.nameOnly ? "invisible" : ""}`}
+        key={star.note ? `${star.note}-${star.text}` : "note"}
+        className={`${star.note ? `note-${star.note}` : ""} sky-wide:min-w-24 sky-wide:max-w-52 relative z-10 flex max-w-full min-w-20 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-2 pt-1.5 pb-1 text-center text-paper-ink md:px-3.5 ${shadow} ${star.nameOnly ? "invisible" : ""}`}
         style={{ transform: `rotate(${seat.tilt}deg)` }}
       >
         <span
@@ -97,7 +98,12 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
         <span
           // One key while typing, so the note doesn't fade again on every keystroke.
           key={star.typing ? "typing" : `text-${star.text ?? ""}`}
-          className="hand-md swap-in max-w-full leading-6 break-words"
+          className={`hand-md swap-in max-w-full leading-6 break-words ${
+            // A long word would break in two in a phone's narrow column.
+            star.text?.split(" ").some((word) => word.length > 7)
+              ? "max-sm:text-lg!"
+              : ""
+          }`}
         >
           {star.text || (star.typing ? "" : "·")}
           {star.typing && <span className="caret" aria-hidden="true" />}
@@ -115,8 +121,22 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
           {star.inBlast && (
             <span className="absolute -inset-[6%] rounded-full border-[1.5px] border-dashed border-accent" />
           )}
-          <LifeStage kind={star.kind} mass={star.mass} />
+          <LifeStage kind={star.kind} mass={star.mass} fx={star.fx} />
+          {star.fx === "hit" && (
+            <>
+              <span aria-hidden="true" className="sky-shell" />
+              <span aria-hidden="true" className="sky-shell sky-shell-late" />
+            </>
+          )}
         </div>
+        {star.fx === "hit" && (
+          <span
+            aria-hidden="true"
+            className="sky-minus num-sm pointer-events-none absolute top-[10%] left-1/2 text-xl whitespace-nowrap text-accent opacity-0"
+          >
+            −1 life
+          </span>
+        )}
       </div>
 
       <span
@@ -163,7 +183,15 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
 }
 
 /** The star's body. A new life stage grows in while the old one fades out beneath it. */
-function LifeStage({ kind, mass }: { kind: BodyKind; mass: number }) {
+function LifeStage({
+  kind,
+  mass,
+  fx,
+}: {
+  kind: BodyKind;
+  mass: number;
+  fx: StarState["fx"];
+}) {
   const [shown, setShown] = useState({ kind, mass });
   const [leaving, setLeaving] = useState<typeof shown | null>(null);
 
@@ -187,12 +215,12 @@ function LifeStage({ kind, mass }: { kind: BodyKind; mass: number }) {
           <CelestialBody kind={leaving.kind} mass={leaving.mass} />
         </div>
       )}
-      <div
-        key={kind}
-        className={`${kind === "supernova" ? "body-burst" : "body-in"} absolute inset-0`}
-      >
-        {/* The idle motion moves the drawn star as one layer, so its noise isn't redrawn. */}
-        <div className={`star-idle star-idle-${kind} size-full`}>
+      <div key={kind} className="body-in absolute inset-0">
+        {/* A layer of its own for the motion, so the star's noise isn't drawn again. */}
+        <div
+          key={fx ?? "idle"}
+          className={`${fx ? `star-${fx}` : "star-breathe"} size-full`}
+        >
           <CelestialBody kind={kind} mass={mass} />
         </div>
       </div>

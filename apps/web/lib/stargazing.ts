@@ -28,6 +28,12 @@ export type StarState = {
   swallowedBy?: string;
   /** Lives left, shown as hearts. */
   lives?: number;
+  /** What the star does at this moment, on top of its slow breathing. */
+  fx?: "critical" | "blow" | "hit" | "gulp" | "collapse" | "shed";
+  /** How the note comes in: flipped over, or stamped down. */
+  note?: "flip" | "stamp";
+  /** A burst spreading from this star across the sky. */
+  burst?: "wave" | "ripple";
   /** Tints the label in this rarity. */
   labelTier?: RoomTier;
   /** Out of the game: the star and the name, nothing else. */
@@ -38,20 +44,20 @@ export type StarState = {
 
 /** Places around the sky in clockwise order, starting with the viewer at the bottom. */
 const SLOTS = [
-  { x: 50, y: 58, tilt: -1.5 },
-  { x: 35, y: 80, tilt: 1 },
-  { x: 16, y: 50, tilt: 1 },
-  { x: 31, y: 34, tilt: -1 },
-  { x: 69, y: 34, tilt: 1.5 },
-  { x: 84, y: 50, tilt: -2 },
+  { x: 50, y: 74, tilt: -1.5 },
+  { x: 17, y: 72, tilt: 1 },
+  { x: 17, y: 24, tilt: -1 },
+  { x: 50, y: 22, tilt: 1 },
+  { x: 83, y: 24, tilt: 1.5 },
+  { x: 83, y: 72, tilt: -2 },
 ];
 
 /** Which slots a room of N uses, spread so a small room doesn't huddle in one corner. */
 const LAYOUT: Record<number, number[]> = {
   1: [0],
-  2: [0, 4],
-  3: [0, 3, 4],
-  4: [0, 2, 4, 5],
+  2: [0, 3],
+  3: [0, 2, 4],
+  4: [0, 1, 3, 5],
   5: [0, 1, 2, 4, 5],
   6: [0, 1, 2, 3, 4, 5],
 };
@@ -179,7 +185,7 @@ export function stargazingView(
       if (p.id === current?.id) {
         return {
           ...base,
-          label: "typing…",
+          label: room.typing ? "typing…" : "thinking…",
           text: room.typing,
           typing: true,
           tone: "live",
@@ -193,6 +199,7 @@ export function stargazingView(
             ? `${RARITY[last.tier][1]} · ${last.points}`
             : "0 named",
         labelTier: away ? undefined : last?.tier,
+        note: last ? "stamp" : undefined,
         text: last?.text ?? "not yet",
         tone: "done",
       };
@@ -202,6 +209,8 @@ export function stargazingView(
       return {
         ...base,
         label: `average ${result.average}`,
+        note: "flip",
+        fx: result.fate === "evolved" ? "critical" : undefined,
         text: last?.text ?? "nothing",
         tone:
           result.fate === "evolved"
@@ -220,7 +229,9 @@ export function stargazingView(
           ...base,
           ...note,
           kind: "supernova",
-          size: 230,
+          size: 300,
+          fx: "blow",
+          burst: "wave",
           label: "evolves",
           tone: "lead",
         };
@@ -231,6 +242,7 @@ export function stargazingView(
           ...note,
           kind: "scorched",
           size: Math.min(star.size, 120),
+          fx: "hit",
           label: "−1 life",
           tone: "hit",
         };
@@ -244,22 +256,47 @@ export function stargazingView(
           swallowedBy: nameOf(room.eaterId),
         };
       }
-      return { ...base, ...note, label: "holds", tone: "done" };
+      const eats = p.id === room.eaterId;
+      return {
+        ...base,
+        ...note,
+        label: eats ? "feeds" : "holds",
+        fx: eats ? "gulp" : undefined,
+        burst: eats ? "ripple" : undefined,
+        tone: "done",
+      };
     }
 
     const won = room.winnerIds.includes(p.id);
     return {
       ...base,
+      size: won ? 340 : base.size,
+      fx: won ? (base.kind === "blackHole" ? "collapse" : "blow") : "shed",
+      burst: won ? "ripple" : undefined,
       label: won ? "wins" : "survived",
       text: won ? "brightest" : "shining",
       tone: won ? "lead" : "done",
     };
   };
 
-  const seated = seatsFor(players, myId).map((s) => ({
-    ...s,
-    star: starOf(s.player),
-  }));
+  let places = seatsFor(players, myId);
+  if (phase === "merger" && room.winnerIds.length === 1) {
+    const won = places.find((s) => s.player.id === room.winnerIds[0]);
+    const centre = { x: 50, y: 50, tilt: -1 };
+    if (won) {
+      places = places.map((s) =>
+        s === won
+          ? { ...s, seat: { ...s.seat, ...centre } }
+          : Math.abs(s.seat.x - 50) < 1
+            ? {
+                ...s,
+                seat: { ...s.seat, x: won.seat.x, y: won.seat.y },
+              }
+            : s,
+      );
+    }
+  }
+  const seated = places.map((s) => ({ ...s, star: starOf(s.player) }));
   const here = `Stargazing ${code}`;
   const view = (
     overline: string,

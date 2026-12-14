@@ -36,7 +36,7 @@ describe("seatsFor", () => {
   it("puts the viewer at the bottom whoever they are", () => {
     for (const me of ["ann", "bo", "cy"]) {
       const mine = seatsFor(people(3), me).find((s) => s.player.id === me)!;
-      expect(mine.seat).toMatchObject({ x: 50, y: 58, you: true });
+      expect(mine.seat).toMatchObject({ x: 50, y: 74, you: true });
     }
   });
 

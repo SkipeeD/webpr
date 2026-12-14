@@ -109,13 +109,6 @@ export function StargazingRoom({
   return (
     <StargazingScreen
       phaseKey={`${phase}-${snapshot.round}`}
-      rings={
-        phase === "supernova"
-          ? "supernova"
-          : phase === "merger"
-            ? "merger"
-            : undefined
-      }
       overline={view.overline}
       title={view.title}
       sub={view.sub}
@@ -134,9 +127,36 @@ export function StargazingRoom({
               }
             />
           ))}
+          {view.seated
+            .filter(({ star }) => star.burst)
+            .flatMap(({ player, seat, star }) =>
+              [0, 1, 2].map((i) => (
+                <li
+                  key={`${star.burst}-${player.id}-${i}`}
+                  aria-hidden="true"
+                  className={`sky-${star.burst} sky-wide:block hidden`}
+                  style={{
+                    left: `${seat.x}%`,
+                    top: `${seat.y}%`,
+                    animationDelay: `${i * (star.burst === "wave" ? 0.25 : 0.4)}s`,
+                  }}
+                />
+              )),
+            )}
         </ul>
       }
     >
+      {phase === "supernova" && view.seated.some((s) => s.star.burst) && (
+        <div
+          key={`flash-${snapshot.round}`}
+          aria-hidden="true"
+          className="sky-flash pointer-events-none absolute inset-0 z-30 opacity-0"
+          style={{
+            background:
+              "radial-gradient(circle at 40% 54%, color-mix(in srgb, var(--star-white) 90%, transparent), color-mix(in srgb, var(--scene-yellow) 35%, transparent) 30%, transparent 70%)",
+          }}
+        />
+      )}
       <div key={`card-${phase}`} className="sky-dock swap-in">
         {phase === "lobby" && (
           <Corner>
@@ -274,7 +294,7 @@ export function StargazingRoom({
           </Corner>
         )}
       </div>
-      <div className="room-chat sky-wide:absolute sky-wide:bottom-9 sky-wide:left-10 sky-wide:w-64 sky-wide:p-0 relative z-10 mx-auto w-full max-w-85 px-3 pb-3">
+      <div className="room-chat sky-wide:absolute sky-wide:top-6 sky-wide:right-6 sky-wide:mx-0 sky-wide:w-85 sky-wide:max-w-85 sky-wide:p-0 relative z-10 mx-auto w-full max-w-85 px-3 pb-3">
         <RoomChat
           messages={snapshot.chat}
           myId={room.me?.id ?? null}
@@ -288,7 +308,7 @@ export function StargazingRoom({
 /** Where a phase's card sits: bottom right of a wide sky, in the flow on smaller screens. */
 function Corner({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sky-wide:absolute sky-wide:right-10 sky-wide:bottom-9 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
+    <div className="sky-wide:absolute sky-wide:right-6 sky-wide:bottom-6 sky-wide:w-85 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
       {children}
     </div>
   );
