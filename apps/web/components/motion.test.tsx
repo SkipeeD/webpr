@@ -312,21 +312,16 @@ describe("An answer that didn't land", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /look/i }));
     await flush();
-    expect(screen.getByText(/didn't land/i)).toBeTruthy();
+    expect(screen.getByText(/did you mean this/i)).toBeTruthy();
     // Ready to try again without clicking back into the field.
     expect(document.activeElement).toBe(screen.getByRole("textbox"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "Did you mean Enceladus?" }),
-    );
-    await flush();
-    // The suggestion only fills the field; nothing is sent until the player locks it in.
+    // The suggestion replaces what was typed; nothing is sent until the player locks it in.
     const field = screen.getByRole<HTMLInputElement>("textbox");
     expect(field.value).toBe("Enceladus");
-    expect(document.activeElement).toBe(field);
-    expect(screen.getByText(/didn't land/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /did you mean/i })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /look/i }));
     await flush();
-    expect(screen.queryByText(/didn't land/i)).toBeNull();
+    expect(screen.queryByText(/did you mean this/i)).toBeNull();
   });
 });
 

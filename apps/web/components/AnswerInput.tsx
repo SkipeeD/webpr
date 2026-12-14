@@ -35,6 +35,13 @@ export function AnswerInput({
 }: Props) {
   const [text, setText] = useState(initialValue);
   const input = useRef<HTMLInputElement>(null);
+  // A suggested answer is written straight into the field, to be locked in or typed over.
+  // Adjusted during render, so the field never shows the old answer under the question.
+  const [seen, setSeen] = useState(notice);
+  if (notice !== seen) {
+    setSeen(notice);
+    if (notice?.suggestion) setText(notice.suggestion);
+  }
 
   // After an answer that didn't land, the field is ready again: focused, with the old answer
   // selected so typing replaces it.
@@ -62,6 +69,11 @@ export function AnswerInput({
         </label>
         <TimerRing secondsLeft={secondsLeft} />
       </div>
+      {notice?.suggestion && (
+        <p role="status" className="num-sm m-0 font-medium text-paper-accent">
+          Did you mean this? Lock it in, or type another.
+        </p>
+      )}
       <input
         id="answer"
         type="text"
@@ -83,30 +95,11 @@ export function AnswerInput({
           onChange?.(e.target.value);
         }}
         placeholder="write your answer"
-        className="hand-lg h-16 w-full border-0 bg-transparent p-0 text-paper-ink caret-paper-accent placeholder:text-paper-ink/45 focus-visible:outline-none"
+        className={`${text.length > 18 ? "hand-md" : "hand-lg"} h-16 w-full border-0 bg-transparent p-0 text-paper-ink caret-paper-accent placeholder:text-paper-ink/45 focus-visible:outline-none`}
       />
-      {notice && (
+      {notice && !notice.suggestion && (
         <p role="status" className="num-sm m-0 text-paper-ink-muted">
           {notice.text}
-          {notice.suggestion && (
-            <>
-              {" "}
-              <button
-                type="button"
-                disabled={disabled}
-                // Fills the field and nothing more: the player sees the answer, then locks it in
-                // with Enter or "Look".
-                onClick={() => {
-                  setText(notice.suggestion!);
-                  onChange?.(notice.suggestion!);
-                  input.current?.focus();
-                }}
-                className="cursor-pointer border-0 bg-transparent p-0 font-medium text-paper-accent underline underline-offset-2"
-              >
-                Did you mean {notice.suggestion}?
-              </button>
-            </>
-          )}
         </p>
       )}
       <div className="flex items-center justify-between gap-3 pt-1.5">

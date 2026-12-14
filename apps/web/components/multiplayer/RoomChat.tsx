@@ -35,7 +35,7 @@ export function RoomChat({ messages, myId, onSend }: Props) {
       <ol
         ref={log}
         role="log"
-        className="m-0 flex max-h-20 list-none flex-col gap-0.5 overflow-y-auto px-3 py-2 text-sm leading-5 sky-wide:max-h-40"
+        className="m-0 flex max-h-20 list-none flex-col gap-0.5 overflow-y-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-2 text-sm leading-5 sky-wide:max-h-40"
       >
         {messages.map((m) =>
           m.from === null ? (

@@ -97,11 +97,11 @@ export class Room extends DurableObject<Env> {
     if (this.starting || !canStart(await this.load(), playerId)) return;
     this.starting = true;
     try {
+      const before = await this.load();
+      const skip = before.asked.map((id) => `&exclude=${id}`).join("");
       const asked = await this.api<
         { prompt_id: number; text: string; answers: number }[]
-      >(
-        `/api/rooms/questions?count=${QUESTIONS}`,
-      );
+      >(`/api/rooms/questions?count=${QUESTIONS}${skip}`);
       if (!asked?.length) return this.reject(ws, "unavailable");
       const questions: Question[] = asked.map((q) => ({
         promptId: q.prompt_id,
@@ -126,6 +126,8 @@ export class Room extends DurableObject<Env> {
     try {
       const found = await this.api<{
         answer_id: number | null;
+        answer: string | null;
+        suggestion: string | null;
         tier: Tier | null;
         points: number;
       }>("/api/rooms/check", {
@@ -134,10 +136,20 @@ export class Room extends DurableObject<Env> {
       });
       if (!found) return this.reject(ws, "unavailable");
       const { answer_id: answerId, tier, points } = found;
-      if (answerId === null || tier === null) return this.reject(ws, "unknown");
+      if (answerId === null || tier === null) {
+        return this.reject(ws, "unknown", found.suggestion);
+      }
       const late = submitError(await this.load(), playerId, text, answerId);
       if (late) return this.reject(ws, late);
-      await this.apply({ type: "submit", playerId, text, answerId, tier, points });
+      // The answer it matched is what everyone sees, however it was spelled.
+      await this.apply({
+        type: "submit",
+        playerId,
+        text: found.answer ?? text,
+        answerId,
+        tier,
+        points,
+      });
     } finally {
       this.checking = false;
     }
@@ -158,8 +170,8 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private reject(ws: WebSocket, reason: SubmitError) {
-    ws.send(JSON.stringify({ type: "rejected", reason }));
+  private reject(ws: WebSocket, reason: SubmitError, suggestion?: string | null) {
+    ws.send(JSON.stringify({ type: "rejected", reason, suggestion }));
   }
 
   async webSocketClose(ws: WebSocket, code: number) {
@@ -196,8 +208,8 @@ export class Room extends DurableObject<Env> {
 
   private async load(): Promise<RoomState> {
     const stored = await this.ctx.storage.get<RoomState>("state");
-    // A room saved by an older version, without a chat, starts over.
-    return stored?.chat ? stored : initialState();
+    // A room saved by an older version starts over.
+    return stored?.asked ? stored : initialState();
   }
 
   /** Run an event through the pure state machine, save, tell everyone, and set the next alarm. */
@@ -213,15 +225,10 @@ export class Room extends DurableObject<Env> {
   }
 
   /** What players see. The round's own clock is left out: they only get their turn's. */
-  private snapshot({ questions, answers, roundEndsAt, ...state }: RoomState) {
+  private snapshot({ questions, asked, roundEndsAt, ...state }: RoomState) {
     return {
       type: "state",
       ...state,
-      // How rare an answer was stays hidden until the reveal.
-      answers:
-        state.phase === "round"
-          ? answers.map(({ playerId, text }) => ({ playerId, text }))
-          : answers,
       // Only the question being played leaves the room.
       question: questions[state.round]?.text ?? null,
       now: Date.now(),

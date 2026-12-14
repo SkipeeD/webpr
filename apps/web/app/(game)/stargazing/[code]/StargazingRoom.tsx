@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { AnswerInput } from "@/components/AnswerInput";
 import { Button, ButtonLink } from "@/components/Button";
 import { LogbookCard } from "@/components/LogbookCard";
@@ -9,7 +9,7 @@ import { RoomChat } from "@/components/multiplayer/RoomChat";
 import { StargazingScreen } from "@/components/multiplayer/StargazingScreen";
 import { useInBrowser } from "@/lib/browser";
 import type { RejectReason } from "@/lib/room-protocol";
-import { stargazingView } from "@/lib/stargazing";
+import { RARITY, stargazingView } from "@/lib/stargazing";
 import { useRoom } from "@/lib/useRoom";
 
 const NAME_KEY = "redshift:player-name";
@@ -95,6 +95,8 @@ export function StargazingRoom({
 
   const view = stargazingView(snapshot, room.me?.id ?? null, code);
   const { phase, players, winnerIds } = snapshot;
+  const lastAnswer = snapshot.answers.at(-1);
+  const lastName = players.find((p) => p.id === lastAnswer?.playerId)?.name;
   const here = players.filter((p) => p.online);
   const waiting = here.filter((p) => p.id !== room.hostId && !p.ready).length;
   const hostName =
@@ -148,7 +150,7 @@ export function StargazingRoom({
               </p>
               <p className="num-xs m-0 leading-9 text-paper-ink-muted">
                 {room.rejected
-                  ? REFUSED[room.rejected]
+                  ? REFUSED[room.rejected.reason]
                   : here.length < 2
                     ? "waiting for someone to join"
                     : waiting
@@ -199,7 +201,7 @@ export function StargazingRoom({
               <MyTurn
                 key={snapshot.endsAt}
                 secondsLeft={room.secondsLeft ?? 20}
-                status={room.rejected ? REFUSED[room.rejected] : "no repeats"}
+                rejected={room.rejected}
                 onChange={room.typing}
                 onSubmit={room.submit}
               />
@@ -213,6 +215,12 @@ export function StargazingRoom({
                 <p className="m-0 font-serif text-[28px] leading-8">
                   {room.current?.name ?? "Someone"} is writing
                 </p>
+                {lastAnswer && (
+                  <p className="num-xs m-0 text-paper-ink-muted">
+                    {lastName}: {lastAnswer.text} —{" "}
+                    {RARITY[lastAnswer.tier].join(", ")} · +{lastAnswer.points}
+                  </p>
+                )}
               </LogbookCard>
             )}
           </Corner>
@@ -247,11 +255,11 @@ export function StargazingRoom({
               <div className="flex flex-wrap gap-2.5 pt-1">
                 {room.isHost ? (
                   <Button surface="paper" onClick={room.restart}>
-                    Play again
+                    Back to lobby
                   </Button>
                 ) : (
                   <p className="num-xs m-0 self-center text-paper-ink-muted">
-                    {hostName} can start another
+                    Lobby in {room.secondsLeft ?? 0}s
                   </p>
                 )}
                 <ButtonLink
@@ -289,22 +297,34 @@ function Corner({ children }: { children: React.ReactNode }) {
 /** The player's own turn. The clock is read once, so the ring doesn't restart on every tick. */
 function MyTurn({
   secondsLeft,
-  status,
+  rejected,
   onChange,
   onSubmit,
 }: {
   secondsLeft: number;
-  status: string;
+  rejected: { reason: RejectReason; suggestion?: string | null } | null;
   onChange: (text: string) => void;
   onSubmit: (text: string) => void;
 }) {
   const [initial] = useState(secondsLeft);
+  // The same object until a new refusal, so the field is re-selected once per refusal.
+  const notice = useMemo(
+    () =>
+      rejected
+        ? {
+            text: REFUSED[rejected.reason],
+            suggestion: rejected.suggestion,
+          }
+        : undefined,
+    [rejected],
+  );
   return (
     <AnswerInput
       label="Your observation"
       secondsLeft={initial}
-      status={status}
+      status="no repeats"
       submitLabel="Log it ↵"
+      notice={notice}
       onChange={onChange}
       onSubmit={onSubmit}
     />

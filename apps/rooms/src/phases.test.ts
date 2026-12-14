@@ -151,6 +151,15 @@ describe("the reveal", () => {
     expect(lap(s, { a: 10, b: 100 }).results.a.fate).toBe("damaged");
   });
 
+  it("returns to the lobby after the winner screen, remembering what was asked", () => {
+    let s = start(lobby("a", "b"));
+    s = { ...s, players: s.players.map((p) => (p.id === "b" ? { ...p, lives: 1 } : p)) };
+    s = finish(lap(s, { a: 100, b: 10 }));
+    s = next(s, { type: "timeout" }, s.endsAt!);
+    expect(s).toMatchObject({ phase: "lobby", asked: [1], endsAt: null });
+    expect(s.chat.at(-1)).toMatchObject({ name: "a", text: "won the last game" });
+  });
+
   it("ends with one star left, and the host can gather everyone again", () => {
     let s = start(lobby("a", "b"));
     s = { ...s, players: s.players.map((p) => (p.id === "b" ? { ...p, lives: 1 } : p)) };

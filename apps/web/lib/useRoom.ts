@@ -35,7 +35,10 @@ function playerKey() {
 export function useRoom(code: string, name: string | null) {
   const [status, setStatus] = useState<RoomStatus>("connecting");
   const [snapshot, setSnapshot] = useState<RoomSnapshot | null>(null);
-  const [rejected, setRejected] = useState<RejectReason | null>(null);
+  const [rejected, setRejected] = useState<{
+    reason: RejectReason;
+    suggestion?: string | null;
+  } | null>(null);
   const [myId, setMyId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const socket = useRef<WebSocket | null>(null);
@@ -74,7 +77,7 @@ export function useRoom(code: string, name: string | null) {
         } else if (message.type === "you") {
           setMyId(message.id);
         } else {
-          setRejected(message.reason);
+          setRejected(message);
         }
       };
       ws.onclose = () => {

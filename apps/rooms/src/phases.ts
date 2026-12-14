@@ -13,6 +13,7 @@ export function roundMs(answers: number): number {
 export const PHASE_MS: Partial<Record<PhaseId, number>> = {
   reveal: 7_000,
   supernova: 5_000,
+  merger: 12_000,
 };
 
 export const LIVES = 3;
@@ -22,9 +23,10 @@ export const BLACK_HOLE = 4;
 export const QUESTIONS = 12;
 
 export const MAX_PLAYERS = 6;
-export const MAX_ANSWER_LENGTH = 40;
+export const MAX_ANSWER_LENGTH = 80;
 export const MAX_CHAT_LENGTH = 160;
 const CHAT_KEPT = 30;
+const ASKED_KEPT = 200;
 
 export type Player = {
   id: string;
@@ -85,6 +87,8 @@ export type RoomState = {
   endsAt: number | null;
   roundEndsAt: number | null;
   chat: ChatMessage[];
+  /** Prompt ids this room has played, newest last, so games don't repeat questions. */
+  asked: number[];
 };
 
 export type RoomEvent =
@@ -123,6 +127,7 @@ export const initialState = (): RoomState => ({
   endsAt: null,
   roundEndsAt: null,
   chat: [],
+  asked: [],
 });
 
 /** "Fémur", " femur " and "FEMUR" are the same answer. */
@@ -208,6 +213,7 @@ function openRound(state: RoomState, round: number, first: number, now: number):
     ...state,
     phase: "round",
     round,
+    asked: [...state.asked, state.questions[round].promptId].slice(-ASKED_KEPT),
     turn: first,
     first,
     answers: [],
@@ -286,8 +292,23 @@ function carryOn(state: RoomState, now: number): RoomState {
     ...state,
     phase: "merger",
     winnerIds: left.filter((p) => rank(p) === top).map((p) => p.id),
-    endsAt: null,
+    typing: "",
+    endsAt: now + PHASE_MS.merger!,
     roundEndsAt: null,
+  };
+}
+
+/** Everyone still here goes back to get ready again. */
+function toLobby(state: RoomState): RoomState {
+  const winners = state.players
+    .filter((p) => state.winnerIds.includes(p.id))
+    .map((p) => p.name)
+    .join(" and ");
+  return {
+    ...initialState(),
+    players: state.players.filter((p) => p.online).map(fresh),
+    chat: winners ? say(state, null, winners, "won the last game") : state.chat,
+    asked: state.asked,
   };
 }
 
@@ -397,15 +418,11 @@ export function next(state: RoomState, event: RoomEvent, now: number): RoomState
     }
 
     case "restart":
-      // Back to the lobby with whoever is still here, to get ready again.
+      // The host can skip the wait on the winner screen.
       if (state.phase !== "merger" || event.playerId !== hostOf(state.players)) {
         return state;
       }
-      return {
-        ...initialState(),
-        players: state.players.filter((p) => p.online).map(fresh),
-        chat: state.chat,
-      };
+      return toLobby(state);
 
     case "typing":
       if (state.phase !== "round" || state.players[state.turn]?.id !== event.playerId) {
@@ -429,6 +446,7 @@ export function next(state: RoomState, event: RoomEvent, now: number): RoomState
         return endTurn({ ...state, missed }, now);
       }
       if (state.phase === "reveal") return strike(state, now);
+      if (state.phase === "merger") return toLobby(state);
       return carryOn(state, now);
     }
   }

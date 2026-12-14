@@ -15,12 +15,11 @@ export type RoomPlayer = {
 };
 export type RoomTier =
   "orbit" | "solar" | "interstellar" | "nebula" | "galaxy" | "redshift";
-/** `tier` and `points` are held back until the reveal. */
 export type RoomAnswer = {
   playerId: string;
   text: string;
-  tier?: RoomTier;
-  points?: number;
+  tier: RoomTier;
+  points: number;
 };
 export type RoomFate = "evolved" | "damaged" | "eaten" | "safe";
 export type RoomChatMessage = {
@@ -62,6 +61,7 @@ export type RejectReason =
 
 export type RoomMessage =
   | RoomSnapshot
-  | { type: "rejected"; reason: RejectReason }
+  /** `suggestion` is an answer the player was probably going for. */
+  | { type: "rejected"; reason: RejectReason; suggestion?: string | null }
   /** This socket's public id. */
   | { type: "you"; id: string };

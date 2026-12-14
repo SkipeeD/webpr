@@ -25,6 +25,15 @@ const META: Record<Tone, string> = {
 /** Lives a player starts with (LIVES in apps/rooms/src/phases.ts). */
 const LIVES = 3;
 
+const TIER_TEXT: Record<RoomTier, string> = {
+  orbit: "text-tier-orbit-paper",
+  solar: "text-tier-solar-paper",
+  interstellar: "text-tier-interstellar-paper",
+  nebula: "text-tier-nebula-paper",
+  galaxy: "text-tier-galaxy-paper",
+  redshift: "text-tier-redshift-paper",
+};
+
 const DOT: Record<RoomTier, string> = {
   orbit: "bg-tier-orbit",
   solar: "bg-tier-solar",
@@ -75,19 +84,20 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
       }
     >
       <div
-        className={`sky-wide:min-w-24 flex max-w-full min-w-20 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-2 md:px-3.5 pt-1.5 pb-1 text-paper-ink ${shadow}`}
+        // Kept in place when empty, so this star stays level with the others.
+        className={`sky-wide:min-w-24 sky-wide:max-w-52 flex max-w-full min-w-20 flex-col items-center gap-0.5 border border-sky-1 bg-paper px-2 pt-1.5 pb-1 text-center text-paper-ink md:px-3.5 ${shadow} ${star.nameOnly ? "invisible" : ""}`}
         style={{ transform: `rotate(${seat.tilt}deg)` }}
       >
         <span
-          key={star.label}
-          className={`num-xs swap-in tracking-[0.1em] ${LABEL[tone]}`}
+          key={`label-${star.label}`}
+          className={`num-xs swap-in tracking-[0.1em] ${star.labelTier ? TIER_TEXT[star.labelTier] : LABEL[tone]}`}
         >
           {star.label}
         </span>
         <span
           // One key while typing, so the note doesn't fade again on every keystroke.
-          key={star.typing ? "typing" : (star.text ?? "")}
-          className="hand-md swap-in max-w-full truncate"
+          key={star.typing ? "typing" : `text-${star.text ?? ""}`}
+          className="hand-md swap-in max-w-full leading-6 break-words"
         >
           {star.text || (star.typing ? "" : "·")}
           {star.typing && <span className="caret" aria-hidden="true" />}
@@ -140,12 +150,14 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
           </span>
         </span>
       )}
-      <span
-        key={meta}
-        className={`player-meta num-xs swap-in text-center ${META[tone]}`}
-      >
-        {meta}
-      </span>
+      {!star.nameOnly && (
+        <span
+          key={meta}
+          className={`player-meta num-xs swap-in text-center ${META[tone]}`}
+        >
+          {meta}
+        </span>
+      )}
     </li>
   );
 }
@@ -175,8 +187,14 @@ function LifeStage({ kind, mass }: { kind: BodyKind; mass: number }) {
           <CelestialBody kind={leaving.kind} mass={leaving.mass} />
         </div>
       )}
-      <div key={kind} className="body-in absolute inset-0">
-        <CelestialBody kind={kind} mass={mass} />
+      <div
+        key={kind}
+        className={`${kind === "supernova" ? "body-burst" : "body-in"} absolute inset-0`}
+      >
+        {/* The idle motion moves the drawn star as one layer, so its noise isn't redrawn. */}
+        <div className={`star-idle star-idle-${kind} size-full`}>
+          <CelestialBody kind={kind} mass={mass} />
+        </div>
       </div>
     </div>
   );

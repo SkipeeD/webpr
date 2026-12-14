@@ -114,7 +114,7 @@ class AnswerOut(BaseModel):
     points: int
     distance_ly: int
     answer: str | None = Field(description="The answer it matched, as we spell it")
-    reason: Literal["matched", "late", "empty", "unknown", "ambiguous"]
+    reason: Literal["matched", "late", "empty", "unknown", "ambiguous", "unsure"]
     share: float | None = Field(description="p̂ of the answer when it was scored")
     most_common: list[Common]
     # Keepsakes kept (or grown) by finishing the survey with this answer.
@@ -265,7 +265,7 @@ async def record_miss(
 @dataclass(frozen=True)
 class Scored:
     status: Literal["accepted", "miss"]
-    reason: Literal["matched", "empty", "unknown", "ambiguous"]
+    reason: Literal["matched", "empty", "unknown", "ambiguous", "unsure"]
     answer_id: int | None = None
     canonical: str | None = None
     tier: str | None = None
@@ -295,6 +295,9 @@ async def score_answer(
         return Scored(status="miss", reason=reason), [], name  # type: ignore[arg-type]
 
     name, prior = answers[found.answer_id]
+    if found.guessed and not final:
+        # Ask first. When time runs out there is nobody to ask, and the guess counts.
+        return Scored(status="miss", reason="unsure"), [], name
     # Count this answer, holding its counter row until commit so two players at the same
     # moment can't read the same count. Scored on the counts before it.
     count = (

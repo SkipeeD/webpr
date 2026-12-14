@@ -28,6 +28,10 @@ export type StarState = {
   swallowedBy?: string;
   /** Lives left, shown as hearts. */
   lives?: number;
+  /** Tints the label in this rarity. */
+  labelTier?: RoomTier;
+  /** Out of the game: the star and the name, nothing else. */
+  nameOnly?: boolean;
   /** One dot per turn taken this round, in the rarity of its answer; null for a missed turn. */
   dots?: (RoomTier | null)[];
 };
@@ -96,6 +100,16 @@ const STAGES: { kind: BodyKind; mass: number; size: number }[] = [
 /** What is left of a player who is out: they watch as a faint star. */
 const FAINT = { kind: "whiteDwarf", mass: 1, size: 70 } as const;
 
+/** How each tier reads to a player: its name, and how rare that is. */
+export const RARITY: Record<RoomTier, [string, string]> = {
+  orbit: ["Orbit", "common"],
+  solar: ["Solar", "fairly common"],
+  interstellar: ["Interstellar", "uncommon"],
+  nebula: ["Nebula", "rare"],
+  galaxy: ["Galaxy", "very rare"],
+  redshift: ["Redshift", "rarest"],
+};
+
 /** A question as a headline, its last two words in the accent. */
 function accented(question: string): [string, string] {
   const words = question.split(" ");
@@ -143,20 +157,23 @@ export function stargazingView(
 
     const result = results[p.id];
     const mine = answers.filter((a) => a.playerId === p.id);
-    const last = mine.at(-1)?.text;
+    const last = mine.at(-1);
     const out = p.lives <= 0;
     // Someone who has just been eaten is still on their way in.
     if (out && !(phase === "supernova" && result)) {
-      return {
-        ...FAINT,
-        label: "watching",
-        text: "faint",
-        meta: "out",
-        dim: true,
-        lives: 0,
-      };
+      return { ...FAINT, label: "", nameOnly: true, dim: true };
     }
-    const base = { ...star, lives: p.lives, dim: away };
+    // Every turn of the round so far, always under the player.
+    const dots = [
+      ...mine.map((a) => a.tier),
+      ...Array<null>(room.missed[p.id] ?? 0).fill(null),
+    ];
+    const base = {
+      ...star,
+      lives: p.lives,
+      dim: away,
+      dots: phase === "merger" ? undefined : dots,
+    };
 
     if (phase === "round") {
       if (p.id === current?.id) {
@@ -170,18 +187,22 @@ export function stargazingView(
       }
       return {
         ...base,
-        label: away ? "away" : `${mine.length} named`,
-        text: last ?? "not yet",
+        label: away
+          ? "away"
+          : last
+            ? `${RARITY[last.tier][1]} · ${last.points}`
+            : "0 named",
+        labelTier: away ? undefined : last?.tier,
+        text: last?.text ?? "not yet",
         tone: "done",
       };
     }
 
     if (phase === "reveal" && result) {
-      const missed = room.missed[p.id] ?? 0;
       return {
         ...base,
         label: `average ${result.average}`,
-        text: last ?? "nothing",
+        text: last?.text ?? "nothing",
         tone:
           result.fate === "evolved"
             ? "lead"
@@ -189,15 +210,11 @@ export function stargazingView(
               ? "done"
               : "hit",
         inBlast: result.fate === "damaged" || result.fate === "eaten",
-        dots: [
-          ...mine.map((a) => a.tier ?? null),
-          ...Array<null>(missed).fill(null),
-        ],
       };
     }
 
     if (phase === "supernova" && result) {
-      const note = { text: last ?? "nothing" };
+      const note = { text: last?.text ?? "nothing" };
       if (result.fate === "evolved") {
         return {
           ...base,
