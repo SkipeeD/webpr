@@ -2,7 +2,7 @@
 @import "./tokens.css";
 
 /* A window big enough for the stargazing's circle of seats. Also used in plain CSS below. */
-@custom-variant sky-wide (@media (min-width: 80rem) and (min-height: 54rem));
+@custom-variant sky-wide (@media (min-width: 64rem) and (min-height: 36rem));
 
 @theme inline {
   --color-sky-0: var(--sky-000);
@@ -239,8 +239,9 @@ body::after {
 }
 
 /* ---------- Multiplayer ---------- */
-/* The circle of seats needs a big window (the `sky-wide` variant). Anything smaller lists the
-   players in rows under the headline, with the action card docked at the bottom. */
+/* A laptop or bigger (the `sky-wide` variant) seats the players round the sky, with the card and
+   chat in a column beside them. Anything smaller lists the players in rows under the headline,
+   with the action card docked at the bottom. */
 .player-field {
   display: flex;
   flex-wrap: wrap;
@@ -267,6 +268,11 @@ body::after {
   .player-meta {
     display: none;
   }
+}
+/* A burst spreads behind the name and numbers under it, never over them. */
+.player-body ~ * {
+  position: relative;
+  z-index: 10;
 }
 .sky-dock {
   position: sticky;
@@ -295,10 +301,19 @@ body::after {
     grid-column: 2;
   }
 }
-@media (min-width: 80rem) and (min-height: 54rem) {
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .sky-screen {
+    --sky-side: 23.5rem;
+  }
+  /* Centred over the players, not under the column beside them. */
+  .sky-screen > header {
+    max-width: calc(100% - var(--sky-side) - 2rem);
+    margin-inline: auto;
+    transform: translateX(calc(var(--sky-side) / -2));
+  }
   .player-field {
     position: absolute;
-    inset: 0;
+    inset: 9rem var(--sky-side) 0 0;
     display: block;
     padding: 0;
     container-type: size;
@@ -307,16 +322,23 @@ body::after {
     position: absolute;
     left: var(--x);
     top: var(--y);
-    transform: translate(-50%, -50%);
-  }
-  .player-star {
     width: max-content;
+    max-width: 30cqw;
+    transform: translate(-50%, -50%);
+    gap: clamp(2px, 0.8cqh, 6px);
   }
   .player-body {
-    width: min(var(--box), 16cqh);
+    width: min(var(--box), 19cqh, 15cqw);
+    min-width: 0;
   }
   .sky-dock {
     position: static;
+  }
+}
+/* Short laptops: the mass line gives its room to the star. */
+@media (min-width: 64rem) and (max-height: 48rem) {
+  .player-meta {
+    display: none;
   }
 }
 
@@ -742,7 +764,7 @@ body::after {
 @media (prefers-reduced-motion: no-preference) {
   /* A new mass grows or shrinks the star in place. */
   .body-scale {
-    transition: transform 600ms var(--ease-move);
+    transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1);
   }
 
   .caret {
@@ -762,7 +784,7 @@ body::after {
     animation: body-in 450ms var(--ease-entrance) both;
   }
   /* The loser spirals into the winning black hole (large windows, where seats are fixed). */
-  @media (min-width: 80rem) and (min-height: 54rem) {
+  @media (min-width: 64rem) and (min-height: 36rem) {
     .player-star.swallowed {
       animation: swallow var(--swallow-ms) var(--ease-move) var(--swallow-delay)
         forwards;
@@ -1085,79 +1107,255 @@ body::after {
   }
 }
 
-/* ---------- Stargazing: each life stage keeps moving (design: "Star options") ---------- */
+/* ---------- Stargazing motion: the design's "Multiplayer round, animated" board ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .star-idle {
-    will-change: transform;
+  /* Every star breathes; the rarest answer's throbs. */
+  .star-breathe {
+    animation: star-breathe 3.2s ease-in-out infinite;
   }
-  .star-idle-nebula {
-    animation: star-drift 14s ease-in-out infinite;
+  .star-critical {
+    animation: star-throb 0.7s ease-in-out infinite;
   }
-  .star-idle-redGiant {
-    animation: breathe 4.5s ease-in-out infinite;
+  .star-blow {
+    animation: star-blow 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  .star-idle-supergiant {
-    animation: breathe 3.4s ease-in-out infinite;
+  /* Struck when the shockwave arrives. */
+  .star-hit {
+    animation: star-hit 0.7s ease-out 1.2s both;
   }
-  .star-idle-critical,
-  .star-idle-supernova {
-    animation: star-pulse 900ms ease-in-out infinite;
+  .star-collapse {
+    animation: star-collapse 1.6s cubic-bezier(0.6, 0, 0.3, 1) both;
   }
-  .star-idle-scorched {
-    animation: star-shudder 1.8s ease-in-out infinite;
+  .star-shed {
+    animation: star-shed 1.6s ease-out both;
   }
-  .star-idle-planetary {
-    animation: star-spin 40s linear infinite;
+  .star-gulp {
+    animation: star-gulp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 1.6s both;
   }
-  .star-idle-whiteDwarf {
-    animation: star-twinkle 3s ease-in-out infinite;
+  .note-flip {
+    animation: note-flip 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  .star-idle-neutron {
-    animation: star-spin 6s linear infinite;
+  .note-stamp {
+    animation: note-stamp 0.35s ease-out both;
   }
-  .star-idle-blackHole {
-    animation: star-sway 7s ease-in-out infinite;
+  .head-in {
+    animation: head-in 0.6s ease-out both;
   }
-  /* The explosion that carries a star into its next stage. */
-  .body-burst {
-    animation: ignite 900ms var(--ease-entrance) both;
+  .sky-shell {
+    animation: sky-shell 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) 1.2s both;
+  }
+  .sky-minus {
+    animation: sky-minus 1.8s ease-out 1.2s both;
+  }
+  .sky-wave {
+    animation: sky-wave 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  }
+  .sky-flash {
+    animation: sky-flash 1.1s ease-out both;
+  }
+  .sky-ripple {
+    animation: sky-ripple 2.4s ease-out both;
+  }
+  .player-star {
+    transition:
+      left 1.3s cubic-bezier(0.4, 0, 0.2, 1),
+      top 1.3s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.8s ease;
   }
 }
-@keyframes star-drift {
+/* Without motion there are no bursts to see. */
+@media (prefers-reduced-motion: reduce) {
+  .sky-shell,
+  .sky-minus,
+  .sky-wave,
+  .sky-flash,
+  .sky-ripple {
+    display: none;
+  }
+}
+.sky-shell {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    transparent 52%,
+    color-mix(in srgb, var(--scene-orange) 55%, transparent) 62%,
+    color-mix(in srgb, var(--accent) 35%, transparent) 70%,
+    transparent 76%
+  );
+}
+.sky-shell-late {
+  animation-delay: 1.35s;
+  background: radial-gradient(
+    circle,
+    transparent 58%,
+    color-mix(in srgb, var(--scene-yellow) 45%, transparent) 66%,
+    transparent 74%
+  );
+}
+.sky-wave {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 3px solid var(--scene-yellow);
+  box-shadow:
+    0 0 40px color-mix(in srgb, var(--scene-yellow) 50%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--accent) 40%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+.sky-ripple {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--line) 80%, transparent);
+  pointer-events: none;
+  opacity: 0;
+}
+@keyframes star-breathe {
   50% {
-    transform: rotate(14deg) scale(1.08);
+    transform: scale(1.035);
   }
 }
-@keyframes star-pulse {
+@keyframes star-throb {
   50% {
-    transform: scale(1.1);
+    transform: scale(1.06);
   }
 }
-@keyframes star-shudder {
-  25% {
-    transform: translate(-3%, 2%) rotate(-4deg);
+@keyframes star-blow {
+  0% {
+    transform: scale(0.6);
+    filter: brightness(3);
+  }
+  35% {
+    transform: scale(1.25);
+    filter: brightness(2);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+@keyframes star-hit {
+  0% {
+    transform: translate(0, 0);
+    filter: brightness(2.2);
+  }
+  15% {
+    transform: translate(-8px, 3px);
+  }
+  30% {
+    transform: translate(7px, -3px);
+  }
+  45% {
+    transform: translate(-4px, 2px);
   }
   60% {
-    transform: translate(2%, -2%) rotate(3deg);
+    transform: translate(2px, -1px);
+  }
+  100% {
+    transform: none;
+    filter: saturate(0.85) brightness(0.92);
   }
 }
-@keyframes star-spin {
-  to {
-    transform: rotate(360deg);
+@keyframes star-collapse {
+  45%,
+  55% {
+    transform: scale(0.04);
   }
 }
-@keyframes star-twinkle {
-  50% {
+@keyframes star-shed {
+  from {
+    transform: scale(1.15);
     opacity: 0.6;
-    transform: scale(0.92);
   }
 }
-@keyframes star-sway {
-  30% {
-    transform: rotate(-9deg) scale(1.05);
+@keyframes star-gulp {
+  0% {
+    transform: scale(1);
   }
-  70% {
-    transform: rotate(7deg);
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes note-flip {
+  from {
+    transform: perspective(500px) rotateX(90deg);
+  }
+}
+@keyframes note-stamp {
+  from {
+    transform: scale(1.25);
+  }
+}
+@keyframes head-in {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+@keyframes sky-shell {
+  from {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes sky-minus {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60px);
+  }
+}
+@keyframes sky-wave {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(70);
+    opacity: 0;
+  }
+}
+@keyframes sky-flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sky-ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(7);
+    opacity: 0;
   }
 }
 

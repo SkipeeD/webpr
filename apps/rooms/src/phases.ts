@@ -11,7 +11,7 @@ export function roundMs(answers: number): number {
 }
 /** Timed phases after the round. A phase without an entry waits for an event instead. */
 export const PHASE_MS: Partial<Record<PhaseId, number>> = {
-  reveal: 7_000,
+  reveal: 5_000,
   supernova: 5_000,
   merger: 12_000,
 };
