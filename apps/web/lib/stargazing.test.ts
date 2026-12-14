@@ -3,7 +3,15 @@ import type { RoomSnapshot } from "./room-protocol";
 import { seatsFor, stargazingView } from "./stargazing";
 
 const ids = ["ann", "bo", "cy", "di"];
-const people = (n: number) => ids.slice(0, n).map((id) => ({ id, name: id }));
+const people = (n: number) =>
+  ids.slice(0, n).map((id) => ({
+    id,
+    name: id,
+    ready: true,
+    online: true,
+    lives: 3,
+    stage: 0,
+  }));
 
 const room = (over: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   type: "state",
@@ -11,12 +19,15 @@ const room = (over: Partial<RoomSnapshot> = {}): RoomSnapshot => ({
   players: people(3),
   turn: 0,
   answers: [],
+  missed: {},
+  results: {},
+  eaterId: null,
+  winnerIds: [],
   question: "Name a moon of Saturn",
   round: 0,
-  rounds: 6,
   typing: "",
-  loserId: null,
   endsAt: 1,
+  chat: [],
   now: 0,
   ...over,
 });
@@ -53,42 +64,53 @@ describe("seatsFor", () => {
 });
 
 describe("stargazingView", () => {
-  it("shows the live text only on the star whose turn it is", () => {
-    const view = stargazingView(room({ typing: "Fem" }), "bo", "K7Q2");
-    const star = (id: string) =>
-      view.seated.find((s) => s.player.id === id)!.star;
-    expect(star("ann")).toMatchObject({
-      label: "typing…",
-      text: "Fem",
-      typing: true,
+  const starOf = (snapshot: RoomSnapshot, id: string) =>
+    stargazingView(snapshot, "ann", "K7Q2").seated.find(
+      (s) => s.player.id === id,
+    )!.star;
+
+  it("shows what the current player is typing", () => {
+    const view = stargazingView(room({ typing: "Tit" }), "bo", "K7Q2");
+    expect(view.title).toEqual(["Name a moon", "of Saturn"]);
+    expect(view.seated[0].star).toMatchObject({ typing: true, text: "Tit" });
+  });
+
+  it("gives a dot per turn at the reveal, hollow for a missed one", () => {
+    const snapshot = room({
+      phase: "reveal",
+      answers: [{ playerId: "ann", text: "Titan", tier: "orbit", points: 10 }],
+      missed: { ann: 1 },
+      results: { ann: { average: 5, fate: "damaged" } },
     });
-    expect(star("bo").typing).toBeUndefined();
-  });
-
-  it("shows each player's latest answer", () => {
-    const answers = [
-      { playerId: "ann", text: "Femur", answerId: 5 },
-      { playerId: "bo", text: "Skull", answerId: 5 },
-      { playerId: "ann", text: "Tibia", answerId: 5 },
-    ];
-    const view = stargazingView(room({ turn: 2, answers }), "ann", "K7Q2");
-    const star = (id: string) =>
-      view.seated.find((s) => s.player.id === id)!.star;
-    expect(star("ann")).toMatchObject({ text: "Tibia", meta: "2 named" });
-    expect(star("cy").label).toBe("typing…");
-  });
-
-  it("marks the player who ran out of time", () => {
-    const view = stargazingView(
-      room({ phase: "reveal", loserId: "cy" }),
-      "ann",
-      "K7Q2",
-    );
-    expect(view.title).toEqual(["", "cy", "ran out of time"]);
-    expect(view.seated.find((s) => s.player.id === "cy")!.star).toMatchObject({
-      kind: "nebula",
+    expect(starOf(snapshot, "ann")).toMatchObject({
+      label: "average 5",
+      dots: ["orbit", null],
       tone: "hit",
-      inBlast: true,
+    });
+  });
+
+  it("sends an eaten player into the black hole, then leaves a faint star", () => {
+    const players = people(2);
+    players[0].stage = 4;
+    players[1].lives = 0;
+    const eaten = room({
+      phase: "supernova",
+      players,
+      eaterId: "ann",
+      results: {
+        ann: { average: 90, fate: "safe" },
+        bo: { average: 10, fate: "eaten" },
+      },
+    });
+    expect(starOf(eaten, "ann").kind).toBe("blackHole");
+    expect(starOf(eaten, "bo").swallowedBy).toBe("ann");
+    expect(stargazingView(eaten, "ann", "K7Q2").title).toEqual([
+      "ann swallows",
+      "bo",
+    ]);
+    expect(starOf(room({ players }), "bo")).toMatchObject({
+      label: "watching",
+      kind: "whiteDwarf",
     });
   });
 });

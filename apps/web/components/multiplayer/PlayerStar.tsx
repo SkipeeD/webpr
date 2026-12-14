@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import type { RoomTier } from "@/lib/room-protocol";
 import type { Seat, StarState, Tone } from "@/lib/stargazing";
 import { BODY_NAMES, CelestialBody, type BodyKind } from "./CelestialBody";
 
@@ -19,6 +20,18 @@ const META: Record<Tone, string> = {
   done: "text-ink-faint",
   hit: "text-accent-strong",
   lead: "text-ink",
+};
+
+/** Lives a player starts with (LIVES in apps/rooms/src/phases.ts). */
+const LIVES = 3;
+
+const DOT: Record<RoomTier, string> = {
+  orbit: "bg-tier-orbit",
+  solar: "bg-tier-solar",
+  interstellar: "bg-tier-interstellar",
+  nebula: "bg-tier-nebula",
+  galaxy: "bg-tier-galaxy",
+  redshift: "bg-tier-redshift",
 };
 
 type Props = {
@@ -101,7 +114,36 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
       >
         {seat.name}
       </span>
-      <span key={meta} className={`player-meta num-xs swap-in text-center ${META[tone]}`}>
+      {star.dots && (
+        <span
+          role="img"
+          aria-label={`Answers: ${star.dots.map((t) => t ?? "missed").join(", ") || "none"}`}
+          className="swap-in flex max-w-24 flex-wrap justify-center gap-1"
+        >
+          {star.dots.map((tier, i) => (
+            <span
+              key={i}
+              className={`size-2.5 rounded-full ${tier ? DOT[tier] : "border border-ink-faint"}`}
+            />
+          ))}
+        </span>
+      )}
+      {star.lives !== undefined && (
+        <span
+          role="img"
+          aria-label={`${star.lives} of ${LIVES} lives`}
+          className="num-xs tracking-[0.15em] text-accent"
+        >
+          {"♥".repeat(star.lives)}
+          <span className="text-ink-faint">
+            {"♡".repeat(LIVES - star.lives)}
+          </span>
+        </span>
+      )}
+      <span
+        key={meta}
+        className={`player-meta num-xs swap-in text-center ${META[tone]}`}
+      >
         {meta}
       </span>
     </li>

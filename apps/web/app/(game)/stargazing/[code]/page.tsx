@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getMe } from "@/lib/me.server";
 import { StargazingRoom } from "./StargazingRoom";
 
 /** Stargazing codes: 4 characters, letters and digits. */
@@ -11,5 +12,7 @@ export default async function StargazingPage({
 }) {
   const code = (await params).code.toUpperCase();
   if (!CODE.test(code)) notFound();
-  return <StargazingRoom code={code} />;
+  // A named star joins as itself; anyone else is asked for a name.
+  const me = await getMe();
+  return <StargazingRoom code={code} accountName={me?.display_name ?? null} />;
 }
