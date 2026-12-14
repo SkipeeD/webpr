@@ -23,7 +23,7 @@ export default async function RecapPage() {
         <p className="lede m-0 font-serif">
           {today
             ? "Tonight's log fills in as you observe. Finish the survey first."
-            : "No survey tonight yet. The sky opens at midnight UTC."}
+            : "No survey tonight yet. The sky opens at midnight, Romanian time."}
         </p>
         <ButtonLink href={today ? "/survey" : "/"} variant="secondary">
           {today ? "Begin tonight's survey" : "Back to the observatory"}

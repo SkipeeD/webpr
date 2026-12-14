@@ -4,10 +4,10 @@ The rules the server enforces. The scoring math lives in `packages/common-py/sco
 
 ## The daily survey
 
-- One survey per UTC day, the same 7 targets for everyone, released at 00:00 UTC.
+- One survey per Romanian day (`Europe/Bucharest`), the same 7 targets for everyone, released at 00:00 Romanian time (22:00 UTC in winter, 21:00 UTC in summer).
 - One scored run per player per day. Guests can play. Signing in keeps the streak across devices.
 - Each target shows only when the player asks for it (`/runs/today/next`), and its timer starts on the server at that moment: **25 seconds**, plus 750ms grace for network delay.
-- One scored answer per target. An answer that matches nothing doesn't count yet: the player sees "Didn't land" (maybe with one "Did you mean …?") and can try again until the timer ends. When time runs out, whatever is typed is sent as the final answer; empty, unmatched or late is a miss.
+- One scored answer per target. An answer that matches nothing doesn't count yet: the player sees "Didn't land" (maybe with one "Did you mean …?": the unique answer they started to type, or one just past the typo limit with the same first letter) and can try again until the timer ends. When time runs out, whatever is typed is sent as the final answer; empty, unmatched or late is a miss.
 
 ## Tiers and points (Krillion-style fixed values)
 
@@ -49,6 +49,7 @@ p̂ᵢ = (nᵢ + k · pᵢ) / (N + k)
 In order, stopping at the first confident match:
 1. **Normalise:** casefold, strip accents (`unidecode`), punctuation, leading articles ("the", "a"), extra spaces.
 2. **Exact alias lookup** in `answer_aliases`. Aliases come from Wikidata labels and aliases (English and Romanian) plus editor additions.
+2b. **Spacing and partial names:** the same letters spaced differently ("spiderman"), or several words from the start or end of exactly one answer ("da Vinci"). One slip in a single word of 6+ characters, same first letter, also counts if only one answer has it ("Shakespear").
 3. **Single word:** a whole word (4+ characters) that belongs to exactly one answer counts as it ("Einstein" → Albert Einstein); a word shared by two answers (Curie) doesn't.
 4. **Typo tolerance:** Damerau-Levenshtein distance ≤ 1 for 4–7 characters, ≤ 2 for 8+, none under 4. **If two valid answers are both within range (Austria / Australia), do not auto-match.**
 5. **Embedding nearest neighbour:** cosine similarity ≥ 0.92 *and* a clear margin over the runner-up, otherwise the answer goes to moderation.

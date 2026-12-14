@@ -86,7 +86,41 @@ def test_suggest_completes_a_unique_start():
     assert suggest("Gan", ALIASES) is None  # too short to suggest
 
 
+def test_suggest_does_not_offer_another_name_that_merely_sounds_alike():
+    assert suggest("Thales", {"rhazes": 1, "euclid": 2}) is None
+
+
 def test_suggest_reaches_one_edit_past_the_typo_limit():
     assert match("Calixtoo", ALIASES).answer_id is None
     assert suggest("Calixtoo", ALIASES) == 4
     assert suggest("Zzzzzzzz", ALIASES) is None
+
+
+NAMES = {
+    "spider man": 1,
+    "leonardo da vinci": 2,
+    "vincent van gogh": 3,
+    "william shakespeare": 4,
+    "lord of the rings": 5,
+    "johann sebastian bach": 6,
+    "carl philipp emanuel bach": 7,
+}
+
+
+@pytest.mark.parametrize(
+    ("typed", "expected", "kind"),
+    [
+        ("Spiderman", 1, "spacing"),
+        ("da Vinci", 2, "part"),
+        ("van Gogh", 3, "part"),
+        ("Shakespear", 4, "word-typo"),
+    ],
+)
+def test_common_ways_of_writing_a_name(typed, expected, kind):
+    m = match(typed, NAMES)
+    assert (m.answer_id, m.kind) == (expected, kind)
+
+
+@pytest.mark.parametrize("typed", ["of the", "Bach", "Shakira"])
+def test_loose_rules_do_not_guess(typed):
+    assert match(typed, NAMES).answer_id is None

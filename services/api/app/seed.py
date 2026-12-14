@@ -6,9 +6,9 @@
     python -m app.seed --start 2027-01-15 --days 3 # start from a given date
     python -m app.seed --days 7 --no-llm           # Wikidata priors only, no Gemini
 
-Without --start, it continues after the last day in the database, or from tomorrow (UTC).
-Dates that already exist are skipped, so running it twice is safe. The nightly cron will call
-the same steps one prompt at a time (ADR 0001).
+Without --start, it continues after the last day in the database, or from tomorrow (Romanian time).
+Dates that already exist are skipped, so running it twice is safe. The cron job does the same one
+prompt at a time (app/cron.py).
 """
 
 import argparse
@@ -25,6 +25,7 @@ from app.bank.build import BuiltAnswer, build_answers
 from app.bank.schedule import DAY_MIX, NotEnoughPrompts, candidates
 from app.bank.templates import Variant, load_bank
 from app.bank.wikidata import fetch_items
+from app.days import survey_date
 from app.db import make_engine
 from app.models import Answer, AnswerAlias, Day, Prompt
 from app.priors import sample_day
@@ -128,38 +129,48 @@ async def save_day(
     session.add(row)
     await session.flush()
     for position, built in enumerate(prompts, start=1):
-        prompt = Prompt(
-            day_id=row.id,
-            position=position,
-            text=built.variant.text,
-            category=built.variant.category,
-            template_id=built.variant.variant_id,
-            source="template",
-            status="approved" if approve else "draft",
+        await save_prompt(session, row.id, position, built, approve)
+
+
+async def save_prompt(
+    session: AsyncSession,
+    day_id: int,
+    position: int,
+    built: BuiltPrompt,
+    approve: bool,
+) -> None:
+    prompt = Prompt(
+        day_id=day_id,
+        position=position,
+        text=built.variant.text,
+        category=built.variant.category,
+        template_id=built.variant.variant_id,
+        source="template",
+        status="approved" if approve else "draft",
+    )
+    session.add(prompt)
+    await session.flush()
+    answer_ids = (
+        await session.scalars(
+            insert(Answer).returning(Answer.id, sort_by_parameter_order=True),
+            [
+                {
+                    "prompt_id": prompt.id,
+                    "canonical": a.canonical,
+                    "prior_p": a.prior_p,
+                    "wiki_p": a.prior_p,
+                    "wikidata_qid": a.qid,
+                }
+                for a in built.answers
+            ],
         )
-        session.add(prompt)
-        await session.flush()
-        answer_ids = (
-            await session.scalars(
-                insert(Answer).returning(Answer.id, sort_by_parameter_order=True),
-                [
-                    {
-                        "prompt_id": prompt.id,
-                        "canonical": a.canonical,
-                        "prior_p": a.prior_p,
-                        "wiki_p": a.prior_p,
-                        "wikidata_qid": a.qid,
-                    }
-                    for a in built.answers
-                ],
-            )
-        ).all()
-        aliases = [
-            {"answer_id": answer_id, "alias": alias, "language": "en"}
-            for answer_id, answer in zip(answer_ids, built.answers, strict=True)
-            for alias in sorted(answer.aliases)
-        ]
-        await session.execute(insert(AnswerAlias), aliases)
+    ).all()
+    aliases = [
+        {"answer_id": answer_id, "alias": alias, "language": "en"}
+        for answer_id, answer in zip(answer_ids, built.answers, strict=True)
+        for alias in sorted(answer.aliases)
+    ]
+    await session.execute(insert(AnswerAlias), aliases)
 
 
 def describe(day: date, number: int, prompts: list[BuiltPrompt]) -> None:
@@ -187,7 +198,7 @@ async def main(
     async with sessions() as session:
         last_variant, last_template, existing, number = await load_history(session)
     if start is None:
-        tomorrow = datetime.now(UTC).date() + timedelta(days=1)
+        tomorrow = survey_date(datetime.now(UTC)) + timedelta(days=1)
         start = max(
             max(existing, default=tomorrow - timedelta(days=1)) + timedelta(days=1),
             tomorrow,

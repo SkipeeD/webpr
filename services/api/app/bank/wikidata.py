@@ -10,6 +10,9 @@ ENDPOINT = "https://query.wikidata.org/sparql"
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 RETRY_WAITS_S = (5.0, 20.0)
 LANGUAGE = "en"
+# Wikidata keeps a name that is the same in every language under "mul" only, with no English
+# copy: "Marie Curie", "ISS". Reading just "en" drops those answers and aliases.
+ANY_LANGUAGE = "mul"
 
 
 def user_agent(contact: str) -> str:
@@ -42,8 +45,10 @@ WHERE {{
   {body}
   ?item wikibase:sitelinks ?sitelinks .
   FILTER(?sitelinks >= {min_sitelinks})
-  ?item rdfs:label ?label . FILTER(LANG(?label) = "{LANGUAGE}")
-  OPTIONAL {{ ?item skos:altLabel ?alt . FILTER(LANG(?alt) = "{LANGUAGE}") }}
+  OPTIONAL {{ ?item rdfs:label ?own . FILTER(LANG(?own) = "{LANGUAGE}") }}
+  OPTIONAL {{ ?item rdfs:label ?any . FILTER(LANG(?any) = "{ANY_LANGUAGE}") }}
+  BIND(COALESCE(?own, ?any) AS ?label) FILTER(BOUND(?label))
+  OPTIONAL {{ ?item skos:altLabel ?alt . FILTER(LANG(?alt) IN ("{LANGUAGE}", "{ANY_LANGUAGE}")) }}
 }}
 GROUP BY ?item ?sitelinks ?label
 """

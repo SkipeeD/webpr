@@ -69,35 +69,35 @@ export function PlanetPlates() {
 
   return (
     <div className="relative z-1 flex min-h-dvh flex-col">
-      <header className="flex flex-wrap items-baseline justify-between gap-3 px-4 pt-8 md:px-12">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 pt-4 md:px-12 md:pt-8">
         <div>
           <Overline>Observatory — between surveys</Overline>
           <h1 className="title m-0 pt-1">
             The planetary <em className="text-accent">plates</em>
           </h1>
         </div>
-        <div className="flex flex-wrap items-baseline gap-6">
-          <p className="num-sm m-0 text-ink-faint">
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+          <p className="num-sm m-0 hidden text-ink-faint md:block">
             {planet
               ? "click the planet for another fact"
               : "eight planets, nearest the Sun first"}
           </p>
           <Link
             href="/"
-            className="num-sm text-ink underline underline-offset-4 hover:text-accent"
+            className="num-sm py-1 text-ink underline underline-offset-4 hover:text-accent"
           >
             {"<-"} Back to the telescope
           </Link>
         </div>
       </header>
 
-      <div className="flex min-h-130 flex-1 items-center justify-center px-4 py-4 md:px-12">
+      <div className="flex flex-1 items-center justify-center px-4 py-4 md:px-12">
         {planet ? (
-          <div className="flex w-full max-w-275 flex-wrap items-center justify-center gap-x-16 gap-y-8">
+          <div className="flex w-full max-w-275 flex-wrap items-center justify-center gap-x-8 gap-y-5 lg:flex-nowrap lg:gap-x-16 [@media(orientation:landscape)_and_(min-width:36rem)]:flex-nowrap">
             <div
               key={planet.kind}
               ref={hero}
-              className="@container relative aspect-square w-[min(400px,100%)]"
+              className="@container relative z-20 aspect-square w-[min(400px,100%,38dvh)] shrink-0 scroll-mb-40 lg:w-[min(400px,40vw,60dvh)] [@media(orientation:landscape)_and_(min-width:36rem)]:w-[min(400px,34vw,55dvh)]"
             >
               <HeroPlanet planet={planet} onNext={next} />
             </div>
@@ -108,7 +108,7 @@ export function PlanetPlates() {
               aria-label={planet.name}
               tilt={-1}
               tone={PLANETS.indexOf(planet) % 2 ? "info" : "action"}
-              className="planet-card-in relative z-1 flex w-130 max-w-full flex-col gap-3.5 px-7 pt-6 pb-6 [--rule:36px]"
+              className="planet-card-in relative z-1 flex w-130 max-w-full min-w-0 flex-col gap-3 px-5 pt-5 pb-5 [--rule:36px] md:gap-3.5 md:px-7 md:pt-6 md:pb-6"
             >
               <button
                 type="button"
@@ -177,9 +177,10 @@ export function PlanetPlates() {
         )}
       </div>
 
+      {/* Always in reach: stuck to the bottom, one row that scrolls sideways when narrow. */}
       <nav
         aria-label="Planets"
-        className="flex flex-wrap items-end justify-center gap-x-3.5 gap-y-1.5 border-t border-ink-faint/25 px-4 pt-3 pb-7"
+        className="sticky bottom-0 z-10 flex items-end justify-center-safe gap-x-1 overflow-x-auto border-t border-ink-faint/25 bg-sky-0 px-2 pt-1 pb-[max(8px,env(safe-area-inset-bottom))] md:gap-x-3.5 md:px-4 md:pt-3 md:pb-5"
       >
         {PLANETS.map((p, i) => (
           <button
@@ -190,11 +191,11 @@ export function PlanetPlates() {
             type="button"
             onClick={() => pick(p.kind)}
             aria-pressed={p.kind === picked}
-            className={`planet-pick flex min-w-20 cursor-pointer flex-col items-center gap-1.5 border-0 border-b-3 bg-transparent px-1.5 pt-2.5 pb-2 text-ink md:min-w-24 ${p.kind === picked ? "border-accent" : "border-transparent"} ${picked && p.kind !== picked ? "opacity-60" : ""}`}
+            className={`planet-pick flex min-w-17 shrink-0 cursor-pointer flex-col items-center gap-1 border-0 border-b-3 bg-transparent px-1 pt-2 pb-1.5 text-ink md:min-w-20 md:gap-1.5 md:px-1.5 md:pt-2.5 md:pb-2 lg:min-w-24 ${p.kind === picked ? "border-accent" : "border-transparent"} ${picked && p.kind !== picked ? "opacity-60" : ""}`}
           >
             <span
               data-mini
-              className={`block ${p.kind === "jupiter" || p.kind === "saturn" ? "w-16" : "w-13"}`}
+              className={`block ${p.kind === "jupiter" || p.kind === "saturn" ? "w-12 md:w-16" : "w-10 md:w-13"} [@media(max-height:35rem)]:w-9`}
             >
               <span
                 className="planet-bob block"

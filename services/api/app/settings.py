@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     llm_key: str | None = None
     llm_model: str = "gemini-3.1-flash-lite"
 
+    # Shared with cron-job.org. Without it the cron endpoints answer 503.
+    cron_secret: str | None = None
+
     # Google sign-in. Without the client ID and secret the sign-in endpoints answer 503.
     google_client_id: str | None = None
     google_client_secret: str | None = None

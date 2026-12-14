@@ -67,7 +67,7 @@ export function SurveyRun({ api = surveyApi }: { api?: SurveyApi }) {
     busy.current = false;
     const text =
       e instanceof SurveyError && e.status === 404
-        ? "No survey tonight yet. The sky opens at midnight UTC."
+        ? "No survey tonight yet. The sky opens at midnight, Romanian time."
         : "We lost the signal. Reload the page to try again.";
     setStep({ kind: "message", text });
   }, []);

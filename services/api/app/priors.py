@@ -60,13 +60,14 @@ def wiki_prior(rows: list[tuple[int, float, float | None]]) -> dict[int, float]:
 
 
 async def simulate(
-    client: httpx.AsyncClient, settings: Settings, text: str
+    client: httpx.AsyncClient, settings: Settings, text: str, pause_s: float = PAUSE_S
 ) -> tuple[list[str], set[str]]:
-    answers: list[str] = []
-    models: set[str] = set()
-    for crowd in CROWDS:
+    """Ask every crowd. With `pause_s` they go one at a time, with that gap; with 0, all at
+    once, for a caller that is short of time."""
+
+    async def ask(crowd: str) -> tuple[str, list[str]] | None:
         try:
-            model, got = await ask_answers(
+            return await ask_answers(
                 client,
                 key=settings.llm_key or "",
                 model=settings.llm_model,
@@ -74,12 +75,17 @@ async def simulate(
             )
         except LlmError as e:
             print(f"    {crowd}: {e}")
-            continue
-        finally:
-            await asyncio.sleep(PAUSE_S)
-        models.add(model)
-        answers += got
-    return answers, models
+            return None
+
+    replies: list[tuple[str, list[str]] | None] = []
+    if pause_s:
+        for crowd in CROWDS:
+            replies.append(await ask(crowd))
+            await asyncio.sleep(pause_s)
+    else:
+        replies = list(await asyncio.gather(*(ask(c) for c in CROWDS)))
+    answers = [a for reply in replies if reply for a in reply[1]]
+    return answers, {reply[0] for reply in replies if reply}
 
 
 async def sample_prompt(
@@ -88,6 +94,7 @@ async def sample_prompt(
     settings: Settings,
     prompt: Prompt,
     write: bool,
+    pause_s: float = PAUSE_S,
 ) -> Sampled | None:
     """Simulate players for one prompt and, with `write`, store the blended priors.
 
@@ -111,7 +118,7 @@ async def sample_prompt(
             )
         ).all()
     )
-    simulated, models = await simulate(client, settings, prompt.text)
+    simulated, models = await simulate(client, settings, prompt.text, pause_s)
     t = tally(simulated, aliases)
     if not sum(t.counts.values()):
         return None

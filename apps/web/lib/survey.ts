@@ -199,7 +199,7 @@ export function retryNotice(scored: Scored): {
   return { text, suggestion: scored.suggestion };
 }
 
-/** "Sun 13 December", in UTC like the survey itself. */
+/** "Sun 13 December". The survey date is a plain date, so it is read and shown as UTC. */
 export function formatSurveyDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
     weekday: "short",
@@ -209,13 +209,46 @@ export function formatSurveyDate(iso: string): string {
   });
 }
 
-/** Time until the next survey opens at 00:00 UTC, as "06:42:10". */
-export function untilNextSurvey(now: Date): string {
-  const next = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate() + 1,
+/** A new survey opens at 00:00 Romanian time, like services/api/app/days.py. */
+const SURVEY_TIME_ZONE = "Europe/Bucharest";
+
+const surveyClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: SURVEY_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+/** The Romanian wall clock at `at`, written as if it were UTC, so it can be subtracted. */
+function surveyWallTime(at: number) {
+  const part = Object.fromEntries(
+    surveyClock.formatToParts(at).map((p) => [p.type, Number(p.value)]),
   );
+  return Date.UTC(
+    part.year,
+    part.month - 1,
+    part.day,
+    part.hour,
+    part.minute,
+    part.second,
+  );
+}
+
+/** Time until the next survey opens at 00:00 Romanian time, as "06:42:10". */
+export function untilNextSurvey(now: Date): string {
+  const whole = Math.floor(now.getTime() / 1000) * 1000;
+  const wall = new Date(surveyWallTime(whole));
+  const midnight = Date.UTC(
+    wall.getUTCFullYear(),
+    wall.getUTCMonth(),
+    wall.getUTCDate() + 1,
+  );
+  // The offset at that midnight, not now's: the clocks may change in between.
+  const next = midnight - (surveyWallTime(midnight) - midnight);
   const s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
