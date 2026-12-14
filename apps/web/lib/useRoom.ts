@@ -13,8 +13,11 @@ export type RoomStatus = "connecting" | "open" | "closed";
 const TYPING_THROTTLE_MS = 120;
 const RETRY_MS = [500, 1000, 2000, 4000];
 
-/** One id per browser tab, so two tabs are two players (and a refresh is the same player). */
-function playerId() {
+/**
+ * One secret key per browser tab, so two tabs are two players (and a refresh is the same player).
+ * The room turns it into the id everyone sees.
+ */
+function playerKey() {
   const key = "redshift:player-id";
   let id = sessionStorage.getItem(key);
   if (!id) {
@@ -36,6 +39,8 @@ export function useRoom(code: string, name: string | null) {
   const [myId, setMyId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const socket = useRef<WebSocket | null>(null);
+  /** The turn or phase last seen: a refusal stays up until it changes or the typing does. */
+  const moment = useRef("");
   /** Server clock minus ours, so every player's countdown agrees with the room's alarm. */
   const skew = useRef(0);
   const typingTimer = useRef<number | undefined>(undefined);
@@ -54,9 +59,7 @@ export function useRoom(code: string, name: string | null) {
       ws.onopen = () => {
         attempt = 0;
         setStatus("open");
-        const id = playerId();
-        setMyId(id);
-        ws.send(JSON.stringify({ type: "join", id, name }));
+        ws.send(JSON.stringify({ type: "join", key: playerKey(), name }));
       };
       ws.onmessage = (event) => {
         const message = JSON.parse(String(event.data)) as RoomMessage;
@@ -64,7 +67,12 @@ export function useRoom(code: string, name: string | null) {
           skew.current = message.now - Date.now();
           setNow(Date.now()); // fresh, so the countdown is right the moment the state arrives
           setSnapshot(message);
-          setRejected(null);
+          // Chat and joins arrive at any moment, and must not wipe a refusal.
+          const seen = `${message.phase} ${message.endsAt} ${message.typing}`;
+          if (seen !== moment.current) setRejected(null);
+          moment.current = seen;
+        } else if (message.type === "you") {
+          setMyId(message.id);
         } else {
           setRejected(message.reason);
         }
@@ -105,6 +113,15 @@ export function useRoom(code: string, name: string | null) {
   const start = useCallback(() => send({ type: "start" }), [send]);
   const restart = useCallback(() => send({ type: "restart" }), [send]);
 
+  const ready = useCallback(
+    (is: boolean) => send({ type: "ready", ready: is }),
+    [send],
+  );
+  const chat = useCallback(
+    (text: string) => send({ type: "chat", text }),
+    [send],
+  );
+
   const submit = useCallback(
     (text: string) => {
       window.clearTimeout(typingTimer.current);
@@ -136,6 +153,9 @@ export function useRoom(code: string, name: string | null) {
       ? null
       : Math.max(0, Math.ceil((snapshot.endsAt - (now + skew.current)) / 1000));
 
+  /** The player who has been here longest: only they can start. */
+  const hostId = snapshot?.players.find((p) => p.online)?.id ?? null;
+
   return {
     configured: Boolean(baseUrl),
     status,
@@ -145,6 +165,10 @@ export function useRoom(code: string, name: string | null) {
     current,
     myTurn: current !== null && current.id === me?.id,
     secondsLeft,
+    hostId,
+    isHost: hostId !== null && hostId === myId,
+    ready,
+    chat,
     /** Why the last answer was refused, until the next state arrives. */
     rejected,
     start,

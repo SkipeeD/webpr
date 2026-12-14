@@ -978,3 +978,211 @@
   min_sitelinks: 15
   body: |
     ?item wdt:P31/wdt:P279* wd:Q142714 .
+
+# Questions with a twist: worded differently from "Name a <thing>".
+- id: landlocked-countries
+  group: general
+  category: geography
+  text: Name a country with no coastline
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q3624078 .
+    ?item wdt:P31 wd:Q123480 .
+
+- id: island-countries
+  group: general
+  category: geography
+  text: Name a country that's entirely on islands
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q3624078 .
+    ?item wdt:P31 wd:Q112099 .
+
+- id: monarchies
+  group: general
+  category: geography
+  text: Name a country with a king, queen or emperor
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q3624078 .
+    ?item wdt:P122/wdt:P279* wd:Q7269 .
+
+- id: neighbours-of
+  group: general
+  category: geography
+  text: Name a country that borders {name}
+  min_sitelinks: 1
+  min_answers: 8
+  params:
+    - {name: Germany, qid: Q183}
+    - {name: Brazil, qid: Q155}
+    - {name: France, qid: Q142}
+  body: |
+    ?item wdt:P31 wd:Q3624078 .
+    ?item wdt:P47 wd:{qid} .
+
+- id: speaks
+  group: general
+  category: geography
+  text: Name a country where {name} is an official language
+  min_sitelinks: 1
+  min_answers: 8
+  params:
+    - {name: Spanish, qid: Q1321}
+    - {name: French, qid: Q150}
+    - {name: Portuguese, qid: Q5146}
+  body: |
+    ?item wdt:P31 wd:Q3624078 .
+    ?item wdt:P37 wd:{qid} .
+
+- id: euro-countries
+  group: general
+  category: geography
+  text: Name a country that pays in euros
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P31 wd:Q3624078 .
+    ?item wdt:P38 wd:Q4916 .
+
+- id: world-cup-hosts
+  group: general
+  category: sport
+  text: Name a country that has hosted the men's football World Cup
+  min_sitelinks: 1
+  body: |
+    ?cup wdt:P3450 wd:Q19317 ; wdt:P17 ?item .
+    ?item wdt:P31 wd:Q3624078 .
+
+- id: car-brands-from
+  group: general
+  category: culture
+  text: Name a car brand from {name}
+  min_sitelinks: 20
+  params:
+    - {name: Japan, qid: Q17}
+    - {name: Italy, qid: Q38}
+    - {name: France, qid: Q142}
+    - {name: the United States, qid: Q30}
+    - {name: the United Kingdom, qid: Q145}
+  body: |
+    ?item wdt:P31/wdt:P279* wd:Q786820 ; wdt:P17 wd:{qid} .
+
+- id: dog-breeds-from
+  group: general
+  category: animals
+  text: Name a dog breed that comes from {name}
+  min_sitelinks: 12
+  params:
+    - {name: Germany, qid: Q183}
+    - {name: France, qid: Q142}
+  body: |
+    ?item wdt:P31 wd:Q39367 ; wdt:P495 wd:{qid} .
+
+- id: cheeses-from
+  group: general
+  category: food
+  text: Name a cheese from {name}
+  min_sitelinks: 8
+  params:
+    - {name: France, qid: Q142}
+    - {name: Italy, qid: Q38}
+  body: |
+    ?item wdt:P279+ wd:Q10943 ; wdt:P495 wd:{qid} .
+
+- id: paintings-by
+  group: general
+  category: culture
+  text: Name a painting by {name}
+  min_sitelinks: 8
+  params:
+    - {name: Vincent van Gogh, qid: Q5582}
+    - {name: Leonardo da Vinci, qid: Q762}
+    - {name: Claude Monet, qid: Q296}
+    - {name: Rembrandt, qid: Q5598}
+    - {name: Pablo Picasso, qid: Q5593}
+  body: |
+    ?item wdt:P170 wd:{qid} ; wdt:P31 wd:Q3305213 .
+
+- id: operas-by
+  group: general
+  category: culture
+  text: Name an opera by {name}
+  min_sitelinks: 10
+  min_answers: 10
+  params:
+    - {name: Mozart, qid: Q254}
+    - {name: Verdi, qid: Q7317}
+    - {name: Puccini, qid: Q7311}
+  body: |
+    ?item wdt:P86 wd:{qid} ; wdt:P31|wdt:P7937 wd:Q1344 .
+
+- id: best-picture
+  group: general
+  category: film
+  text: Name a film that won the Oscar for Best Picture
+  min_sitelinks: 1
+  body: |
+    ?item wdt:P166 wd:Q102427 ; wdt:P31 wd:Q11424 .
+
+- id: bands-from
+  group: general
+  category: music
+  text: Name a band from {name}
+  min_sitelinks: 40
+  params:
+    - {name: Sweden, qid: Q34}
+  body: |
+    ?item wdt:P31 wd:Q215380 ; wdt:P495 wd:{qid} .
+
+- id: one-letter-elements
+  group: science
+  category: chemistry
+  text: Name a chemical element with a one-letter symbol
+  min_sitelinks: 40
+  body: |
+    ?item wdt:P31 wd:Q11344 ; wdt:P246 ?symbol .
+    FILTER(STRLEN(?symbol) = 1)
+
+- id: elements-past-uranium
+  group: science
+  category: chemistry
+  text: Name a chemical element heavier than uranium
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31 wd:Q11344 ; wdt:P1086 ?number .
+    FILTER(?number > 92)
+
+- id: elements-named
+  group: science
+  category: chemistry
+  text: Name a chemical element named after a person or a place
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31 wd:Q11344 ; wdt:P138 ?after .
+    { ?after wdt:P31 wd:Q5 } UNION { ?after wdt:P625 ?where }
+
+- id: early-elements
+  group: science
+  category: chemistry
+  text: Name an element discovered in the 1700s
+  min_sitelinks: 30
+  body: |
+    ?item wdt:P31 wd:Q11344 ; wdt:P575 ?found .
+    FILTER(YEAR(?found) >= 1700 && YEAR(?found) < 1800)
+
+- id: women-in-space
+  group: science
+  category: space
+  text: Name a woman who has been to space
+  min_sitelinks: 10
+  body: |
+    ?item wdt:P106 wd:Q11631 ; wdt:P31 wd:Q5 ; wdt:P21 wd:Q6581072 .
+
+- id: women-nobel
+  group: science
+  category: science
+  text: Name a woman who has won a Nobel Prize
+  min_sitelinks: 1
+  body: |
+    VALUES ?prize { wd:Q38104 wd:Q44585 wd:Q80061 wd:Q37922 wd:Q35637 }
+    ?item wdt:P166 ?prize ; wdt:P21 wd:Q6581072 ; wdt:P31 wd:Q5 .

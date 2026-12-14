@@ -5,6 +5,7 @@ import { AnswerInput } from "@/components/AnswerInput";
 import { Button, ButtonLink } from "@/components/Button";
 import { LogbookCard } from "@/components/LogbookCard";
 import { PlayerStar } from "@/components/multiplayer/PlayerStar";
+import { RoomChat } from "@/components/multiplayer/RoomChat";
 import { StargazingScreen } from "@/components/multiplayer/StargazingScreen";
 import { useInBrowser } from "@/lib/browser";
 import type { RejectReason } from "@/lib/room-protocol";
@@ -12,6 +13,15 @@ import { stargazingView } from "@/lib/stargazing";
 import { useRoom } from "@/lib/useRoom";
 
 const NAME_KEY = "redshift:player-name";
+
+const TIERS = [
+  ["bg-tier-orbit", "Orbit"],
+  ["bg-tier-solar", "Solar"],
+  ["bg-tier-interstellar", "Interstellar"],
+  ["bg-tier-nebula", "Nebula"],
+  ["bg-tier-galaxy", "Galaxy"],
+  ["bg-tier-redshift", "Redshift"],
+] as const;
 
 const REFUSED: Record<RejectReason, string> = {
   "not-your-turn": "Not your turn yet",
@@ -26,10 +36,20 @@ const REFUSED: Record<RejectReason, string> = {
  * change the sky in place. The state lives in the room server (apps/rooms): this page only draws
  * it and sends what the player does.
  */
-export function StargazingRoom({ code }: { code: string }) {
+export function StargazingRoom({
+  code,
+  accountName,
+}: {
+  code: string;
+  /** The signed-in player's star name, when they have one. */
+  accountName: string | null;
+}) {
   const inBrowser = useInBrowser();
   const [chosen, setChosen] = useState<string | null>(null);
-  const name = chosen ?? (inBrowser ? sessionStorage.getItem(NAME_KEY) : null);
+  const name =
+    accountName ??
+    chosen ??
+    (inBrowser ? sessionStorage.getItem(NAME_KEY) : null);
   const room = useRoom(code, name);
   const [copied, setCopied] = useState(false);
   const { snapshot } = room;
@@ -74,28 +94,52 @@ export function StargazingRoom({ code }: { code: string }) {
   }
 
   const view = stargazingView(snapshot, room.me?.id ?? null, code);
-  const { phase, players, answers, loserId } = snapshot;
-  const loser = players.find((p) => p.id === loserId);
+  const { phase, players, winnerIds } = snapshot;
+  const here = players.filter((p) => p.online);
+  const waiting = here.filter((p) => p.id !== room.hostId && !p.ready).length;
+  const hostName =
+    players.find((p) => p.id === room.hostId)?.name ?? "the host";
+  const winners = players
+    .filter((p) => winnerIds.includes(p.id))
+    .map((p) => p.name)
+    .join(" and ");
 
   return (
     <StargazingScreen
-      phaseKey={phase}
+      phaseKey={`${phase}-${snapshot.round}`}
+      rings={
+        phase === "supernova"
+          ? "supernova"
+          : phase === "merger"
+            ? "merger"
+            : undefined
+      }
       overline={view.overline}
       title={view.title}
       sub={view.sub}
       field={
         <ul className="player-field pointer-events-none relative z-10 m-0 list-none p-0">
           {view.seated.map(({ player, seat, star }) => (
-            <PlayerStar key={player.id} seat={seat} star={star} />
+            <PlayerStar
+              key={player.id}
+              seat={seat}
+              star={star}
+              eatenBy={
+                star.swallowedBy
+                  ? view.seated.find((s) => s.player.id === snapshot.eaterId)
+                      ?.seat
+                  : undefined
+              }
+            />
           ))}
         </ul>
       }
     >
       <div key={`card-${phase}`} className="sky-dock swap-in">
         {phase === "lobby" && (
-          <div className="sky-wide:absolute sky-wide:bottom-9 sky-wide:left-10 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
+          <Corner>
             <LogbookCard
-              tilt={-1.5}
+              tilt={1.5}
               className="flex w-85 max-w-full flex-col gap-1 px-5 pt-4 pb-4 [--rule:36px] md:gap-1.5 md:px-6 md:pt-5 md:pb-5"
             >
               <p className="label m-0 text-paper-label">Stargazing code</p>
@@ -105,18 +149,33 @@ export function StargazingRoom({ code }: { code: string }) {
               <p className="num-xs m-0 leading-9 text-paper-ink-muted">
                 {room.rejected
                   ? REFUSED[room.rejected]
-                  : players.length < 2
-                  ? "waiting for someone to join"
-                  : `${players.length} here · anyone can begin`}
+                  : here.length < 2
+                    ? "waiting for someone to join"
+                    : waiting
+                      ? `waiting for ${waiting} to be ready`
+                      : room.isHost
+                        ? "everyone is ready"
+                        : `ready · ${hostName} begins`}
               </p>
               <div className="flex flex-wrap gap-2.5">
-                <Button
-                  surface="paper"
-                  onClick={room.start}
-                  disabled={players.length < 2 || !room.me}
-                >
-                  Begin observing →
-                </Button>
+                {room.isHost ? (
+                  <Button
+                    surface="paper"
+                    onClick={room.start}
+                    disabled={here.length < 2 || waiting > 0}
+                  >
+                    Begin observing →
+                  </Button>
+                ) : (
+                  <Button
+                    surface="paper"
+                    onClick={() => room.ready(!room.me?.ready)}
+                    disabled={!room.me}
+                    aria-pressed={room.me?.ready ?? false}
+                  >
+                    {room.me?.ready ? "Not ready" : "I’m ready ✓"}
+                  </Button>
+                )}
                 <Button
                   surface="paper"
                   variant="secondary"
@@ -125,23 +184,22 @@ export function StargazingRoom({ code }: { code: string }) {
                   {copied ? "Link copied" : "Copy invite"}
                 </Button>
               </div>
+              {!room.me && players.length >= 6 && (
+                <p className="num-xs m-0 text-paper-accent">This sky is full</p>
+              )}
             </LogbookCard>
-          </div>
+          </Corner>
         )}
 
         {phase === "round" && (
-          <div className="sky-wide:absolute sky-wide:right-10 sky-wide:bottom-9 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
+          <Corner>
             {room.myTurn ? (
-              // Keyed by the answer count: a new turn starts with an empty box and a fresh clock,
-              // while a refused answer keeps what was typed.
+              // Keyed by when the turn ends: every turn starts with an empty box and a fresh
+              // clock, while a refused answer keeps what was typed.
               <MyTurn
-                key={answers.length}
-                secondsLeft={room.secondsLeft ?? 25}
-                status={
-                  room.rejected
-                    ? REFUSED[room.rejected]
-                    : `${answers.length} named · no repeats`
-                }
+                key={snapshot.endsAt}
+                secondsLeft={room.secondsLeft ?? 20}
+                status={room.rejected ? REFUSED[room.rejected] : "no repeats"}
                 onChange={room.typing}
                 onSubmit={room.submit}
               />
@@ -155,49 +213,47 @@ export function StargazingRoom({ code }: { code: string }) {
                 <p className="m-0 font-serif text-[28px] leading-8">
                   {room.current?.name ?? "Someone"} is writing
                 </p>
-                <p className="num-xs m-0 text-paper-ink-muted">
-                  {room.secondsLeft ?? 0}s on their clock
-                </p>
               </LogbookCard>
             )}
-          </div>
+          </Corner>
         )}
 
-        {phase === "reveal" && (
-          <div className="sky-wide:absolute sky-wide:bottom-7 sky-wide:left-1/2 sky-wide:w-190 sky-wide:-translate-x-1/2 sky-wide:p-0 relative z-10 mx-auto w-full max-w-190 px-3 pb-3">
-            <div className="num-sm shadow-paper flex flex-wrap justify-between gap-x-6 gap-y-2 border border-sky-1 bg-paper max-h-[28dvh] overflow-y-auto px-4 py-3 text-paper-ink md:px-6 md:py-3.5">
-              <span>
-                <strong className="font-medium text-paper-accent">
-                  Out of time
-                </strong>{" "}
-                · {loser?.name ?? "someone"}
-              </span>
-              <span>
-                {answers.map((a) => a.text).join(" · ") || "no answers"}
-              </span>
-            </div>
-          </div>
+        {(phase === "reveal" || phase === "supernova") && (
+          <Corner>
+            <ul className="num-xs m-0 flex max-w-72 list-none flex-wrap justify-center gap-x-3 gap-y-1 border border-sky-1 bg-paper px-4 py-3 text-paper-ink shadow-paper">
+              {TIERS.map(([tier, label]) => (
+                <li key={tier} className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2.5 rounded-full ${tier}`}
+                  />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </Corner>
         )}
 
         {phase === "merger" && (
-          <div className="sky-wide:absolute sky-wide:right-10 sky-wide:bottom-9 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
+          <Corner>
             <LogbookCard
               tilt={1.5}
               className="flex w-85 max-w-full flex-col gap-2 px-6 pt-5 pb-5"
             >
               <p className="label m-0 text-paper-label">Final sky · {code}</p>
               <p className="m-0 font-serif text-[32px] leading-9">
-                {answers.length} named · <em>{loser?.name ?? "someone"}</em> ran
-                out
+                <em>{winners || "Nobody"}</em> after {snapshot.round + 1} rounds
               </p>
               <div className="flex flex-wrap gap-2.5 pt-1">
-                <Button
-                  surface="paper"
-                  onClick={room.restart}
-                  disabled={!room.me}
-                >
-                  Play again
-                </Button>
+                {room.isHost ? (
+                  <Button surface="paper" onClick={room.restart}>
+                    Play again
+                  </Button>
+                ) : (
+                  <p className="num-xs m-0 self-center text-paper-ink-muted">
+                    {hostName} can start another
+                  </p>
+                )}
                 <ButtonLink
                   href="/stargazing"
                   surface="paper"
@@ -207,10 +263,26 @@ export function StargazingRoom({ code }: { code: string }) {
                 </ButtonLink>
               </div>
             </LogbookCard>
-          </div>
+          </Corner>
         )}
       </div>
+      <div className="room-chat sky-wide:absolute sky-wide:bottom-9 sky-wide:left-10 sky-wide:w-64 sky-wide:p-0 relative z-10 mx-auto w-full max-w-85 px-3 pb-3">
+        <RoomChat
+          messages={snapshot.chat}
+          myId={room.me?.id ?? null}
+          onSend={room.chat}
+        />
+      </div>
     </StargazingScreen>
+  );
+}
+
+/** Where a phase's card sits: bottom right of a wide sky, in the flow on smaller screens. */
+function Corner({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sky-wide:absolute sky-wide:right-10 sky-wide:bottom-9 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
+      {children}
+    </div>
   );
 }
 

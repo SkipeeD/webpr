@@ -1,5 +1,5 @@
 import type { BodyKind } from "@/components/multiplayer/CelestialBody";
-import type { RoomPlayer, RoomSnapshot } from "./room-protocol";
+import type { RoomPlayer, RoomSnapshot, RoomTier } from "./room-protocol";
 
 export type Tone = "live" | "done" | "hit" | "lead";
 
@@ -26,6 +26,10 @@ export type StarState = {
   dim?: boolean;
   /** Pulled into another black hole: name of the one that swallowed it. */
   swallowedBy?: string;
+  /** Lives left, shown as hearts. */
+  lives?: number;
+  /** One dot per turn taken this round, in the rarity of its answer; null for a missed turn. */
+  dots?: (RoomTier | null)[];
 };
 
 /** Places around the sky in clockwise order, starting with the viewer at the bottom. */
@@ -80,7 +84,17 @@ export type StargazingView = {
   seated: (SeatedPlayer & { star: StarState })[];
 };
 
-const CLOUD = { kind: "nebula", mass: 1, size: 150 } as const;
+/** A star at each stage, from the cloud everyone starts as to the black hole. */
+const STAGES: { kind: BodyKind; mass: number; size: number }[] = [
+  { kind: "nebula", mass: 1, size: 150 },
+  { kind: "main", mass: 3, size: 120 },
+  { kind: "redGiant", mass: 6, size: 150 },
+  { kind: "supergiant", mass: 15, size: 170 },
+  { kind: "blackHole", mass: 25, size: 170 },
+];
+
+/** What is left of a player who is out: they watch as a faint star. */
+const FAINT = { kind: "whiteDwarf", mass: 1, size: 70 } as const;
 
 /** A question as a headline, its last two words in the accent. */
 function accented(question: string): [string, string] {
@@ -89,25 +103,65 @@ function accented(question: string): [string, string] {
   return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 }
 
+/** "Mira", "Mira and Bo", "Mira, Bo and Cy". */
+function list(names: string[]): string {
+  return names.length < 2
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
 /** What the sky shows for one moment of the room, from this player's point of view. */
 export function stargazingView(
   room: RoomSnapshot,
   myId: string | null,
   code: string,
 ): StargazingView {
-  const { phase, players, answers, loserId } = room;
+  const { phase, players, answers, results } = room;
   const current = phase === "round" ? players[room.turn] : undefined;
-  const named = (id: string) => answers.filter((a) => a.playerId === id);
+  const hostId = players.find((p) => p.online)?.id;
+  const nameOf = (id: string | null) => players.find((p) => p.id === id)?.name;
+  const fated = (fate: string) =>
+    players.filter((p) => results[p.id]?.fate === fate).map((p) => p.name);
 
   const starOf = (p: RoomPlayer): StarState => {
-    const mine = named(p.id);
+    const star = STAGES[p.stage] ?? STAGES[0];
+    const away = !p.online;
+    if (phase === "lobby") {
+      return {
+        ...STAGES[0],
+        label: p.id === hostId ? "host" : "guest",
+        text: away
+          ? "away"
+          : p.id === hostId || p.ready
+            ? "ready"
+            : "not ready",
+        tone: p.ready || p.id === hostId ? "done" : "live",
+        meta: "stellar nebula",
+        dim: away,
+      };
+    }
+
+    const result = results[p.id];
+    const mine = answers.filter((a) => a.playerId === p.id);
     const last = mine.at(-1)?.text;
-    if (phase === "lobby")
-      return { ...CLOUD, label: "joined", text: "ready", tone: "done" };
+    const out = p.lives <= 0;
+    // Someone who has just been eaten is still on their way in.
+    if (out && !(phase === "supernova" && result)) {
+      return {
+        ...FAINT,
+        label: "watching",
+        text: "faint",
+        meta: "out",
+        dim: true,
+        lives: 0,
+      };
+    }
+    const base = { ...star, lives: p.lives, dim: away };
+
     if (phase === "round") {
       if (p.id === current?.id) {
         return {
-          ...CLOUD,
+          ...base,
           label: "typing…",
           text: room.typing,
           typing: true,
@@ -115,31 +169,73 @@ export function stargazingView(
         };
       }
       return {
-        ...CLOUD,
-        label: mine.length ? "logged" : "waiting",
+        ...base,
+        label: away ? "away" : `${mine.length} named`,
         text: last ?? "not yet",
-        meta: `${mine.length} named`,
         tone: "done",
-        dim: mine.length === 0,
       };
     }
-    if (p.id === loserId) {
-      // Marked, not yet struck: the stripped star is for after the supernova hits.
+
+    if (phase === "reveal" && result) {
+      const missed = room.missed[p.id] ?? 0;
       return {
-        ...CLOUD,
-        label: "out of time",
-        text: last ?? "no answer",
-        meta: "in the blast line",
-        tone: "hit",
-        inBlast: true,
+        ...base,
+        label: `average ${result.average}`,
+        text: last ?? "nothing",
+        tone:
+          result.fate === "evolved"
+            ? "lead"
+            : result.fate === "safe"
+              ? "done"
+              : "hit",
+        inBlast: result.fate === "damaged" || result.fate === "eaten",
+        dots: [
+          ...mine.map((a) => a.tier ?? null),
+          ...Array<null>(missed).fill(null),
+        ],
       };
     }
+
+    if (phase === "supernova" && result) {
+      const note = { text: last ?? "nothing" };
+      if (result.fate === "evolved") {
+        return {
+          ...base,
+          ...note,
+          kind: "supernova",
+          size: 230,
+          label: "evolves",
+          tone: "lead",
+        };
+      }
+      if (result.fate === "damaged") {
+        return {
+          ...base,
+          ...note,
+          kind: "scorched",
+          size: Math.min(star.size, 120),
+          label: "−1 life",
+          tone: "hit",
+        };
+      }
+      if (result.fate === "eaten") {
+        return {
+          ...base,
+          ...note,
+          label: "eaten",
+          tone: "hit",
+          swallowedBy: nameOf(room.eaterId),
+        };
+      }
+      return { ...base, ...note, label: "holds", tone: "done" };
+    }
+
+    const won = room.winnerIds.includes(p.id);
     return {
-      ...CLOUD,
-      label: mine.length ? "logged" : "no turn",
-      text: last ?? "no answer",
-      meta: `${mine.length} named`,
-      tone: "done",
+      ...base,
+      label: won ? "wins" : "survived",
+      text: won ? "brightest" : "shining",
+      tone: won ? "lead" : "done",
     };
   };
 
@@ -147,31 +243,66 @@ export function stargazingView(
     ...s,
     star: starOf(s.player),
   }));
-  const loser = players.find((p) => p.id === loserId)?.name;
   const here = `Stargazing ${code}`;
+  const view = (
+    overline: string,
+    title: StargazingView["title"],
+    sub?: string,
+  ) => ({ overline: `${here} — ${overline}`, title, sub, seated });
 
   if (phase === "lobby") {
-    return {
-      overline: `${here} — ${players.length} here`,
-      title: ["Every star begins as", "a cloud"],
-      seated,
-    };
+    const count = players.filter((p) => p.online).length;
+    return view(`${count} here`, ["Every star begins as", "a cloud"]);
   }
+  const round = `round ${room.round + 1}`;
   if (phase === "round") {
-    return {
-      overline: `${here} — ${answers.length} named`,
-      title: accented(room.question ?? ""),
-      sub: `round ${room.round + 1} of ${room.rounds} · no repeats`,
-      seated,
-    };
+    return view(
+      `${answers.length} named`,
+      accented(room.question ?? ""),
+      `${round} · no repeats`,
+    );
   }
-  return {
-    overline: `${here} — round over`,
-    title:
-      phase === "merger"
-        ? ["", "The sky", "settles"]
-        : ["", loser ?? "Someone", "ran out of time"],
-    sub: `${answers.length} named`,
-    seated,
-  };
+  if (phase === "reveal") {
+    return view(
+      `${round} over`,
+      ["The", "rarest", "shine"],
+      "the best average evolves, the worst takes the hit",
+    );
+  }
+  if (phase === "supernova") {
+    const evolved = fated("evolved");
+    const eaten = fated("eaten");
+    const damaged = fated("damaged");
+    const title: StargazingView["title"] = eaten.length
+      ? [`${nameOf(room.eaterId)} swallows`, list(eaten)]
+      : evolved.length
+        ? ["", list(evolved), evolved.length > 1 ? "evolve" : "evolves"]
+        : damaged.length
+          ? [
+              "",
+              list(damaged),
+              damaged.length > 1 ? "take the hit" : "takes the hit",
+            ]
+          : ["A", "dead heat"];
+    return view(
+      `${round} over`,
+      title,
+      damaged.length && (evolved.length || eaten.length)
+        ? `${list(damaged)} ${damaged.length > 1 ? "lose" : "loses"} a life`
+        : undefined,
+    );
+  }
+  const winners = players
+    .filter((p) => room.winnerIds.includes(p.id))
+    .map((p) => p.name);
+  return view(
+    "the night is over",
+    winners.length
+      ? [
+          "",
+          list(winners),
+          winners.length > 1 ? "share the sky" : "owns the sky",
+        ]
+      : ["The sky", "settles"],
+  );
 }

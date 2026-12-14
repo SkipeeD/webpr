@@ -8,6 +8,7 @@ from datetime import timedelta
 
 import pytest
 
+from app.scoring import REDSHIFT, SCORING_THRESHOLDS
 from tests.test_game_db import NOW, client, clock, maker, seed_today  # noqa: F401
 
 pytestmark = [
@@ -26,6 +27,7 @@ async def test_an_unplayed_day_lends_one_question_only(client, maker, clock):  #
         (only,) = (await client.get("/api/rooms/questions")).json()
         seen.add(only["text"])
     assert seen == {"Name a moon of Jupiter (2)"}
+    assert only["answers"] > 0
 
     async def check(prompt_id: int) -> int:
         body = {"prompt_id": prompt_id, "text": "Io"}
@@ -48,5 +50,13 @@ async def test_a_past_day_lends_any_question_one_at_a_time(client, maker, clock)
         body = {"prompt_id": only["prompt_id"], "text": text}
         return (await client.post("/api/rooms/check", json=body)).json()
 
-    assert (await check("ganymed"))["answer"] == "Ganymede"
-    assert await check("Titan") == {"answer_id": None, "answer": None}
+    found = await check("ganymed")
+    assert found["answer"] == "Ganymede"
+    assert found["tier"] in {name for name, _ in SCORING_THRESHOLDS} | {REDSHIFT}
+    assert found["points"] > 0
+    assert await check("Titan") == {
+        "answer_id": None,
+        "answer": None,
+        "tier": None,
+        "points": 0,
+    }

@@ -291,6 +291,9 @@ body::after {
     grid-column: 2;
     align-self: end;
   }
+  .sky-screen .room-chat {
+    grid-column: 2;
+  }
 }
 @media (min-width: 80rem) and (min-height: 54rem) {
   .player-field {
