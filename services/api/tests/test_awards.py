@@ -35,6 +35,7 @@ def test_an_ordinary_first_night() -> None:
         "ring-interstellar": 0,
         "ring-nebula": 0,
         "no-miss": 0,
+        "first-night": 0,
     }
 
 
@@ -111,3 +112,22 @@ def test_streak_counts_and_cloudy_nights_cover_gaps() -> None:
 
 def test_cloudy_nights_are_capped_at_two() -> None:
     assert next_streak(StreakState(13, 13, 2), 0).cloudy == 2
+
+
+def test_the_newer_keepsakes() -> None:
+    assert "first-night" not in earned(night(total_nights=0))
+    assert "common-ground" in earned(night(tiers=["orbit"] * 7))
+    # One answer that isn't the commonest, or a miss, spoils it.
+    assert "common-ground" not in earned(night(tiers=["orbit"] * 6 + ["solar"]))
+    assert "common-ground" not in earned(night(tiers=["orbit"] * 6 + [None]))
+    assert "double-redshift" in earned(night(tiers=["redshift"] * 2 + ["orbit"] * 5))
+    assert "double-redshift" not in earned(night(tiers=["redshift"] + ["orbit"] * 6))
+    assert "targets-500" in earned(night(total_answered=500))
+    assert "targets-500" not in earned(night(total_answered=499))
+
+
+def test_dawn_watch_is_five_to_eight_in_the_morning() -> None:
+    assert "dawn-watch" in earned(night(local_hour=5))
+    assert "dawn-watch" in earned(night(local_hour=7))
+    assert "dawn-watch" not in earned(night(local_hour=8))
+    assert "dawn-watch" not in earned(night(local_hour=None))

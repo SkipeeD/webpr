@@ -457,6 +457,99 @@ const ART: Record<KeepsakeKind, { label: string; draw: ReactNode }> = {
       </>
     ),
   },
+  // Not from the design board: the keepsakes added since, drawn in the same hand.
+  firstlight: {
+    label: "a small sun rising over a dark horizon",
+    draw: (
+      <>
+        <path
+          d="M32 6 L32 13 M11 16 L16 21 M53 16 L48 21 M3 34 L10 34 M61 34 L54 34"
+          fill="none"
+        />
+        <path d="M10 46 A22 22 0 0 1 54 46 Z" fill={YELLOW} />
+        <rect x="4" y="46" width="56" height="12" fill={NAVY} />
+        <path d="M20 52 L44 52" fill="none" stroke={CREAM} strokeWidth="1.5" />
+      </>
+    ),
+  },
+  campfire: {
+    label: "a campfire on crossed logs",
+    draw: (
+      <>
+        <path
+          d="M32 8 C44 22 47 34 40 44 C36 49 27 49 24 44 C17 35 22 27 28 20 C28 27 31 29 33 27 C35 22 34 14 32 8 Z"
+          fill={PINK}
+        />
+        <path
+          d="M32 28 C38 35 39 41 35 45 C31 47 26 44 27 40 C28 36 32 34 32 28 Z"
+          fill={YELLOW}
+        />
+        <rect
+          x="8"
+          y="49"
+          width="48"
+          height="8"
+          rx="4"
+          fill={BRASS}
+          transform="rotate(-9 32 53)"
+        />
+        <rect
+          x="8"
+          y="49"
+          width="48"
+          height="8"
+          rx="4"
+          fill={BRASS}
+          transform="rotate(9 32 53)"
+        />
+      </>
+    ),
+  },
+  alarm: {
+    label: "a twin-bell alarm clock",
+    draw: (
+      <>
+        <circle cx="15" cy="17" r="7" fill={YELLOW} />
+        <circle cx="49" cy="17" r="7" fill={YELLOW} />
+        <path d="M20 53 L15 60 M44 53 L49 60" fill="none" />
+        <circle cx="32" cy="36" r="19" fill={CREAM} />
+        <path d="M32 36 L32 24 M32 36 L41 41" fill="none" />
+        <circle cx="32" cy="36" r="2" fill={INK} />
+        <path
+          d="M32 20 L32 22 M48 36 L46 36 M32 52 L32 50 M16 36 L18 36"
+          fill="none"
+          strokeWidth="1.5"
+        />
+      </>
+    ),
+  },
+  atlas: {
+    label: "a thick star atlas with a gold star on its cover",
+    draw: (
+      <>
+        <rect x="12" y="6" width="40" height="50" rx="3" fill={BLUE} />
+        <rect x="12" y="6" width="8" height="50" rx="2" fill={NAVY} />
+        <path d="M52 10 L57 10 L57 53 L52 53" fill={CREAM} />
+        <polygon
+          points="36,16 39,25 48,25 41,31 44,40 36,34 28,40 31,31 24,25 33,25"
+          fill={YELLOW}
+        />
+        <path d="M26 47 L46 47" fill="none" stroke={CREAM} strokeWidth="1.5" />
+      </>
+    ),
+  },
+  prism: {
+    label: "a glass prism splitting a beam of light",
+    draw: (
+      <>
+        <path d="M30 12 L48 48 L12 48 Z" fill={BLUE_LIGHT} />
+        <path d="M2 36 L23 33" fill="none" stroke={CREAM} strokeWidth="2.5" />
+        <path d="M39 38 L62 26" fill="none" stroke={PINK} strokeWidth="3" />
+        <path d="M40 41 L62 40" fill="none" stroke={YELLOW} strokeWidth="3" />
+        <path d="M39 44 L62 54" fill="none" stroke={BLUE} strokeWidth="3" />
+      </>
+    ),
+  },
   // Not from the design board: the dev keepsake, drawn to match the brass instruments.
   key: {
     label: "a brass observatory key with a pink tag",

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { LogbookCard } from "@/components/LogbookCard";
 import type { ShelfItem, ShelfView } from "@/lib/keepsakes";
@@ -24,11 +25,33 @@ export function KeepsakeShelves({
   shelves: ShelfView[];
   near: ShelfItem[];
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
+  // Keepsakes opened since the page came in: their tag is gone at once, before the server's
+  // answer. A fresh page (the server's word) starts the list again.
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+  const [served, setServed] = useState(shelves);
+  if (served !== shelves) {
+    setServed(shelves);
+    setSeen(new Set());
+  }
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const openSlot = useRef<HTMLDivElement>(null);
 
   const toggle = (key: string) => setOpen((o) => (o === key ? null : key));
+
+  /** Pressing a new keepsake takes its tag off, and tells the server so it stays off. */
+  function markSeen(item: ShelfItem) {
+    if (!item.isNew || seen.has(item.id)) return;
+    setSeen((s) => new Set(s).add(item.id));
+    fetch(`/api/me/keepsakes/${encodeURIComponent(item.id)}/seen`, {
+      method: "POST",
+    })
+      .then((r) => {
+        if (r.ok) router.refresh();
+      })
+      .catch(() => {});
+  }
 
   function close() {
     if (open) buttons.current.get(open)?.focus();
@@ -57,7 +80,7 @@ export function KeepsakeShelves({
   const slot = (key: string, item: ShelfItem, align: Align | "auto") => (
     <Slot
       key={key}
-      item={item}
+      item={{ ...item, isNew: item.isNew && !seen.has(item.id) }}
       open={open === key}
       align={align}
       cardRef={open === key ? openSlot : undefined}
@@ -65,7 +88,10 @@ export function KeepsakeShelves({
         if (el) buttons.current.set(key, el);
         else buttons.current.delete(key);
       }}
-      onToggle={() => toggle(key)}
+      onToggle={() => {
+        toggle(key);
+        markSeen(item);
+      }}
       onClose={close}
     />
   );

@@ -9,19 +9,11 @@ import { RoomChat } from "@/components/multiplayer/RoomChat";
 import { StargazingScreen } from "@/components/multiplayer/StargazingScreen";
 import { useInBrowser } from "@/lib/browser";
 import type { RejectReason } from "@/lib/room-protocol";
-import { RARITY, stargazingView } from "@/lib/stargazing";
+import { stargazingView } from "@/lib/stargazing";
+import { TIERS } from "@/lib/tiers";
 import { useRoom } from "@/lib/useRoom";
 
 const NAME_KEY = "redshift:player-name";
-
-const TIERS = [
-  ["bg-tier-orbit", "Orbit"],
-  ["bg-tier-solar", "Solar"],
-  ["bg-tier-interstellar", "Interstellar"],
-  ["bg-tier-nebula", "Nebula"],
-  ["bg-tier-galaxy", "Galaxy"],
-  ["bg-tier-redshift", "Redshift"],
-] as const;
 
 const REFUSED: Record<RejectReason, string> = {
   "not-your-turn": "Not your turn yet",
@@ -238,7 +230,7 @@ export function StargazingRoom({
                 {lastAnswer && (
                   <p className="num-xs m-0 text-paper-ink-muted">
                     {lastName}: {lastAnswer.text} —{" "}
-                    {RARITY[lastAnswer.tier].join(", ")} · +{lastAnswer.points}
+                    {TIERS[lastAnswer.tier].name} · +{lastAnswer.points}
                   </p>
                 )}
               </LogbookCard>
@@ -249,13 +241,13 @@ export function StargazingRoom({
         {(phase === "reveal" || phase === "supernova") && (
           <Corner>
             <ul className="num-xs m-0 flex max-w-72 list-none flex-wrap justify-center gap-x-3 gap-y-1 border border-sky-1 bg-paper px-4 py-3 text-paper-ink shadow-paper">
-              {TIERS.map(([tier, label]) => (
-                <li key={tier} className="flex items-center gap-1.5">
+              {Object.values(TIERS).map((tier) => (
+                <li key={tier.id} className="flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
-                    className={`size-2.5 rounded-full ${tier}`}
+                    className={`size-2.5 rounded-full ${tier.sky}`}
                   />
-                  {label}
+                  {tier.name} {tier.points}
                 </li>
               ))}
             </ul>
@@ -294,7 +286,7 @@ export function StargazingRoom({
           </Corner>
         )}
       </div>
-      <div className="room-chat sky-wide:absolute sky-wide:top-6 sky-wide:right-6 sky-wide:mx-0 sky-wide:w-85 sky-wide:max-w-85 sky-wide:p-0 relative z-10 mx-auto w-full max-w-85 px-3 pb-3">
+      <div className="room-chat sky-wide:absolute sky-wide:bottom-9 sky-wide:left-10 sky-wide:mx-0 sky-wide:w-64 sky-wide:p-0 relative z-10 mx-auto w-full max-w-85 px-3 pb-3">
         <RoomChat
           messages={snapshot.chat}
           myId={room.me?.id ?? null}
@@ -308,7 +300,7 @@ export function StargazingRoom({
 /** Where a phase's card sits: bottom right of a wide sky, in the flow on smaller screens. */
 function Corner({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sky-wide:absolute sky-wide:right-6 sky-wide:bottom-6 sky-wide:w-85 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
+    <div className="sky-wide:absolute sky-wide:right-6 sky-wide:bottom-6 sky-wide:w-105 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-3">
       {children}
     </div>
   );
@@ -401,8 +393,9 @@ function Notice({
       title={["Every star begins as", "a cloud"]}
       field={null}
     >
-      <div className="sky-dock sky-wide:absolute sky-wide:bottom-9 sky-wide:left-1/2 sky-wide:-translate-x-1/2 sky-wide:p-0 relative z-10 flex justify-center px-3 pb-6 text-ink">
-        {children}
+      <div className="sky-dock sky-wide:pt-16 px-3 pb-6 text-ink">
+        {/* Positioned itself, or the sky paints over it where the dock isn't. */}
+        <div className="relative z-10 flex justify-center">{children}</div>
       </div>
     </StargazingScreen>
   );

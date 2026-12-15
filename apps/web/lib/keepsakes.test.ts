@@ -82,7 +82,7 @@ describe("keepsakes", () => {
 
   it("counts what was kept on each shelf", () => {
     expect(shelvesFor(KEEPSAKES).map((s) => s.keptCount)).toEqual([
-      5, 4, 2, 2, 1,
+      5, 4, 2, 2, 0, 1,
     ]);
   });
 

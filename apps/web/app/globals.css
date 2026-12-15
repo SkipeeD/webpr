@@ -239,8 +239,8 @@ body::after {
 }
 
 /* ---------- Multiplayer ---------- */
-/* A laptop or bigger (the `sky-wide` variant) seats the players round the sky, with the card and
-   chat in a column beside them. Anything smaller lists the players in rows under the headline,
+/* A laptop or bigger (the `sky-wide` variant) seats the players round the sky, with the chat and
+   the card in the bottom corners. Anything smaller lists the players in rows under the headline,
    with the action card docked at the bottom. */
 .player-field {
   display: flex;
@@ -273,6 +273,9 @@ body::after {
 .player-body ~ * {
   position: relative;
   z-index: 10;
+  text-shadow:
+    0 0 4px var(--sky-000),
+    0 0 10px var(--sky-000);
 }
 .sky-dock {
   position: sticky;
@@ -302,18 +305,9 @@ body::after {
   }
 }
 @media (min-width: 64rem) and (min-height: 36rem) {
-  .sky-screen {
-    --sky-side: 23.5rem;
-  }
-  /* Centred over the players, not under the column beside them. */
-  .sky-screen > header {
-    max-width: calc(100% - var(--sky-side) - 2rem);
-    margin-inline: auto;
-    transform: translateX(calc(var(--sky-side) / -2));
-  }
   .player-field {
     position: absolute;
-    inset: 9rem var(--sky-side) 0 0;
+    inset: 9rem 0 0;
     display: block;
     padding: 0;
     container-type: size;
@@ -323,7 +317,9 @@ body::after {
     left: var(--x);
     top: var(--y);
     width: max-content;
-    max-width: 30cqw;
+    max-width: 22cqw;
+    /* Shockwaves and ripples pass behind the players. */
+    z-index: 1;
     transform: translate(-50%, -50%);
     gap: clamp(2px, 0.8cqh, 6px);
   }
@@ -756,11 +752,6 @@ body::after {
   transform: translate(-10px, -14px);
 }
 
-/* A replaced life stage fades out under the new one (opacity only, so it holds everywhere). */
-.body-out {
-  animation: fade-out 450ms var(--ease-entrance) both;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* A new mass grows or shrinks the star in place. */
   .body-scale {
@@ -1109,6 +1100,10 @@ body::after {
 
 /* ---------- Stargazing motion: the design's "Multiplayer round, animated" board ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  /* Its own layer, drawn once: the gas textures are costly to redraw every frame. */
+  .star-motion {
+    will-change: transform;
+  }
   /* Every star breathes; the rarest answer's throbs. */
   .star-breathe {
     animation: star-breathe 3.2s ease-in-out infinite;
@@ -1262,7 +1257,7 @@ body::after {
   }
   100% {
     transform: none;
-    filter: saturate(0.85) brightness(0.92);
+    filter: none;
   }
 }
 @keyframes star-collapse {

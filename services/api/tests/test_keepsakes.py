@@ -66,3 +66,23 @@ def test_kept_keepsakes_are_listed(
         and row["survey"] == 141
         and row["is_new"] is True
     )
+
+
+def test_opening_a_keepsake_marks_it_seen(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user = User(id=uuid.uuid4(), kind="account")
+    app.dependency_overrides[auth.current_user] = lambda: user
+    seen: list[tuple[uuid.UUID, str]] = []
+
+    async def mark_seen(db: Any, user_id: uuid.UUID, keepsake_id: str) -> None:
+        seen.append((user_id, keepsake_id))
+
+    monkeypatch.setattr(keepsakes, "mark_seen", mark_seen)
+    assert client.post("/api/me/keepsakes/shared/seen").status_code == 204
+    assert seen == [(user.id, "shared")]
+
+
+def test_only_a_signed_in_player_can_mark_one_seen(client: TestClient) -> None:
+    app.dependency_overrides[auth.current_user] = lambda: None
+    assert client.post("/api/me/keepsakes/shared/seen").status_code == 401
