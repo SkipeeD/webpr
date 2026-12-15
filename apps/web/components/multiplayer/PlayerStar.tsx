@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import type { RoomTier } from "@/lib/room-protocol";
 import type { Seat, StarState, Tone } from "@/lib/stargazing";
 import { BODY_NAMES, CelestialBody, type BodyKind } from "./CelestialBody";
@@ -66,7 +66,8 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
       : tone === "hit"
         ? "note-hit"
         : "note-plain";
-  const meta = star.meta ?? `${BODY_NAMES[star.kind]} · ${star.mass} M☉`;
+  const body = useMorph(star);
+  const meta = star.meta ?? `${BODY_NAMES[body.kind]} · ${body.mass} M☉`;
 
   const vars = {
     "--x": `${seat.x}%`,
@@ -114,14 +115,14 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
         <div
           className="body-scale absolute inset-0"
           style={{
-            transform: `scale(${star.size / BOX})`,
+            transform: `scale(${body.size / BOX})`,
             transitionDelay: `${growDelayMs}ms`,
           }}
         >
           {star.inBlast && (
             <span className="absolute -inset-[6%] rounded-full border-[1.5px] border-dashed border-accent" />
           )}
-          <LifeStage kind={star.kind} mass={star.mass} fx={star.fx} />
+          <LifeStage kind={body.kind} mass={body.mass} fx={body.fx} />
           {star.fx === "hit" && (
             <>
               <span aria-hidden="true" className="sky-shell" />
@@ -182,7 +183,41 @@ export function PlayerStar({ seat, star, eatenBy, growDelayMs = 0 }: Props) {
   );
 }
 
-/** The star's body. A new life stage grows in while the old one fades out beneath it. */
+/** When a burst starts to collapse, and how long until it is smallest (.star-collapse). */
+const COLLAPSE_AT = 2200;
+const SMALLEST_AT = 720;
+
+/**
+ * A star that bursts goes on to collapse and come back as its next stage. The new picture goes
+ * in while the star is a point, so it reads as one movement.
+ */
+function useMorph({ kind, mass, size, fx, then }: StarState) {
+  const id = then ? `${then.kind}-${then.mass}` : "";
+  const [at, setAt] = useState({ id: "", step: 0 });
+  // Forgotten once the burst is over, so the next one starts from the beginning.
+  if (!id && at.id) setAt({ id: "", step: 0 });
+
+  useEffect(() => {
+    if (!id) return;
+    const collapse = setTimeout(() => setAt({ id, step: 1 }), COLLAPSE_AT);
+    const reborn = setTimeout(
+      () => setAt({ id, step: 2 }),
+      COLLAPSE_AT + SMALLEST_AT,
+    );
+    return () => {
+      clearTimeout(collapse);
+      clearTimeout(reborn);
+    };
+  }, [id]);
+
+  const step = id && at.id === id ? at.step : 0;
+  return {
+    ...(then && step === 2 ? then : { kind, mass, size }),
+    fx: step > 0 ? ("collapse" as const) : fx,
+  };
+}
+
+/** The star's body: one element that moves. Only the picture inside it ever changes. */
 function LifeStage({
   kind,
   mass,
@@ -192,37 +227,12 @@ function LifeStage({
   mass: number;
   fx: StarState["fx"];
 }) {
-  const [shown, setShown] = useState({ kind, mass });
-  const [leaving, setLeaving] = useState<typeof shown | null>(null);
-
-  // Adjusted during render, so there's never a frame without the old body.
-  if (shown.kind !== kind || shown.mass !== mass) {
-    if (shown.kind !== kind) setLeaving(shown);
-    setShown({ kind, mass });
-  }
-
   return (
-    <div className="relative size-full">
-      {leaving && leaving.kind !== kind && (
-        <div
-          key={leaving.kind}
-          aria-hidden="true"
-          className="body-out absolute inset-0"
-          onAnimationEnd={(e) => {
-            if (e.target === e.currentTarget) setLeaving(null);
-          }}
-        >
-          <CelestialBody kind={leaving.kind} mass={leaving.mass} />
-        </div>
-      )}
-      <div key={kind} className="body-in absolute inset-0">
-        {/* A layer of its own for the motion, so the star's noise isn't drawn again. */}
-        <div
-          key={fx ?? "idle"}
-          className={`${fx ? `star-${fx}` : "star-breathe"} size-full`}
-        >
-          <CelestialBody kind={kind} mass={mass} />
-        </div>
+    <div
+      className={`star-motion ${fx ? `star-${fx}` : "star-breathe"} size-full`}
+    >
+      <div key={kind} className="body-in size-full">
+        <CelestialBody kind={kind} mass={mass} />
       </div>
     </div>
   );

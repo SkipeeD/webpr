@@ -75,13 +75,13 @@ describe("stargazingView", () => {
     expect(view.seated[0].star).toMatchObject({ typing: true, text: "Tit" });
   });
 
-  it("says how rare an answer is as soon as it is in", () => {
+  it("names the tier of an answer, with its points, as soon as it is in", () => {
     const snapshot = room({
       turn: 1,
       answers: [{ playerId: "ann", text: "Titan", tier: "nebula", points: 65 }],
     });
     expect(starOf(snapshot, "ann")).toMatchObject({
-      label: "rare · 65",
+      label: "Nebula · 65",
       labelTier: "nebula",
       dots: ["nebula"],
     });

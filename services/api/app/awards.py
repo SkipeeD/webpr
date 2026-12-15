@@ -30,6 +30,9 @@ TOTAL_NIGHTS = (
 HUNDRED_TARGETS = 100
 QUICK_MS = 10_000
 RARE_RUN_NIGHTS = 7
+TARGETS_500 = 500
+# "Dawn watch": finishing from 05:00 to 07:59 in the player's own time.
+DAWN_HOURS = range(5, 8)
 # "After midnight" in the player's own time: from 00:00 to 04:59.
 AFTER_MIDNIGHT_HOURS = range(5)
 # Streak freezes (cloudy nights): one per 7 nights in a row, at most 2 held (2-scoring.md).
@@ -99,21 +102,31 @@ def earned(night: Night) -> dict[str, int]:
 
     for tier in set(answered):
         out[f"ring-{tier}"] = 0
+    if night.total_nights >= 1:
+        out["first-night"] = 0
     reached = [i for i, n in enumerate(NIGHTS_IN_A_ROW) if night.streak >= n]
     if reached:
         out["nights-in-a-row"] = reached[-1]
     if night.local_hour in AFTER_MIDNIGHT_HOURS:
         out["after-midnight"] = 0
+    if night.local_hour in DAWN_HOURS:
+        out["dawn-watch"] = 0
     if night.came_back:
         out["came-back"] = 0
     if night.total_answered >= HUNDRED_TARGETS:
         out["hundred-targets"] = 0
+    if night.total_answered >= TARGETS_500:
+        out["targets-500"] = 0
+    if answered.count("redshift") >= 2:
+        out["double-redshift"] = 0
     if all_answered:
         out["no-miss"] = 0
         if all(ms is not None and ms < QUICK_MS for ms in night.ms_taken):
             out["quick"] = 0
         if rare == len(night.tiers):
             out["all-rare"] = 0
+        if all(t == "orbit" for t in answered):
+            out["common-ground"] = 0
     if night.only_one:
         out["only-one"] = 0
     if rare >= 3:

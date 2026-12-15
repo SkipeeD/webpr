@@ -162,15 +162,27 @@ describe("PlayerStar", () => {
     expect(screen.getByText("Sku")).toBe(note);
   });
 
-  it("keeps the old life stage on screen until it has faded out", () => {
-    const { container, rerender } = render(
-      <PlayerStar seat={seat} star={star} />,
-    );
-    rerender(<PlayerStar seat={seat} star={{ ...star, kind: "supergiant" }} />);
-    const leaving = container.querySelector(".body-out");
-    expect(leaving).not.toBeNull();
-    fireEvent.animationEnd(leaving!);
-    expect(container.querySelector(".body-out")).toBeNull();
+  it("collapses a burst star and brings it back as its next stage", () => {
+    vi.useFakeTimers();
+    const burst = {
+      ...star,
+      kind: "supernova" as const,
+      fx: "blow" as const,
+      then: { kind: "blackHole" as const, mass: 25, size: 170 },
+    };
+    const { container } = render(<PlayerStar seat={seat} star={burst} />);
+    const body = container.querySelector(".star-motion")!;
+    expect(body.classList).toContain("star-blow");
+
+    act(() => void vi.advanceTimersByTime(2200));
+    expect(body.classList).toContain("star-collapse");
+    expect(screen.getByRole("img", { name: /^Supernova/ })).toBeDefined();
+
+    act(() => void vi.advanceTimersByTime(720));
+    expect(screen.getByRole("img", { name: /^Black hole/ })).toBeDefined();
+    // The same element all the way: nothing is swapped out around the picture.
+    expect(container.querySelector(".star-motion")).toBe(body);
+    vi.useRealTimers();
   });
 });
 

@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { nearlyThere, shelvesFor } from "@/lib/keepsakes";
 import { KEEPSAKES } from "@/lib/keepsakes.fixture";
 import { KeepsakeShelves } from "./KeepsakeShelves";
 
-afterEach(cleanup);
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  refresh.mockClear();
+});
 
 const shelves = shelvesFor(KEEPSAKES);
 const setup = () =>
@@ -54,5 +61,32 @@ describe("KeepsakeShelves", () => {
     const page = screen.getByRole("region", { name: "Pulsar" });
     expect(page.textContent).toContain("Nearly there");
     expect(page.textContent).toContain("Best run: 3 nights");
+  });
+
+  it("takes the new tag off a keepsake once it is pressed, and tells the server", async () => {
+    const post = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", post);
+    setup();
+    // Shown in its slot on the shelf (a keepsake nearly there is not new).
+    const logbook = () =>
+      screen.queryByRole("button", { name: "Logbook, kept, new" });
+    expect(logbook()).toBeTruthy();
+
+    fireEvent.click(logbook()!);
+    expect(
+      screen.queryByRole("button", { name: "Logbook, kept, new" }),
+    ).toBeNull();
+    expect(post).toHaveBeenCalledWith("/api/me/keepsakes/shared/seen", {
+      method: "POST",
+    });
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("does not ask again for a keepsake that is not new", () => {
+    const post = vi.fn();
+    vi.stubGlobal("fetch", post);
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Red lantern, kept" }));
+    expect(post).not.toHaveBeenCalled();
   });
 });

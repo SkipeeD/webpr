@@ -30,7 +30,12 @@ export type KeepsakeKind =
   | "chair"
   | "calendar"
   | "blanket"
-  | "key";
+  | "key"
+  | "firstlight"
+  | "campfire"
+  | "alarm"
+  | "atlas"
+  | "prism";
 
 /** One step of a keepsake that grows: the spyglass becomes a refractor, then a dome. */
 export type KeepsakeStep = {
@@ -270,10 +275,52 @@ export const SHELVES: Shelf[] = [
     ],
   },
   {
+    id: "small",
+    title: "Small wonders",
+    sub: "for how you played",
+    keepsakes: [
+      {
+        id: "common-ground",
+        kind: "campfire",
+        name: "Campfire",
+        line: "Everyone was already there.",
+        how: "Reach only the Orbit ring on all seven targets in one survey.",
+      },
+      {
+        id: "dawn-watch",
+        kind: "alarm",
+        name: "Alarm clock",
+        line: "Up before the sun, just for this.",
+        how: "Finish a survey between 5 and 8 in the morning.",
+      },
+      {
+        id: "double-redshift",
+        kind: "prism",
+        name: "Prism",
+        line: "Two answers from the very edge, in one night.",
+        how: "Reach Redshift twice in one survey.",
+      },
+    ],
+  },
+  {
     id: "long",
     title: "The long night",
     sub: "for showing up",
     keepsakes: [
+      {
+        id: "first-night",
+        kind: "firstlight",
+        name: "First light",
+        line: "You looked up. That is all it takes.",
+        how: "Finish your first survey.",
+      },
+      {
+        id: "targets-500",
+        kind: "atlas",
+        name: "Star atlas",
+        line: "Five hundred targets, and the margins are full.",
+        how: "Answer 500 targets.",
+      },
       {
         id: "nights-10",
         kind: "mug",

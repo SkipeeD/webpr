@@ -1,4 +1,5 @@
 import type { BodyKind } from "@/components/multiplayer/CelestialBody";
+import { TIERS } from "./tiers";
 import type { RoomPlayer, RoomSnapshot, RoomTier } from "./room-protocol";
 
 export type Tone = "live" | "done" | "hit" | "lead";
@@ -28,6 +29,8 @@ export type StarState = {
   swallowedBy?: string;
   /** Lives left, shown as hearts. */
   lives?: number;
+  /** What a bursting star collapses into, as one movement. */
+  then?: { kind: BodyKind; mass: number; size: number };
   /** What the star does at this moment, on top of its slow breathing. */
   fx?: "critical" | "blow" | "hit" | "gulp" | "collapse" | "shed";
   /** How the note comes in: flipped over, or stamped down. */
@@ -42,25 +45,30 @@ export type StarState = {
   dots?: (RoomTier | null)[];
 };
 
-/** Places around the sky in clockwise order, starting with the viewer at the bottom. */
-const SLOTS = [
-  { x: 50, y: 74, tilt: -1.5 },
-  { x: 17, y: 72, tilt: 1 },
-  { x: 17, y: 24, tilt: -1 },
-  { x: 50, y: 22, tilt: 1 },
-  { x: 83, y: 24, tilt: 1.5 },
-  { x: 83, y: 72, tilt: -2 },
-];
-
-/** Which slots a room of N uses, spread so a small room doesn't huddle in one corner. */
-const LAYOUT: Record<number, number[]> = {
-  1: [0],
-  2: [0, 3],
-  3: [0, 2, 4],
-  4: [0, 1, 3, 5],
-  5: [0, 1, 2, 4, 5],
-  6: [0, 1, 2, 3, 4, 5],
-};
+/**
+ * Places around the sky for a room of N, clockwise from the viewer at the bottom. The bottom
+ * corners stay clear for the chat (left) and the card (right).
+ */
+const LAYOUT: Record<number, { x: number; y: number; tilt: number }[]> =
+  (() => {
+    const at = (x: number, y: number, tilt: number) => ({ x, y, tilt });
+    const me = at(50, 74, -1.5);
+    return {
+      1: [me],
+      2: [me, at(50, 23, 1)],
+      3: [me, at(23, 30, -1), at(77, 30, 1.5)],
+      4: [me, at(15, 29, -1), at(50, 22, 1), at(85, 29, 1.5)],
+      5: [me, at(12, 29, 1), at(34, 23, -1), at(66, 23, 1), at(88, 29, 1.5)],
+      6: [
+        at(39, 74, -1.5),
+        at(12, 28, 1),
+        at(37, 23, -1),
+        at(63, 23, 1),
+        at(88, 28, 1.5),
+        at(61, 74, -2),
+      ],
+    };
+  })();
 
 export type SeatedPlayer = { player: RoomPlayer; seat: Seat };
 
@@ -79,7 +87,7 @@ export function seatsFor(
     players.findIndex((p) => p.id === myId),
   );
   return players.map((player, i) => {
-    const slot = SLOTS[slots[(i - mine + n) % n]];
+    const slot = slots[(i - mine + n) % n];
     return {
       player,
       seat: { name: player.name, you: player.id === myId, ...slot },
@@ -97,7 +105,7 @@ export type StargazingView = {
 /** A star at each stage, from the cloud everyone starts as to the black hole. */
 const STAGES: { kind: BodyKind; mass: number; size: number }[] = [
   { kind: "nebula", mass: 1, size: 150 },
-  { kind: "main", mass: 3, size: 120 },
+  { kind: "main", mass: 3, size: 220 },
   { kind: "redGiant", mass: 6, size: 150 },
   { kind: "supergiant", mass: 15, size: 170 },
   { kind: "blackHole", mass: 25, size: 170 },
@@ -105,16 +113,6 @@ const STAGES: { kind: BodyKind; mass: number; size: number }[] = [
 
 /** What is left of a player who is out: they watch as a faint star. */
 const FAINT = { kind: "whiteDwarf", mass: 1, size: 70 } as const;
-
-/** How each tier reads to a player: its name, and how rare that is. */
-export const RARITY: Record<RoomTier, [string, string]> = {
-  orbit: ["Orbit", "common"],
-  solar: ["Solar", "fairly common"],
-  interstellar: ["Interstellar", "uncommon"],
-  nebula: ["Nebula", "rare"],
-  galaxy: ["Galaxy", "very rare"],
-  redshift: ["Redshift", "rarest"],
-};
 
 /** A question as a headline, its last two words in the accent. */
 function accented(question: string): [string, string] {
@@ -196,7 +194,7 @@ export function stargazingView(
         label: away
           ? "away"
           : last
-            ? `${RARITY[last.tier][1]} · ${last.points}`
+            ? `${TIERS[last.tier].name} · ${last.points}`
             : "0 named",
         labelTier: away ? undefined : last?.tier,
         note: last ? "stamp" : undefined,
@@ -230,6 +228,7 @@ export function stargazingView(
           ...note,
           kind: "supernova",
           size: 300,
+          then: { kind: base.kind, mass: base.mass, size: base.size },
           fx: "blow",
           burst: "wave",
           label: "evolves",
@@ -240,8 +239,6 @@ export function stargazingView(
         return {
           ...base,
           ...note,
-          kind: "scorched",
-          size: Math.min(star.size, 120),
           fx: "hit",
           label: "−1 life",
           tone: "hit",

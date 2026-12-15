@@ -7,7 +7,6 @@ export type BodyKind =
   | "supergiant"
   | "critical"
   | "supernova"
-  | "scorched"
   | "planetary"
   | "whiteDwarf"
   | "neutron"
@@ -20,7 +19,6 @@ export const BODY_NAMES: Record<BodyKind, string> = {
   supergiant: "red supergiant",
   critical: "supergiant, critical",
   supernova: "supernova",
-  scorched: "stripped star",
   planetary: "planetary nebula",
   whiteDwarf: "white dwarf",
   neutron: "neutron star",
@@ -37,8 +35,6 @@ const LABELS: Record<BodyKind, string> = {
     "A red supergiant swelling, white-hot at its heart, moments from collapse",
   supernova:
     "Supernova: a blinding white core flinging out a shell of rose filaments",
-  scorched:
-    "A star dimmed and knocked off centre, its outer gas stripped away by the blast",
   planetary:
     "Planetary nebula: an amber ring of gas around a teal interior and a tiny white core",
   whiteDwarf:
@@ -66,7 +62,6 @@ export function CelestialBody({
   const id = useSvgId();
   const u = (name: string) => `url(#${id}-${name})`;
   const d = (name: string) => `${id}-${name}`;
-  const r = Math.round(Math.max(28, Math.min(52, 24 + mass * 4)));
 
   return (
     <svg
@@ -454,54 +449,6 @@ export function CelestialBody({
             />
           </g>
           <circle cx="100" cy="100" r="16" fill={tk("star-white")} />
-        </>
-      )}
-
-      {kind === "scorched" && (
-        <>
-          <defs>
-            <radialGradient id={d("kb")}>
-              <stop offset="0" stopColor={tk("star-scorch-light")} />
-              <stop offset="0.6" stopColor={tk("star-scorch")} />
-              <stop offset="1" stopColor={tk("star-scorch-dark")} />
-            </radialGradient>
-            <filter id={d("kw")} x="0" y="0" width="100%" height="100%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.02 0.08"
-                numOctaves="4"
-                seed="12"
-              />
-              <feColorMatrix
-                type="matrix"
-                values="0 0 0 0 1  0 0 0 0 0.45  0 0 0 0 0.45  3.6 0 0 0 -1.5"
-              />
-            </filter>
-            <linearGradient id={d("km")} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0.5" stopColor="black" />
-              <stop offset="0.65" stopColor="white" />
-              <stop offset="1" stopColor="black" />
-            </linearGradient>
-            <mask id={d("kk")}>
-              <rect width="200" height="200" fill={u("km")} />
-            </mask>
-            <filter id={d("kd")} x="-20%" y="-20%" width="140%" height="140%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.05"
-                numOctaves="2"
-                seed="5"
-              />
-              <feDisplacementMap in="SourceGraphic" scale="10" />
-              <feGaussianBlur stdDeviation="1" />
-            </filter>
-          </defs>
-          <g mask={u("kk")}>
-            <rect width="200" height="200" filter={u("kw")} opacity="0.85" />
-          </g>
-          <g filter={u("kd")}>
-            <circle cx="96" cy="100" r={r} fill={u("kb")} />
-          </g>
         </>
       )}
 
