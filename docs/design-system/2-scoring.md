@@ -23,6 +23,7 @@ The rules the server enforces. The scoring math lives in `packages/common-py/sco
 
 - **1 point = 20 million light-years.** A perfect day is 7 × 100 = 700 points = 14.0 billion ly. The recap calls that "the edge of the observable universe".
 - Thresholds live in config (`SCORING_THRESHOLDS`), not code. Tune them with the simulator so that on a typical prompt every tier gets *some* answers.
+- **A floor under the share.** No valid answer counts as rarer than half an even share (0.5 ÷ the number of valid answers). The estimates pile onto the few obvious answers, so without it nearly the whole tail of a list of 50 came out Redshift. With it a tail answer is Nebula on a short list, Galaxy on a longer one, and Redshift needs a list of more than 200 answers. The common answers keep the share they had. The floor lives in `scoring.py` (`SHARE_FLOOR_OF_EVEN`).
 - **Scores lock at submission time.** The player sees their tier immediately and it never changes afterwards, even if the answer later becomes more popular. The recap shows the final distribution next to it.
 
 ## Estimating rarity (p̂)

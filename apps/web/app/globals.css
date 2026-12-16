@@ -193,6 +193,15 @@
   --font-dm-mono: "DM Mono";
 }
 
+/* The keepsakes page scrolls without a visible bar (it still scrolls with wheel, touch and keys),
+   so a page that grows past the screen cannot shift it sideways either. */
+html:has(.keepsakes) {
+  scrollbar-width: none;
+}
+html:has(.keepsakes)::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body {
   background: var(--sky-000);
