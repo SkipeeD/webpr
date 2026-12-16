@@ -46,3 +46,19 @@ def test_score_gives_points_for_tier():
 
 def test_perfect_day_reaches_edge_of_universe():
     assert light_years(7 * 100) == 14_000_000_000
+
+
+def test_a_tail_answer_is_never_rarer_than_half_an_even_share():
+    # 50 answers: even share 2%, floor 1%. Michigan's 0.2% prior still scores Nebula.
+    assert p_hat(0, 0, 0.002, 50) == pytest.approx(0.01)
+    assert score(0, 0, 0.002, 50).tier == "nebula"
+    # 100 answers: floor 0.5%, Galaxy at worst.
+    assert score(0, 0, 0.0001, 100).tier == "galaxy"
+    # Redshift needs a list of more than 200 answers.
+    assert score(0, 0, 0.0001, 200).tier == "galaxy"
+    assert score(0, 0, 0.0001, 400).tier == "redshift"
+
+
+def test_the_floor_leaves_common_answers_alone():
+    assert p_hat(0, 0, 0.26, 50) == pytest.approx(0.26)
+    assert score(0, 0, 0.26, 50).points == 10

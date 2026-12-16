@@ -5,6 +5,13 @@ from dataclasses import dataclass
 # Strength of the prior, in virtual players.
 PRIOR_STRENGTH_K = 50.0
 
+# No valid answer counts as rarer than this fraction of an even share (1 / number of answers).
+# The estimates pile onto the few obvious answers and leave the rest a sliver, so on a list of 50
+# states Michigan came out at 0.2% and scored Redshift, though people do say it. With the floor,
+# a tail answer is Nebula on a short list and Galaxy on a longer one, and Redshift needs a list
+# of more than 200 answers, where an obscure one really is that rare.
+SHARE_FLOOR_OF_EVEN = 0.5
+
 # Lower bound of p̂ for each tier, most common first. An answer below every bound is Redshift.
 SCORING_THRESHOLDS: tuple[tuple[str, float], ...] = (
     ("orbit", 0.20),
@@ -35,11 +42,24 @@ class Score:
     p_hat: float
 
 
-def p_hat(count: int, total: int, prior: float, k: float = PRIOR_STRENGTH_K) -> float:
-    """Dirichlet blend of the live share and the prior: (n + k·p) / (N + k)."""
+def p_hat(
+    count: int,
+    total: int,
+    prior: float,
+    size: int | None = None,
+    k: float = PRIOR_STRENGTH_K,
+) -> float:
+    """Dirichlet blend of the live share and the prior: (n + k·p) / (N + k).
+
+    `size` is how many valid answers the prompt has; with it, the share is never below the
+    floor (SHARE_FLOOR_OF_EVEN of an even share).
+    """
     if count < 0 or total < count:
         raise ValueError("count must be between 0 and total")
-    return (count + k * prior) / (total + k)
+    share = (count + k * prior) / (total + k)
+    if size:
+        share = max(share, SHARE_FLOOR_OF_EVEN / size)
+    return share
 
 
 def tier_for(share: float) -> str:
@@ -49,9 +69,9 @@ def tier_for(share: float) -> str:
     return REDSHIFT
 
 
-def score(count: int, total: int, prior: float) -> Score:
+def score(count: int, total: int, prior: float, size: int | None = None) -> Score:
     """Score an accepted answer. `count` and `total` exclude the answer being scored."""
-    share = p_hat(count, total, prior)
+    share = p_hat(count, total, prior, size)
     tier = tier_for(share)
     return Score(tier=tier, points=POINTS[tier], p_hat=share)
 

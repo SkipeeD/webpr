@@ -79,6 +79,10 @@ describe("KeepsakeShelves", () => {
     expect(post).toHaveBeenCalledWith("/api/me/keepsakes/shared/seen", {
       method: "POST",
     });
+    // Not while its page is opening; once it is shut.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(refresh).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: "Escape" });
     await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 

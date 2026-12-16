@@ -35,6 +35,7 @@ export function KeepsakeShelves({
     setServed(shelves);
     setSeen(new Set());
   }
+  const stale = useRef(false);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const openSlot = useRef<HTMLDivElement>(null);
 
@@ -48,7 +49,9 @@ export function KeepsakeShelves({
       method: "POST",
     })
       .then((r) => {
-        if (r.ok) router.refresh();
+        // The page re-renders from the server only once the keepsake's page is shut: doing it
+        // while the page opens shook the whole screen.
+        if (r.ok) stale.current = true;
       })
       .catch(() => {});
   }
@@ -57,6 +60,20 @@ export function KeepsakeShelves({
     if (open) buttons.current.get(open)?.focus();
     setOpen(null);
   }
+
+  // Once no page is open (or on leaving), fetch the server's word on what is still new.
+  useEffect(() => {
+    if (open === null && stale.current) {
+      stale.current = false;
+      router.refresh();
+    }
+  }, [open, router]);
+  useEffect(
+    () => () => {
+      if (stale.current) router.refresh();
+    },
+    [router],
+  );
 
   // Escape or a click anywhere else puts the page back.
   useEffect(() => {

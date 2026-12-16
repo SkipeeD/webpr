@@ -205,7 +205,9 @@ async def most_common(db: AsyncSession, prompt_id: int, top: int = 2) -> list[Co
         )
     ).all()
     total = sum(count for _, _, count in rows)
-    shares = [(name, p_hat(count, total, prior)) for name, prior, count in rows]
+    shares = [
+        (name, p_hat(count, total, prior, len(rows))) for name, prior, count in rows
+    ]
     shares.sort(key=lambda pair: pair[1], reverse=True)
     return [Common(answer=name, share=share) for name, share in shares[:top]]
 
@@ -321,12 +323,15 @@ async def score_answer(
         ).all()
     )
     total = sum(counts.values())
-    result = score(count, total - 1, prior)
+    result = score(count, total - 1, prior, len(answers))
     # "Most wrote" is about everyone else: leave this answer out, or with few players the
     # player is shown their own answer back.
     counts[found.answer_id] -= 1
     shares = sorted(
-        ((p_hat(counts.get(i, 0), total - 1, p), n) for i, (n, p) in answers.items()),
+        (
+            (p_hat(counts.get(i, 0), total - 1, p, len(answers)), n)
+            for i, (n, p) in answers.items()
+        ),
         reverse=True,
     )
     common = [Common(answer=n, share=sh) for sh, n in shares[:2]]
@@ -580,7 +585,7 @@ async def read_chart(position: int, db: Db, me: auth.CurrentUser) -> ChartOut:
     total = sum(counts.values())
     chart = []
     for answer_id, name, prior, _ in rows:
-        share = p_hat(counts[answer_id], total, prior)
+        share = p_hat(counts[answer_id], total, prior, len(rows))
         if mine and mine.tier and answer_id == mine_id:
             # What they were given when they answered, which never changes afterwards.
             chart.append(

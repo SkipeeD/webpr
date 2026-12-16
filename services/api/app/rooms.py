@@ -128,7 +128,9 @@ async def check(body: CheckIn, db: Db) -> CheckOut:
         .tuples()
         .all()
     )
-    result = score(counts.get(found.answer_id, 0), sum(counts.values()), prior)
+    result = score(
+        counts.get(found.answer_id, 0), sum(counts.values()), prior, len(answers)
+    )
     return CheckOut(
         answer_id=found.answer_id,
         answer=name,

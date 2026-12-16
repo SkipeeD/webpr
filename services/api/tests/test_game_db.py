@@ -75,8 +75,11 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
 
 
 async def seed_today(
-    maker: async_sessionmaker[AsyncSession], status: str = "scheduled"
+    maker: async_sessionmaker[AsyncSession],
+    status: str = "scheduled",
+    crowded: bool = False,
 ) -> None:
+    """Today's day. `crowded` gives every prompt 300 answers: Redshift needs a long list."""
     async with maker() as db:
         day = Day(date=NOW.date(), number=1, status=status)
         db.add(day)
@@ -96,6 +99,11 @@ async def seed_today(
                 db.add(answer)
                 await db.flush()
                 db.add(AnswerAlias(answer_id=answer.id, alias=name.lower()))
+            for i in range(300 if crowded else 0):
+                filler = Answer(prompt_id=prompt.id, canonical=f"Moon {i}", prior_p=0)
+                db.add(filler)
+                await db.flush()
+                db.add(AnswerAlias(answer_id=filler.id, alias=f"moon {i}"))
         await db.commit()
 
 
@@ -140,7 +148,7 @@ async def test_next_starts_a_guest_run(
 async def test_answer_scores_and_locks(
     client: httpx.AsyncClient, maker: Any, clock: Clock
 ) -> None:
-    await seed_today(maker)
+    await seed_today(maker, crowded=True)
     target = (await client.post("/api/runs/today/next")).json()
     clock.t += timedelta(seconds=5)
     r = await client.post(
@@ -157,7 +165,8 @@ async def test_answer_scores_and_locks(
         "reason": "matched",
     }
     assert body["distance_ly"] == 2_000_000_000 and body["total_points"] == 100
-    assert body["share"] == pytest.approx(0.0005)
+    # Callisto's 0.05% prior is under the floor: half an even share of 304 answers.
+    assert body["share"] == pytest.approx(0.5 / 304)
     assert [c["answer"] for c in body["most_common"]] == ["Europa", "Ganymede"]
     assert body["finished"] is False
 

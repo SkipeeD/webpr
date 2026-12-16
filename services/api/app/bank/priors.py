@@ -23,13 +23,22 @@ ALPHA = 20.0
 
 
 def question(prompt_text: str, crowd: str, n: int = PER_CALL) -> str:
+    # The model's own first guess for "name a US state" is California, Texas, New York, Florida,
+    # every time, which makes all the other states look one in a thousand. Real people are far
+    # more scattered: they name the place they live in, visited, or saw on the news. The prompt
+    # gives each imagined person a life of their own, so the answers spread as they really do.
     return (
         f"Imagine {n} different ordinary English-speaking people from around the world, "
-        f"{crowd}, playing a quick trivia game. Each one, alone and without help, gives the "
-        f"first answer that comes to mind within a few seconds.\n\n"
+        f"{crowd}, playing a quick trivia game. Each one has a different background: a "
+        f"different country or region, home town, job, hobbies, and things they happened to "
+        f"read, watch or visit lately. Each one, alone and without help, types the first answer "
+        f"that comes to mind within a few seconds. It is whatever is closest to them or came to "
+        f"mind most easily, not necessarily the most famous or the best answer: most people "
+        f"name something familiar from their own life, and plenty give a second-tier answer.\n\n"
         f"Prompt: {prompt_text}\n\n"
-        f"Return exactly {n} answers, one per person, as each would type it. Repeat answers "
-        f"as often as people would really repeat them. No explanations."
+        f"Return exactly {n} answers, one per person, as each would type it. Very obvious "
+        f"answers are shared by many people, so repeat them as often as people really would, "
+        f"but do not give the same few answers to everyone. No explanations."
     )
 
 
